@@ -147,13 +147,13 @@ git push -u origin <votre-prenom>/<nom-de-la-tache>
 
 ### ✍️ Format des Messages de Commit (Conventional Commits)
 
-Format obligatoire : `<type>(<scope>): <description courte>`
+Structure générale obligatoire : **`<type>(<scope>): <description courte>`**
 
-- `feat(product): add search and pagination endpoints`
-- `fix(order): handle gRPC deadline exceeded gracefully`
-- `docs(readme): update service ports and architecture diagram`
-- `test(payment): add SOAP integration test with MockWebServiceClient`
-- `chore(docker): update postgres alpine version`
+| Élément | Règle générale | Valeurs autorisées |
+|---|---|---|
+| **`<type>`** | Nature de la modification | `feat` (nouvelle fonctionnalité), `fix` (correction de bug), `docs` (documentation), `test` (tests), `refactor` (restructuration de code), `chore` (configuration, Docker, dépendances) |
+| **`<scope>`** | Microservice ou module concerné | Nom du service ciblé par la modification (ex: `product`, `order`, `payment`, `notification`, `gateway`, `docker`, `infra`) |
+| **`<description>`** | Ce qui a été fait | Résumé clair, concis et précis de votre modification |
 
 ---
 

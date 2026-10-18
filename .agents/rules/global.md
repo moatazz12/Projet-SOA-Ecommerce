@@ -111,16 +111,7 @@ Utiliser strictement le format suivant pour chaque message de commit :
 - `chore` : Tâches de maintenance (Docker, CI, dépendances)
 - `style` : Formatage, points-virgules, etc. (pas de changement de logique)
 
-**Scopes** : `product`, `order`, `payment`, `notification`, `gateway`, `docker`, `ci`, `docs`, `k8s`
-
-**Exemples** :
-```
-feat(product): implement CRUD endpoints with OpenAPI spec
-fix(order): handle gRPC deadline exceeded gracefully
-test(payment): add SOAP integration test for processPayment
-chore(docker): add healthcheck to product-service container
-docs(readme): add architecture diagram and launch commands
-```
+**Scopes autorisés** : Le microservice ou composant concerné (`product`, `order`, `payment`, `notification`, `gateway`, `docker`, `ci`, `docs`, `k8s`)
 
 ---
 
