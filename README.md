@@ -47,7 +47,7 @@ Client (Web / Mobile)
 | **API Gateway** | HTTP | 8080 | — | Point d'entrée unique, filtrage, routage, auth JWT |
 | **Product Service** | REST (`/api/v1`) | 8081 | PostgreSQL + **Redis Cache** | Gestion catalogue, stocks, recherche rapide en cache |
 | **Order Service** | gRPC (`.proto`) | 9090 | PostgreSQL (`orders_db`) | Orchestration de commande, streaming, **Pattern SAGA** |
-| **Payment Service** | SOAP (Contract-First) | 8082 | MySQL (`payments_db`) | Traitement sécurisé des transactions bancaires |
+| **Payment Service** | SOAP (Contract-First WSDL/XSD) | 8082 | MySQL (`payments_db`) | Traitement sécurisé des transactions bancaires |
 | **Notification Service** | REST + RabbitMQ | 8083 | MongoDB (`notifications_db`) | Consommation d'événements et historique des alertes |
 
 ### 🔥 Patterns d'Architecture Distribuée Avancés (Tendances Entreprise)

@@ -31,7 +31,7 @@
 
 #### 🎲 Bloc A `[Binôme : 2 Développeurs]` — Domaine SOAP (Payment Service)
 - **Tâche 1.1** : Créer l'entité JPA `Payment.java` et `PaymentRepository.java` dans `payment-service/`.
-- **Tâche 1.2** : Configurer Spring WS (`WebServiceConfig.java`) pour exposer le WSDL généré à partir de `payment.xsd`.
+- **Tâche 1.2** : Configurer Spring WS (`WebServiceConfig.java`) pour publier le contrat WSDL (`wsdl/payment.wsdl` et `xsd/payment.xsd`) et exposer le service SOAP.
 - **Tâche 1.3** : Créer la classe `PaymentEndpoint.java` (`@Endpoint`, `@PayloadRoot`) pour intercepter `processPaymentRequest`.
 - **Critère de validation** : Accéder au WSDL sur `http://localhost:8082/ws/payment.wsdl`.
 

@@ -28,7 +28,7 @@ Plateforme permettant aux vendeurs de publier leurs produits, aux clients de par
 |---|---|---|
 | **Product Service** | **REST** | Exposition directe aux clients web/mobile via HTTP, opérations CRUD standards, pagination et filtrage via query params, compatibilité universelle avec les frontends |
 | **Order Service** | **gRPC** | Communication interne haute performance avec sérialisation binaire (Protobuf), server-side streaming pour le suivi en temps réel de l'état des commandes, faible latence pour les appels inter-services |
-| **Payment Service** | **SOAP** | Interopérabilité avec les systèmes bancaires hérités (legacy), contrat strict via XSD garantissant l'intégrité des données financières, gestion d'erreurs structurée via SOAP Fault |
+| **Payment Service** | **SOAP** | Interopérabilité avec les systèmes bancaires hérités (legacy), contrat strict WSDL-first via WSDL 1.1 et XSD garantissant l'intégrité des données financières, gestion d'erreurs structurée via SOAP Fault |
 
 ## 4. Schéma d'Architecture & Flux
 
