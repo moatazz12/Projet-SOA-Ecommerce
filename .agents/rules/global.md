@@ -86,10 +86,10 @@ com.soa.<service-name>/
 ### Branches
 
 ```
-main       → Code prêt pour la production/soutenance
-develop    → Branche d'intégration
-feature/*  → Nouvelles fonctionnalités (ex: feature/product-crud)
-hotfix/*   → Corrections urgentes
+main                    → Code prêt pour la soutenance (stable uniquement)
+develop                 → Branche d'intégration collective
+<prenom>/<nom-tache>    → Branches de travail individuelles (ex: melek/product-crud, mahdi/order-grpc)
+hotfix/*                → Corrections urgentes
 ```
 
 ### Conventional Commits

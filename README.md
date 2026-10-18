@@ -103,12 +103,58 @@ docker compose ps
 
 ---
 
-## 📝 Conventions Git
+## 📝 Conventions Git & Branches
 
-Nous respectons strictement la norme **Conventional Commits** :
+### 🌿 Stratégie des Branches (Convention par Membre & Tâche)
+
+Pour permettre à chaque étudiant de travailler en toute autonomie sans risque de conflit, nous utilisons la convention **`prenom/nom-de-la-tache`** :
+
+```
+main                          (Branche de production - uniquement versions stables)
+  ▲
+  └── develop                 (Branche d'intégration collective)
+        ▲
+        ├── moataz/gateway-routes
+        ├── mahdi/order-grpc-proto
+        ├── melek/product-crud
+        ├── yassine/payment-soap-xsd
+        ├── ons-y/notification-mongo
+        ├── ons-r/jwt-security
+        └── slim/postman-collection
+```
+
+#### Workflow pas à pas pour chaque membre :
+
+```bash
+# 1. Toujours partir de la version à jour de develop
+git checkout develop
+git pull origin develop
+
+# 2. Créer sa branche personnelle de tâche
+git checkout -b <prenom>/<nom-de-la-tache>
+
+# 3. Travailler et faire des commits réguliers
+git add .
+git commit -m "feat(product): add Product entity and Repository"
+
+# 4. Pousser sur GitHub et ouvrir une Pull Request vers develop
+git push -u origin <prenom>/<nom-de-la-tache>
+```
+
+### ✍️ Format des Messages de Commit (Conventional Commits)
+
+Format obligatoire : `<type>(<scope>): <description courte>`
 
 - `feat(product): add search and pagination endpoints`
 - `fix(order): handle gRPC deadline exceeded gracefully`
 - `docs(readme): update service ports and architecture diagram`
 - `test(payment): add SOAP integration test with MockWebServiceClient`
 - `chore(docker): update postgres alpine version`
+
+---
+
+## 📄 Cadre Académique
+
+Mini-Projet d'Architecture Orientée Services (SOA) — 2026.  
+Encadrante : **Mme Ghada**.
+
