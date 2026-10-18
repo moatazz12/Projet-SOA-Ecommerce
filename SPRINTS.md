@@ -1,12 +1,14 @@
-# 🏃‍♂️ Feuille de Route Agile & Répartition Souple des Tâches
+# 🏃‍♂️ Feuille de Route Agile — Attribution 100% Aléatoire & Équitable
 
 > **Projet SOA 2026** — Plateforme E-Commerce Multi-Vendeurs  
-> **Équipe (7 membres)** : Moataz Triki, Mahdi Zouari, Melek Rekik, Yassine Guemazi, Ons Yangui, Ons Rekik, Slim Sousou.  
-> **Principe de fonctionnement** :
-> - 🤝 **Binômes dynamiques & tournants** : Certaines tâches se font à 2, d'autres en solo.
-> - 👑 **Moataz (Lead)** code activement en binôme avec un membre différent à chaque sprint (Slim, Yassine, Melek, Mahdi...).
-> - 🌸 **Ons Yangui & Ons Rekik** travaillent ensemble sur les tâches en binôme qui les concernent.
-> - 🎲 **Flexibilité** : L'attribution ci-dessous est une proposition recommandée, mais vous pouvez librement permuter ou tirer au sort selon vos affinités lors du Sprint Planning !
+> **Équipe de 7 Ingénieurs** : Moataz Triki, Mahdi Zouari, Melek Rekik, Yassine Guemazi, Ons Yangui, Ons Rekik, Slim Sousou.  
+> **Principe Agile du Tirage au Sort (Random Swarming)** :
+> - 🎲 **100% Aléatoire** : Aucun rôle ni binôme n'est figé. Tout le monde est traité de manière strictement égale.
+> - 👥 **Format par Sprint** :
+>   - **3 tâches en Binôme** (3 × 2 = 6 développeurs)
+>   - **1 tâche en Solo** (1 × 1 = 1 développeur)
+>   - *Total = 7 membres actifs sur chaque sprint !*
+> - 🔄 **Tirage au début de chaque Sprint** : Pendant la réunion de planification, l'équipe tire au sort qui prend quel bloc de tâches !
 
 ---
 
@@ -25,31 +27,29 @@
 
 > **Objectif** : Implémenter les entités JPA/Mongo, les repositories, et exposer les premiers endpoints/contrats.
 
-### Proposition de Répartition des Tâches :
+### Les 4 Blocs de Tâches à Tirer au Sort :
 
-#### 1. Domaine SOAP — Payment Service
-- **Binôme suggéré** : `Ons Yangui` & `Ons Rekik` *(ou choix libre)*
+#### 🎲 Bloc A `[Binôme : 2 Développeurs]` — Domaine SOAP (Payment Service)
 - **Tâche 1.1** : Créer l'entité JPA `Payment.java` et `PaymentRepository.java` dans `payment-service/`.
-- **Tâche 1.2** : Configurer Spring WS (`WebServiceConfig.java`) et créer `PaymentEndpoint.java` pour traiter `processPaymentRequest`.
-- **Validation** : Accéder au WSDL sur `http://localhost:8082/ws/payment.wsdl`.
+- **Tâche 1.2** : Configurer Spring WS (`WebServiceConfig.java`) pour exposer le WSDL généré à partir de `payment.xsd`.
+- **Tâche 1.3** : Créer la classe `PaymentEndpoint.java` (`@Endpoint`, `@PayloadRoot`) pour intercepter `processPaymentRequest`.
+- **Critère de validation** : Accéder au WSDL sur `http://localhost:8082/ws/payment.wsdl`.
 
-#### 2. Domaine gRPC — Order Service
-- **Binôme suggéré** : `Mahdi Zouari` & `Melek Rekik` *(ou choix libre)*
-- **Tâche 1.3** : Créer l'entité JPA `Order.java` et `OrderRepository.java` dans `order-service/`.
-- **Tâche 1.4** : Créer le squelette de service `OrderGrpcServiceImpl.java` qui implémente les méthodes de `order_service.proto`.
-- **Validation** : Le projet compile sans erreur avec `mvn clean compile`.
+#### 🎲 Bloc B `[Binôme : 2 Développeurs]` — Domaine gRPC (Order Service)
+- **Tâche 1.4** : Créer l'entité JPA `Order.java` et `OrderRepository.java` dans `order-service/`.
+- **Tâche 1.5** : Vérifier la compilation du fichier Protobuf `order_service.proto`.
+- **Tâche 1.6** : Créer le squelette de service `OrderGrpcServiceImpl.java` qui implémente les méthodes générées par gRPC.
+- **Critère de validation** : Le service compile sans erreur avec `mvn clean compile`.
 
-#### 3. Domaine REST — Product Service
-- **Développeur (Solo)** : `Yassine Guemazi` *(ou choix libre)*
-- **Tâche 1.5** : Créer l'entité JPA `Product.java`, `ProductRepository.java` et `ProductDTO.java`.
-- **Tâche 1.6** : Créer `ProductController.java` (`GET /api/v1/products`, `POST /api/v1/products`).
-- **Validation** : Tester les requêtes via Swagger UI `http://localhost:8081/swagger-ui.html`.
+#### 🎲 Bloc C `[Binôme : 2 Développeurs]` — Domaine REST (Product Service)
+- **Tâche 1.7** : Créer l'entité JPA `Product.java`, `ProductRepository.java` et le DTO avec validation Jakarta (`@NotNull`, `@Positive`).
+- **Tâche 1.8** : Créer `ProductController.java` (`GET /api/v1/products`, `POST /api/v1/products`, `GET /api/v1/products/{id}`).
+- **Critère de validation** : Tester les requêtes via Swagger UI sur `http://localhost:8081/swagger-ui.html`.
 
-#### 4. API Gateway & Infrastructure Docker
-- **Binôme suggéré** : `Moataz Triki` & `Slim Sousou`
-- **Tâche 1.7** : Démarrer et valider l'infrastructure avec `docker compose up -d` (Postgres, MySQL, Mongo, RabbitMQ).
-- **Tâche 1.8** : Configurer la passerelle `api-gateway` pour vérifier que la route `/api/v1/products` redirige bien vers le Product Service.
-- **Tâche 1.9** : Valider et merger les Pull Requests de l'équipe vers `develop`.
+#### 🎲 Bloc D `[Solo : 1 Développeur]` — Passerelle Gateway & Docker Compose
+- **Tâche 1.9** : Lancer l'infrastructure avec `docker compose up -d` et vérifier la santé de Postgres, MySQL, Mongo et RabbitMQ.
+- **Tâche 1.10** : Valider que la route `/api/v1/products` de `api-gateway` redirige bien vers le Product Service sur le port 8080.
+- **Tâche 1.11** : Coordonner et valider les Pull Requests de l'équipe vers la branche `develop`.
 
 ---
 
@@ -57,28 +57,28 @@
 
 > **Objectif** : Connecter les services entre eux avec 2 protocoles différents + RabbitMQ.
 
-### Proposition de Répartition des Tâches :
+### Les 4 Blocs de Tâches à Tirer au Sort :
 
-#### 1. Événements Asynchrones RabbitMQ & Streaming gRPC
-- **Binôme suggéré** : `Ons Yangui` & `Ons Rekik`
-- **Tâche 2.1** : Dans `notification-service`, créer un `@RabbitListener` pour consommer `OrderCreatedEvent` et stocker l'alerte dans MongoDB.
-- **Tâche 2.2** : Créer l'endpoint REST `GET /api/v1/notifications/{customerId}`.
-- **Tâche 2.3** : Implémenter le Server-Streaming `StreamOrderStatus` dans `order-service` pour suivre l'état de commande en direct.
+#### 🎲 Bloc A `[Binôme : 2 Développeurs]` — RabbitMQ & Streaming gRPC
+- **Tâche 2.1** : Dans `notification-service`, créer un consommateur `@RabbitListener` pour intercepter `OrderCreatedEvent` et stocker la notification dans MongoDB.
+- **Tâche 2.2** : Créer l'endpoint REST `GET /api/v1/notifications/{customerId}` pour consulter ses alertes.
+- **Tâche 2.3** : Implémenter la méthode server-streaming `StreamOrderStatus` dans `order-service` pour streamer les états en continu.
+- **Critère de validation** : Message reçu visible dans RabbitMQ (`http://localhost:15672`) et stream gRPC fonctionnel.
 
-#### 2. Intégration SOAP : Order Service ➜ Payment Service
-- **Binôme suggéré** : `Moataz Triki` & `Yassine Guemazi`
+#### 🎲 Bloc B `[Binôme : 2 Développeurs]` — Appel SOAP : Order ➜ Payment
 - **Tâche 2.4** : Dans `order-service`, configurer `WebServiceTemplate` pour appeler le service SOAP de paiement.
-- **Tâche 2.5** : Récupérer la réponse du paiement et mettre à jour le statut de la commande (`PAID` ou `PAYMENT_FAILED`).
-- **Tâche 2.6** : Gérer les **SOAP Faults** en cas d'erreur bancaire.
+- **Tâche 2.5** : Mettre à jour le statut de la commande (`PAID` ou `PAYMENT_FAILED`) en fonction du retour SOAP.
+- **Tâche 2.6** : Gérer les **SOAP Faults** en cas d'échec de la transaction bancaire.
+- **Critère de validation** : La création d'une commande déclenche un paiement enregistré dans MySQL.
 
-#### 3. Intégration gRPC : Order Service ➜ Product Service
-- **Binôme suggéré** : `Mahdi Zouari` & `Slim Sousou`
-- **Tâche 2.7** : Coder le client `ProductGrpcClient.java` dans `order-service` pour vérifier et décrémenter le stock dans `product-service`.
-- **Tâche 2.8** : Configurer la **Deadline** gRPC (timeout explicite de 3 secondes).
+#### 🎲 Bloc C `[Binôme : 2 Développeurs]` — Appel gRPC : Order ➜ Product
+- **Tâche 2.7** : Dans `order-service`, créer le client `ProductGrpcClient.java` pour vérifier et réserver le stock dans `product-service`.
+- **Tâche 2.8** : Configurer la **Deadline** gRPC (timeout strict de 3 secondes).
+- **Critère de validation** : Si le stock est insuffisant, gRPC retourne le statut `FAILED_PRECONDITION`.
 
-#### 4. Publication de Messages RabbitMQ
-- **Développeur (Solo)** : `Melek Rekik`
-- **Tâche 2.9** : Coder la publication de l'événement `OrderCreatedEvent` avec `RabbitTemplate` dans `order-service`.
+#### 🎲 Bloc D `[Solo : 1 Développeur]` — Publication RabbitMQ & Routage
+- **Tâche 2.9** : Coder l'émetteur `RabbitTemplate` dans `order-service` pour émettre `OrderCreatedEvent`.
+- **Tâche 2.10** : Vérifier que toutes les routes inter-services sont opérationnelles depuis l'API Gateway.
 
 ---
 
@@ -86,28 +86,26 @@
 
 > **Objectif** : Rendre l'architecture robuste, tolérante aux pannes, sécurisée et testée.
 
-### Proposition de Répartition des Tâches :
+### Les 4 Blocs de Tâches à Tirer au Sort :
 
-#### 1. Résilience & Tolérance aux Pannes (Resilience4j)
-- **Binôme suggéré** : `Ons Yangui` & `Ons Rekik`
-- **Tâche 3.1** : Configurer le **Circuit Breaker** Resilience4j sur l'appel SOAP du paiement.
-- **Tâche 3.2** : Créer la méthode de repli (*fallbackMethod*) pour garder la commande en attente si la banque est coupée.
-- **Tâche 3.3** : Préparer la démo de panne simulée pour la soutenance (éteindre le conteneur payment).
+#### 🎲 Bloc A `[Binôme : 2 Développeurs]` — Résilience & Tolérance aux Pannes
+- **Tâche 3.1** : Configurer le **Circuit Breaker** Resilience4j sur l'appel SOAP vers Payment Service.
+- **Tâche 3.2** : Implémenter la méthode de repli (*fallbackMethod*) pour gérer l'indisponibilité du service bancaire sans faire planter l'application.
+- **Tâche 3.3** : Préparer la démonstration de simulation de panne pour la soutenance (couper le conteneur `payment-service`).
 
-#### 2. Sécurité JWT & Authentification sur la Gateway
-- **Binôme suggéré** : `Moataz Triki` & `Melek Rekik`
+#### 🎲 Bloc B `[Binôme : 2 Développeurs]` — Sécurité JWT & Authentification
 - **Tâche 3.4** : Configurer Spring Security et le filtre JWT sur `api-gateway`.
-- **Tâche 3.5** : Créer l'endpoint `/api/v1/auth/login` et sécuriser les routes critiques.
+- **Tâche 3.5** : Créer l'endpoint `/api/v1/auth/login` générant un token JWT signé.
+- **Tâche 3.6** : Protéger les routes sensibles de la passerelle.
 
-#### 3. Traçage Distribué avec Zipkin (Bonus)
-- **Développeur (Solo)** : `Slim Sousou`
-- **Tâche 3.6** : Activer Micrometer Tracing et OpenTelemetry pour visualiser le flux inter-services sur `http://localhost:9411`.
-
-#### 4. Tests Unitaires & Intégration
-- **Binôme suggéré** : `Mahdi Zouari` & `Yassine Guemazi`
-- **Tâche 3.7** : Écrire les tests unitaires JUnit 5 + Mockito pour la logique de commande et de produit.
-- **Tâche 3.8** : Écrire le test d'intégration REST avec `MockMvc`.
+#### 🎲 Bloc C `[Binôme : 2 Développeurs]` — Tests Unitaires & Intégration
+- **Tâche 3.7** : Écrire les tests unitaires JUnit 5 + Mockito sur les couches Service de l'application.
+- **Tâche 3.8** : Écrire le test d'intégration `@SpringBootTest` avec `MockMvc` pour l'API REST.
 - **Tâche 3.9** : Écrire le test d'intégration gRPC avec `InProcessChannel`.
+
+#### 🎲 Bloc D `[Solo : 1 Développeur]` — Traçage Distribué Zipkin (Bonus)
+- **Tâche 3.10** : Activer Micrometer Tracing et OpenTelemetry sur chaque microservice.
+- **Tâche 3.11** : Visualiser sur `http://localhost:9411` la propagation de la trace inter-services.
 
 ---
 
@@ -115,23 +113,20 @@
 
 > **Objectif** : Finaliser tous les livrables notés et s'entraîner pour avoir 20/20.
 
-### Proposition de Répartition des Tâches :
+### Les 4 Blocs de Tâches à Tirer au Sort :
 
-#### 1. Collection Postman & Tests Automatisés
-- **Binôme suggéré** : `Ons Yangui` & `Ons Rekik`
-- **Tâche 4.1** : Créer la collection Postman officielle dans `postman/SOA-E-Commerce.postman_collection.json`.
-- **Tâche 4.2** : Ajouter les scripts d'assertions automatiques (tests des codes HTTP 200, 201, 400).
+#### 🎲 Bloc A `[Binôme : 2 Développeurs]` — Collection Postman Officielle
+- **Tâche 4.1** : Construire la collection Postman officielle dans `postman/SOA-E-Commerce.postman_collection.json`.
+- **Tâche 4.2** : Configurer les tests automatisés (assertions sur codes HTTP 200, 201, 400 et validation du schéma JSON).
 
-#### 2. Pipeline CI/CD GitHub Actions & Kubernetes (Bonus)
-- **Binôme suggéré** : `Moataz Triki` & `Mahdi Zouari`
-- **Tâche 4.3** : Créer le workflow GitHub Actions `.github/workflows/ci.yml` pour builder et tester le code à chaque push.
-- **Tâche 4.4** : Rédiger les manifestes Kubernetes dans `k8s/` pour chaque service.
+#### 🎲 Bloc B `[Binôme : 2 Développeurs]` — CI/CD & Kubernetes (Bonus)
+- **Tâche 4.3** : Mettre en place le pipeline GitHub Actions `.github/workflows/ci.yml` pour builder et tester le projet à chaque commit.
+- **Tâche 4.4** : Écrire les manifestes Kubernetes (`Deployment`, `Service`) dans `k8s/` pour chaque microservice.
 
-#### 3. Scripts de Test en Ligne de Commande
-- **Développeur (Solo)** : `Yassine Guemazi`
-- **Tâche 4.5** : Écrire les scripts `curl` et `grpcurl` pour la démonstration rapide sans interface.
+#### 🎲 Bloc C `[Binôme : 2 Développeurs]` — Rapport Final (8 à 12 pages)
+- **Tâche 4.5** : Coordonner et harmoniser la rédaction du rapport PDF officiel.
+- **Tâche 4.6** : Rédiger la justification comparative approfondie des 3 protocoles (REST vs gRPC vs SOAP) et les choix d'architecture.
 
-#### 4. Rédaction du Rapport (8 à 12 pages) & Démo
-- **Binôme suggéré** : `Melek Rekik` & `Slim Sousou` (avec toute l'équipe)
-- **Tâche 4.6** : Coordonner la rédaction du rapport final (chaque étudiant rédige ~1 page et demie sur ce qu'il a développé).
-- **Tâche 4.7** : Répétition générale de la présentation orale de 15 minutes + entraînement aux questions individuelles sur papier.
+#### 🎲 Bloc D `[Solo : 1 Développeur]` — Scripts de Démo & Répétition
+- **Tâche 4.7** : Rédiger les scripts `curl` et `grpcurl` pour tester en terminal.
+- **Tâche 4.8** : Organiser la répétition chronométrée de 15 minutes avec quiz blanc sur papier pour toute l'équipe.
