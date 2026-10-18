@@ -118,6 +118,25 @@ services:
       - soa-network
 
   # ==========================================
+  #     DISTRIBUTED CACHE (Redis - Tendance)
+  # ==========================================
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - soa-network
+
+  # ==========================================
   #           MICROSERVICES
   # ==========================================
 
@@ -242,6 +261,8 @@ volumes:
     name: soa-payment-data
   notification-data:
     name: soa-notification-data
+  redis-data:
+    name: soa-redis-data
 
 networks:
   soa-network:

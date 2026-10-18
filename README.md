@@ -42,13 +42,24 @@ Client (Web / Mobile)
 
 ### Synthèse des Services & Protocoles
 
-| Microservice | Protocole | Port Externe | Stockage | Rôle Métier Principal |
+| Microservice | Protocole | Port Externe | Stockage & Cache | Rôle Métier Principal |
 |---|---|---|---|---|
 | **API Gateway** | HTTP | 8080 | — | Point d'entrée unique, filtrage, routage, auth JWT |
-| **Product Service** | REST (`/api/v1`) | 8081 | PostgreSQL (`products_db`) | Gestion du catalogue produits, stocks et recherche |
-| **Order Service** | gRPC (`.proto`) | 9090 | PostgreSQL (`orders_db`) | Cycle de commande, streaming statut, orchestration |
-| **Payment Service** | SOAP (Contract-First) | 8082 | MySQL (`payments_db`) | Traitement sécurisé des paiements et remboursements |
+| **Product Service** | REST (`/api/v1`) | 8081 | PostgreSQL + **Redis Cache** | Gestion catalogue, stocks, recherche rapide en cache |
+| **Order Service** | gRPC (`.proto`) | 9090 | PostgreSQL (`orders_db`) | Orchestration de commande, streaming, **Pattern SAGA** |
+| **Payment Service** | SOAP (Contract-First) | 8082 | MySQL (`payments_db`) | Traitement sécurisé des transactions bancaires |
 | **Notification Service** | REST + RabbitMQ | 8083 | MongoDB (`notifications_db`) | Consommation d'événements et historique des alertes |
+
+### 🔥 Patterns d'Architecture Distribuée Avancés (Tendances Entreprise)
+
+1. **Pattern SAGA (Chorégraphie Distribuée)** : 
+   Pour garantir la cohérence des données sans verrouillage SQL global (*2PC*), le cycle d'achat suit une Saga :
+   `Commande initiée (Order)` ➔ `Vérification du stock (gRPC Product)` ➔ `Paiement sécurisé (SOAP Payment)` ➔ `Événement émis (RabbitMQ)` ➔ `Notification sauvegardée (MongoDB)`.
+   En cas d'échec de paiement, une transaction de compensation libère le stock automatiquement.
+2. **Cache Distribué (Redis Cache-Aside)** :
+   Accélération des lectures du catalogue REST avec mise en cache mémoire Redis pour soulager PostgreSQL et maximiser le débit.
+3. **Event-Driven Architecture (EDA)** :
+   Découplage asynchrone total entre la validation de la commande et la distribution des notifications via RabbitMQ.
 
 ---
 

@@ -71,10 +71,11 @@
 - **Tâche 2.6** : Gérer les **SOAP Faults** en cas d'échec de la transaction bancaire.
 - **Critère de validation** : La création d'une commande déclenche un paiement enregistré dans MySQL.
 
-#### 🎲 Bloc C `[Binôme : 2 Développeurs]` — Appel gRPC : Order ➜ Product
-- **Tâche 2.7** : Dans `order-service`, créer le client `ProductGrpcClient.java` pour vérifier et réserver le stock dans `product-service`.
+#### 🎲 Bloc C `[Binôme : 2 Développeurs]` — Appel gRPC : Order ➜ Product & Cache Redis
+- **Tâche 2.7** : Dans `order-service`, créer le client `ProductGrpcClient.java` pour vérifier et réserver le stock dans `product-service` (Pattern SAGA).
 - **Tâche 2.8** : Configurer la **Deadline** gRPC (timeout strict de 3 secondes).
-- **Critère de validation** : Si le stock est insuffisant, gRPC retourne le statut `FAILED_PRECONDITION`.
+- **Tâche 2.9** : Configurer le cache distribué Redis avec `@Cacheable` dans `product-service` pour booster le catalogue de produits.
+- **Critère de validation** : Stock décrémenté via gRPC et lectures du catalogue servies directement depuis la mémoire Redis.
 
 #### 🎲 Bloc D `[Solo : 1 Développeur]` — Publication RabbitMQ & Routage
 - **Tâche 2.9** : Coder l'émetteur `RabbitTemplate` dans `order-service` pour émettre `OrderCreatedEvent`.

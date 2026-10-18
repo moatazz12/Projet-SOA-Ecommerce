@@ -59,3 +59,7 @@ Client (Web / Mobile) ──HTTP──▶ [ API Gateway :8080 (Spring Cloud + JW
 1. **Order → Product** (gRPC) : Vérification de disponibilité et réservation du stock
 2. **Order → Payment** (SOAP via WebServiceTemplate) : Initiation et confirmation du paiement
 3. **Order → Notification** (RabbitMQ) : Événements asynchrones ORDER_CREATED / ORDER_PAID
+
+**Patterns Architecturaux Modernes Intégrés** :
+- **Pattern SAGA (Chorégraphie)** : Orchestration des transactions réparties avec compensation automatique en cas d'échec bancaire.
+- **Cache Distribué Redis** : Mise en cache mémoire des requêtes de catalogue REST pour une haute scalabilité.
