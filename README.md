@@ -52,17 +52,32 @@ Client (Web / Mobile)
 
 ---
 
-## 👥 Composition de l'Équipe & Rôles
+## 👥 Équipe & Philosophie d'Apprentissage Équilibré
 
-| Membre | Responsabilité Principale | Binôme / Contribution |
-|---|---|---|
-| **Moataz Triki** 👑 | **Team Leader**, API Gateway, Docker & DevOps | Architecture globale, CI/CD |
-| **Mahdi Zouari** | **Order Service (gRPC)** | Intégration inter-services |
-| **Melek Rekik** | **Product Service (REST)** | Modélisation OpenAPI & Contrats |
-| **Yassine Guemazi** | **Payment Service (SOAP)** | Spécification XSD & WSDL |
-| **Ons Yangui** | **Notification Service (REST/Event)** | Tests d'intégration & Testcontainers |
-| **Ons Rekik** | **Sécurité JWT & Résilience** | Circuit Breaker (Resilience4j) |
-| **Slim Sousou** | **Documentation & Automatisation** | Postman, Rapport & Manifestes K8s |
+> 🎯 **Approche Pédagogique Agile & Collective** : 
+> Afin de maximiser l'apprentissage de chaque étudiant et d'assurer une maîtrise totale pour la soutenance individuelle, **tous les 7 membres travaillent de manière équilibrée sur TOUS les domaines techniques** (REST, gRPC, SOAP, Docker, Résilience et Tests). 
+> Il n'y a pas de cloisonnement : chaque membre écrit du code sur chaque protocole.
+
+### Matrice d'Implication des 7 Membres
+
+| Membre | REST | gRPC | SOAP | Docker & Infra | Tests & Résilience |
+|---|:---:|:---:|:---:|:---:|:---:|
+| **Moataz Triki** (Team Leader) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Mahdi Zouari** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Melek Rekik** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Yassine Guemazi** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Ons Yangui** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Ons Rekik** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Slim Sousou** | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+### Organisation par Sous-Tâches Croisées (Sprint par Sprint)
+
+Pour garantir que chacun code sur chaque technologie sans conflit Git :
+- **Sur le REST** : Chaque membre implémente ou teste une ressource/endpoint avec son DTO, sa validation Jakarta et sa documentation OpenAPI.
+- **Sur le gRPC** : Chaque membre intervient sur la définition Protobuf, l'implémentation d'une méthode RPC (unaire ou streaming) ou le client gRPC avec deadline.
+- **Sur le SOAP** : Chaque membre intervient sur la conception du schéma XSD, la génération du WSDL, l'implémentation d'une opération ou la gestion des SOAP Faults.
+- **Sur Docker & Tests** : Chaque membre écrit le Dockerfile multi-stage et les tests unitaires/intégration de son composant.
+
 
 ---
 
