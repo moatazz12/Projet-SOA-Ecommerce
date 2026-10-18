@@ -107,21 +107,25 @@ docker compose ps
 
 ### 🌿 Stratégie des Branches (Convention par Membre & Tâche)
 
-Pour permettre à chaque étudiant de travailler en toute autonomie sans risque de conflit, nous utilisons la convention **`prenom/nom-de-la-tache`** :
+Pour permettre à chaque étudiant de travailler en toute autonomie sur n'importe quel service sans risque de conflit, nous utilisons la convention générique **`<votre-prenom>/<nom-de-la-tache>`** :
 
 ```
-main                          (Branche de production - uniquement versions stables)
+main                          (Branche de production - versions stables uniquement)
   ▲
-  └── develop                 (Branche d'intégration collective)
+  └── develop                 (Branche d'intégration collective de l'équipe)
         ▲
-        ├── moataz/gateway-routes
-        ├── mahdi/order-grpc-proto
-        ├── melek/product-crud
-        ├── yassine/payment-soap-xsd
-        ├── ons-y/notification-mongo
-        ├── ons-r/jwt-security
-        └── slim/postman-collection
+        ├── <votre-prenom>/<nom-de-la-tache>
 ```
+
+> 💡 **Important — Pas de rôles figés !** :
+> Chaque membre peut intervenir sur **TOUS les services** (REST, gRPC, SOAP, Docker, Tests).
+> Le nom de la branche sert uniquement à identifier l'auteur et ce qu'il développe.
+>
+> **Exemples libres :**
+> - `<prenom>/add-product-dto` (ex: si vous ajoutez un DTO sur le service REST)
+> - `<prenom>/order-grpc-streaming` (ex: si vous travaillez sur le streaming gRPC)
+> - `<prenom>/payment-soap-endpoint` (ex: si vous travaillez sur une opération SOAP)
+> - `<prenom>/docker-healthcheck` (ex: si vous configurez un conteneur)
 
 #### Workflow pas à pas pour chaque membre :
 
@@ -130,15 +134,15 @@ main                          (Branche de production - uniquement versions stabl
 git checkout develop
 git pull origin develop
 
-# 2. Créer sa branche personnelle de tâche
-git checkout -b <prenom>/<nom-de-la-tache>
+# 2. Créer sa branche personnelle pour la tâche choisie
+git checkout -b <votre-prenom>/<nom-de-la-tache>
 
 # 3. Travailler et faire des commits réguliers
 git add .
-git commit -m "feat(product): add Product entity and Repository"
+git commit -m "feat(<service>): description de votre modification"
 
 # 4. Pousser sur GitHub et ouvrir une Pull Request vers develop
-git push -u origin <prenom>/<nom-de-la-tache>
+git push -u origin <votre-prenom>/<nom-de-la-tache>
 ```
 
 ### ✍️ Format des Messages de Commit (Conventional Commits)

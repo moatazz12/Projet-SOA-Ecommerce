@@ -88,7 +88,7 @@ com.soa.<service-name>/
 ```
 main                    → Code prêt pour la soutenance (stable uniquement)
 develop                 → Branche d'intégration collective
-<prenom>/<nom-tache>    → Branches de travail individuelles (ex: melek/product-crud, mahdi/order-grpc)
+<prenom>/<nom-tache>    → Branches de travail individuelles (ex: <prenom>/feature-api, <prenom>/service-test)
 hotfix/*                → Corrections urgentes
 ```
 
