@@ -1,0 +1,125 @@
+{
+	"info": {
+		"_postman_id": "soa-ecommerce-2026",
+		"name": "SOA E-Commerce Multi-Vendeurs 2026",
+		"description": "Collection de tests d'intégration pour le projet SOA (API Gateway, Product, Order, Payment, Notification)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. API Gateway",
+			"item": [
+				{
+					"name": "Actuator Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway_url}}/actuator/health",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Product Service (REST)",
+			"item": [
+				{
+					"name": "List Products",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway_url}}/api/v1/products",
+							"host": [
+								"{{gateway_url}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"products"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Payment Service (SOAP)",
+			"item": [
+				{
+					"name": "Get WSDL Contract",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{payment_url}}/ws/payment.wsdl",
+							"host": [
+								"{{payment_url}}"
+							],
+							"path": [
+								"ws",
+								"payment.wsdl"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Notification Service (REST)",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{notification_url}}/actuator/health",
+							"host": [
+								"{{notification_url}}"
+							],
+							"path": [
+								"actuator",
+								"health"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "gateway_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "product_url",
+			"value": "http://localhost:8081"
+		},
+		{
+			"key": "order_url",
+			"value": "http://localhost:8084"
+		},
+		{
+			"key": "payment_url",
+			"value": "http://localhost:8082"
+		},
+		{
+			"key": "notification_url",
+			"value": "http://localhost:8083"
+		}
+	]
+}

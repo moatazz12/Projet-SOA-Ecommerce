@@ -1,0 +1,29 @@
+name: SOA Microservices CI Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build-and-test:
+    name: Build & Validate Maven Modules
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Validate Maven Projects
+        run: mvn validate --batch-mode
+
+      - name: Compile Skeletons
+        run: mvn clean compile -DskipTests --batch-mode
