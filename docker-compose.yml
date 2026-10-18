@@ -1,0 +1,137 @@
+version: '3.9'
+
+# ============================================
+# Projet SOA E-Commerce Multi-Vendeurs
+# Lancement : docker compose up -d
+# ============================================
+
+services:
+
+  # ==========================================
+  #              DATABASES
+  # ==========================================
+
+  product-db:
+    image: postgres:16-alpine
+    container_name: product-db
+    environment:
+      POSTGRES_DB: ${PRODUCT_DB_NAME:-products_db}
+      POSTGRES_USER: ${PRODUCT_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${PRODUCT_DB_PASSWORD:-changeme_product}
+    ports:
+      - "5432:5432"
+    volumes:
+      - product-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - soa-network
+
+  order-db:
+    image: postgres:16-alpine
+    container_name: order-db
+    environment:
+      POSTGRES_DB: ${ORDER_DB_NAME:-orders_db}
+      POSTGRES_USER: ${ORDER_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${ORDER_DB_PASSWORD:-changeme_order}
+    ports:
+      - "5433:5432"
+    volumes:
+      - order-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - soa-network
+
+  payment-db:
+    image: mysql:8.0
+    container_name: payment-db
+    environment:
+      MYSQL_DATABASE: ${PAYMENT_DB_NAME:-payments_db}
+      MYSQL_ROOT_PASSWORD: ${PAYMENT_DB_PASSWORD:-changeme_payment}
+    ports:
+      - "3306:3306"
+    volumes:
+      - payment-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - soa-network
+
+  notification-db:
+    image: mongo:7
+    container_name: notification-db
+    environment:
+      MONGO_INITDB_DATABASE: ${NOTIFICATION_DB_NAME:-notifications_db}
+    ports:
+      - "27017:27017"
+    volumes:
+      - notification-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - soa-network
+
+  # ==========================================
+  #           MESSAGE BROKER
+  # ==========================================
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    networks:
+      - soa-network
+
+  # ==========================================
+  #         TRACING (Bonus)
+  # ==========================================
+
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: zipkin
+    ports:
+      - "9411:9411"
+    networks:
+      - soa-network
+
+# ==========================================
+#           VOLUMES & NETWORKS
+# ==========================================
+
+volumes:
+  product-data:
+    name: soa-product-data
+  order-data:
+    name: soa-order-data
+  payment-data:
+    name: soa-payment-data
+  notification-data:
+    name: soa-notification-data
+
+networks:
+  soa-network:
+    driver: bridge
+    name: soa-network
