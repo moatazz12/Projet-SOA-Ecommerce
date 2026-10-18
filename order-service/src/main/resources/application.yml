@@ -1,0 +1,32 @@
+server:
+  port: ${ORDER_REST_PORT:8084}
+
+grpc:
+  server:
+    port: ${ORDER_SERVICE_PORT:9090}
+
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: jdbc:postgresql://${ORDER_DB_HOST:localhost}:${ORDER_DB_PORT:5432}/${ORDER_DB_NAME:orders_db}
+    username: ${ORDER_DB_USER:postgres}
+    password: ${ORDER_DB_PASSWORD:changeme_order}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package order.v1;
+
+option java_multiple_files = true;
+option java_package = "com.soa.order.grpc.generated";
+option java_outer_classname = "OrderServiceProto";
+
+// Service gRPC Order
+service OrderGrpcService {
+  // RPC Unaire : Création d'une commande
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+
+  // RPC Unaire : Récupération d'une commande
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
+
+  // RPC Streaming Serveur : Suivi en direct du statut d'une commande
+  rpc StreamOrderStatus(StreamOrderStatusRequest) returns (stream OrderStatusEvent);
+}
+
+// === Messages de Requête & Réponse ===
+
+message CreateOrderRequest {
+  string customer_id = 1;
+  string product_id = 2;
+  int32 quantity = 3;
+  double total_amount = 4;
+}
+
+message CreateOrderResponse {
+  string order_id = 1;
+  string status = 2;
+  string message = 3;
+}
+
+message GetOrderRequest {
+  string order_id = 1;
+}
+
+message GetOrderResponse {
+  string order_id = 1;
+  string customer_id = 2;
+  string product_id = 3;
+  int32 quantity = 4;
+  double total_amount = 5;
+  string status = 6;
+  string created_at = 7;
+}
+
+message StreamOrderStatusRequest {
+  string order_id = 1;
+}
+
+message OrderStatusEvent {
+  string order_id = 1;
+  string status = 2;
+  string timestamp = 3;
+  string details = 4;
+}

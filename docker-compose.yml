@@ -117,6 +117,118 @@ services:
     networks:
       - soa-network
 
+  # ==========================================
+  #           MICROSERVICES
+  # ==========================================
+
+  product-service:
+    build:
+      context: .
+      dockerfile: product-service/Dockerfile
+    container_name: product-service
+    ports:
+      - "${PRODUCT_SERVICE_PORT:-8081}:8081"
+    environment:
+      PRODUCT_SERVICE_PORT: 8081
+      PRODUCT_DB_HOST: product-db
+      PRODUCT_DB_PORT: 5432
+      PRODUCT_DB_NAME: ${PRODUCT_DB_NAME:-products_db}
+      PRODUCT_DB_USER: ${PRODUCT_DB_USER:-postgres}
+      PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD:-changeme_product}
+    depends_on:
+      product-db:
+        condition: service_healthy
+    networks:
+      - soa-network
+
+  order-service:
+    build:
+      context: .
+      dockerfile: order-service/Dockerfile
+    container_name: order-service
+    ports:
+      - "${ORDER_SERVICE_PORT:-9090}:9090"
+      - "${ORDER_REST_PORT:-8084}:8084"
+    environment:
+      ORDER_SERVICE_PORT: 9090
+      ORDER_REST_PORT: 8084
+      ORDER_DB_HOST: order-db
+      ORDER_DB_PORT: 5432
+      ORDER_DB_NAME: ${ORDER_DB_NAME:-orders_db}
+      ORDER_DB_USER: ${ORDER_DB_USER:-postgres}
+      ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD:-changeme_order}
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      order-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - soa-network
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: payment-service/Dockerfile
+    container_name: payment-service
+    ports:
+      - "${PAYMENT_SERVICE_PORT:-8082}:8082"
+    environment:
+      PAYMENT_SERVICE_PORT: 8082
+      PAYMENT_DB_HOST: payment-db
+      PAYMENT_DB_PORT: 3306
+      PAYMENT_DB_NAME: ${PAYMENT_DB_NAME:-payments_db}
+      PAYMENT_DB_USER: ${PAYMENT_DB_USER:-root}
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:-changeme_payment}
+    depends_on:
+      payment-db:
+        condition: service_healthy
+    networks:
+      - soa-network
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: notification-service/Dockerfile
+    container_name: notification-service
+    ports:
+      - "${NOTIFICATION_SERVICE_PORT:-8083}:8083"
+    environment:
+      NOTIFICATION_SERVICE_PORT: 8083
+      NOTIFICATION_DB_HOST: notification-db
+      NOTIFICATION_DB_PORT: 27017
+      NOTIFICATION_DB_NAME: ${NOTIFICATION_DB_NAME:-notifications_db}
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      notification-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - soa-network
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: api-gateway
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    environment:
+      GATEWAY_PORT: 8080
+      PRODUCT_SERVICE_URL: http://product-service:8081
+      ORDER_SERVICE_URL: http://order-service:8084
+      PAYMENT_SERVICE_URL: http://payment-service:8082
+      NOTIFICATION_SERVICE_URL: http://notification-service:8083
+    depends_on:
+      - product-service
+      - order-service
+      - payment-service
+      - notification-service
+    networks:
+      - soa-network
+
+
 # ==========================================
 #           VOLUMES & NETWORKS
 # ==========================================
