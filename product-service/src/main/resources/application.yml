@@ -15,6 +15,12 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  graphql:
+    graphiql:
+      enabled: true
+      path: /graphiql
+    cors:
+      allowed-origins: "*"
 
 management:
   endpoints:

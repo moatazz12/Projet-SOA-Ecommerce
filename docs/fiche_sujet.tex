@@ -69,7 +69,7 @@ Dans les architectures d'entreprise modernes à fort débit, la coordination des
 \textbf{Microservice} & \textbf{Style} & \textbf{Responsabilités Métier} & \textbf{Justification Technique \& Décision d'Architecture} \\
 \midrule
 \textbf{API Gateway} & \textbf{HTTP / REST} & Point d'entrée unique, routage dynamique, rate-limiting, sécurité JWT stateless & Centralise l'authentification et découple les clients front-end des protocoles et topologies de réseau internes. \\
-\textbf{Product Service} & \textbf{REST (OpenAPI)} & Gestion du catalogue produits, catégories, recherche paginée, stock & Exposition native vers le Web/Mobile, conventions HTTP standard, idempotence et cache distribué \textbf{Redis Cache-Aside}. \\
+\textbf{Product Service} & \textbf{REST / GraphQL} & Gestion du catalogue produits, catégories, recherche paginée, stock & Exposition Web/Mobile REST OpenAPI, requêtage flexible \textbf{GraphQL} (anti over-fetching) et cache \textbf{Redis}. \\
 \textbf{Order Service} & \textbf{gRPC (HTTP/2)} & Création de commandes, réservation de stock, streaming du statut client & Communication interne RPC binaire Protobuf ultra-rapide, typage strict, faible latence et \textbf{Server-Side Streaming} en direct. \\
 \textbf{Payment Service} & \textbf{SOAP (WSDL 1.1)} & Autorisation de paiement bancaire, capture, remboursement & Approche \textbf{Contract-First (XSD $\rightarrow$ WSDL)}, conformité aux standards bancaires hérités et gestion robuste des \textbf{SOAP Faults}. \\
 \textbf{Notification Service} & \textbf{Async (AMQP)} & Consommation d'événements, historique d'alertes clients, push email/SMS & Découplage temporel total via \textbf{RabbitMQ} et persistance NoSQL orientée documents \textbf{MongoDB} pour les logs d'audit. \\

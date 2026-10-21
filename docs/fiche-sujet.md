@@ -20,7 +20,7 @@ Dans les écosystèmes e-commerce d'entreprise à fort trafic, la synchronisatio
 | Microservice | Style / Protocole | Responsabilités Métier | Justification Technique & Décision d'Architecture |
 |---|---|---|---|
 | **API Gateway** | **Spring Cloud Gateway (HTTP :8080)** | Point d'entrée unique, routage dynamique, rate-limiting, sécurité JWT stateless | Découple les clients front-end de la topologie interne ; centralise la sécurité sans surcharger les services métier. |
-| **Product Service** | **REST (OpenAPI :8081)** | Gestion du catalogue produits, catégories, recherche paginée, stock vendeurs | Exposition universelle HTTP/JSON vers le Web/Mobile, respect des verbes HTTP et cache distribué **Redis Cache-Aside**. |
+| **Product Service** | **REST / GraphQL (:8081)** | Gestion du catalogue produits, catégories, recherche paginée, stock vendeurs | Exposition Web/Mobile REST OpenAPI, requêtage flexible **GraphQL** (anti over-fetching) et cache distribué **Redis**. |
 | **Order Service** | **gRPC (HTTP/2 :9090)** | Création de commandes, réservation stock, **Server-Streaming** du statut client | Sérialisation binaire Protobuf ultra-rapide pour échanges inter-services haute fréquence et streaming d'événements sans polling. |
 | **Payment Service** | **SOAP (WSDL 1.1 :8082)** | Autorisation de paiement, capture bancaire, transactions de remboursement | Approche **Contract-First (XSD $\rightarrow$ WSDL)** imposée par les passerelles bancaires legacy et gestion stricte des **SOAP Faults**. |
 | **Notification Service** | **Async (RabbitMQ / :8083)** | Consommation d'événements, historique d'alertes clients, push email/SMS | Découplage temporel asynchrone par message broker (AMQP) et stockage NoSQL **MongoDB** adapté aux documents JSON variables. |
