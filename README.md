@@ -1,12 +1,12 @@
 # 🛒 Plateforme E-Commerce Multi-Vendeurs — Projet SOA 2026
 
-> Architecture Microservices avec **REST**, **gRPC** et **SOAP** | Java 17 | Spring Boot 3.3.x
+> Architecture Microservices Polyglotte avec **REST**, **GraphQL**, **gRPC**, **SOAP** et **AMQP (RabbitMQ)** | Java 17 | Spring Boot 3.3.x
 
 ## 📋 Description du Projet
 
-Ce projet est une plateforme e-commerce multi-vendeurs distribuée conçue pour répondre aux exigences du module SOA 2026 sous la direction de **Mme Ghada**. 
+Ce projet est une plateforme e-commerce multi-vendeurs distribuée de niveau industriel, conçue pour répondre et surpasser l'ensemble des exigences du module SOA 2026 sous la direction de **Mme Ghada**. 
 
-L'architecture intègre trois styles de services interconnectés, une passerelle d'API unique, ainsi qu'une messagerie asynchrone et un traçage distribué.
+L'architecture intègre cinq styles d'intégration interconnectés, une passerelle d'API réactive Spring Cloud Gateway, une persistance polyglotte sur 4 bases isolées, une messagerie asynchrone RabbitMQ, du cache distribué Redis et un traçage distribué de bout en bout.
 
 ---
 
@@ -15,51 +15,55 @@ L'architecture intègre trois styles de services interconnectés, une passerelle
 ```
 Client (Web / Mobile)
         │
-        ▼ HTTP
-┌──────────────────────────────────────────────┐
-│       API Gateway (Port 8080)                │
-│    Spring Cloud Gateway + Sécurité JWT       │
-└───────┬──────────────┬──────────────┬────────┘
-        │              │              │
-        │ REST         │ gRPC         │ SOAP
-        ▼              ▼              ▼
-┌──────────────┐┌──────────────┐┌──────────────┐
-│Product Svc   ││Order Svc     ││Payment Svc   │
-│ (Port 8081)  ││ (Port 9090)  ││ (Port 8082)  │
-│  PostgreSQL  ││  PostgreSQL  ││    MySQL     │
-└──────┬───────┘└──────┬───────┘└──────┬───────┘
-       │               │               │
-       │   gRPC Call   │   SOAP Call   │
-       └───────────────┼───────────────┘
-                       │
-                       │ Événement RabbitMQ (Async)
-                       ▼
-              ┌──────────────────┐
-              │Notification Svc  │ (Port 8083)
-              │    MongoDB       │
-              └──────────────────┘
+        ▼ HTTPS
+┌─────────────────────────────────────────────────────────────┐
+│                  API Gateway (Port 8080)                    │
+│           Spring Cloud Gateway + Sécurité JWT Stateless      │
+└───────┬───────────────────┬───────────────────┬─────────────┘
+        │                   │                   │
+        │ REST / GraphQL    │ gRPC (HTTP/2)     │ SOAP 1.1 (XML)
+        ▼                   ▼                   ▼
+┌──────────────┐     ┌──────────────┐    ┌──────────────┐
+│Product Svc   │◀────│Order Svc     │───▶│Payment Svc   │
+│ (Port 8081)  │gRPC │ (Port 9090)  │SOAP│ (Port 8082)  │
+│  PostgreSQL  │Appel│  PostgreSQL  │App │    MySQL     │
+│  + Redis     │ 1   │              │ 2  │              │
+└──────────────┘     └──────┬───────┘    └──────────────┘
+                            │
+                            │ Événement RabbitMQ (AMQP Async)
+                            ▼
+                   ┌──────────────────┐
+                   │Notification Svc  │ (Port 8083)
+                   │    MongoDB       │
+                   └──────────────────┘
 ```
 
 ### Synthèse des Services & Protocoles
 
-| Microservice | Protocole | Port Externe | Stockage & Cache | Rôle Métier Principal |
+| Microservice | Style / Protocole | Port Externe | Stockage & Cache | Rôle Métier Principal |
 |---|---|---|---|---|
-| **API Gateway** | HTTP | 8080 | — | Point d'entrée unique, filtrage, routage, auth JWT |
-| **Product Service** | REST (`/api/v1`) | 8081 | PostgreSQL + **Redis Cache** | Gestion catalogue, stocks, recherche rapide en cache |
-| **Order Service** | gRPC (`.proto`) | 9090 | PostgreSQL (`orders_db`) | Orchestration de commande, streaming, **Pattern SAGA** |
-| **Payment Service** | SOAP (Contract-First WSDL/XSD) | 8082 | MySQL (`payments_db`) | Traitement sécurisé des transactions bancaires |
-| **Notification Service** | REST + RabbitMQ | 8083 | MongoDB (`notifications_db`) | Consommation d'événements et historique des alertes |
+| **API Gateway** | HTTP / REST | 8080 | — | Point d'entrée unique, filtrage, routage dynamique, auth JWT stateless |
+| **Product Service** | REST OpenAPI + **GraphQL** (`/graphql`) | 8081 | PostgreSQL + **Redis Cache** | Gestion catalogue, recherche sans over-fetching, cache distribué |
+| **Order Service** | gRPC (HTTP/2) + REST | 9090 / 8084 | PostgreSQL (`orders_db`) | Orchestration de commandes, Server-Streaming, **Pattern SAGA** |
+| **Payment Service** | SOAP (Contract-First WSDL/XSD) | 8082 | MySQL (`payments_db`) | Traitement sécurisé des transactions bancaires legacy |
+| **Notification Service** | AMQP (RabbitMQ) + REST | 8083 | MongoDB (`notifications_db`) | Consommation d'événements, Dead Letter Queue (DLQ) et audit |
 
 ### 🔥 Patterns d'Architecture Distribuée Avancés (Tendances Entreprise)
 
 1. **Pattern SAGA (Chorégraphie Distribuée)** : 
    Pour garantir la cohérence des données sans verrouillage SQL global (*2PC*), le cycle d'achat suit une Saga :
-   `Commande initiée (Order)` ➔ `Vérification du stock (gRPC Product)` ➔ `Paiement sécurisé (SOAP Payment)` ➔ `Événement émis (RabbitMQ)` ➔ `Notification sauvegardée (MongoDB)`.
+   `Commande initiée (Order)` ➔ `Réservation stock (gRPC Product)` ➔ `Paiement sécurisé (SOAP Payment)` ➔ `Événement émis (RabbitMQ)` ➔ `Notification sauvegardée (MongoDB)`.
    En cas d'échec de paiement, une transaction de compensation libère le stock automatiquement.
-2. **Cache Distribué (Redis Cache-Aside)** :
-   Accélération des lectures du catalogue REST avec mise en cache mémoire Redis pour soulager PostgreSQL et maximiser le débit.
-3. **Event-Driven Architecture (EDA)** :
-   Découplage asynchrone total entre la validation de la commande et la distribution des notifications via RabbitMQ.
+2. **Style Déclaratif GraphQL & GraphiQL** :
+   Complémentaire à REST sur `Product Service`, l'API GraphQL permet aux clients front-end d'interroger précisément les attributs désirés sans over-fetching. Une console interactive GraphiQL est disponible sur `http://localhost:8081/graphiql`.
+3. **Cache Distribué (Redis Cache-Aside)** :
+   Accélération des lectures du catalogue avec mise en cache mémoire Redis pour soulager PostgreSQL et maximiser le débit.
+4. **Event-Driven Architecture (EDA & RabbitMQ DLQ)** :
+   Découplage asynchrone total entre la commande et les alertes clients via RabbitMQ, avec Dead Letter Queue pour intercepter les anomalies.
+5. **Observabilité & Traçage Distribué** :
+   Instrumentation avec **Micrometer Brave (W3C TraceContext)** pour propager un `traceId` unique à travers toute la chaîne d'appels.
+6. **Orchestration Cloud Native (Docker & Kubernetes)** :
+   Déploiement complet en conteneurs légers Alpine JRE 17 et manifestes Kubernetes prêts dans le dossier `k8s/`.
 
 ---
 

@@ -27,15 +27,15 @@ Chaque service a un **Owner** (responsable principal, 60% du travail) et **2 Con
 
 Chaque ✅ signifie que le membre a écrit ou reviewé du code dans ce domaine :
 
-| Membre | REST | gRPC | SOAP | Docker | Résilience | Tests | RabbitMQ |
-|--------|------|------|------|--------|------------|-------|----------|
-| Moataz | ✅ | ✅ | ✅ | ✅✅ | ✅ | ✅ | ✅ |
-| Mahdi | ✅ | ✅✅ | ✅ | ✅ | ✅ | ✅ | ✅✅ |
-| Melek | ✅✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
-| Yassine | ✅ | ✅ | ✅✅ | ✅ | ✅ | ✅ | — |
-| Ons Y. | ✅ | ✅ | ✅ | ✅ | ✅ | ✅✅ | ✅✅ |
-| Ons R. | ✅ | ✅ | ✅ | ✅ | ✅✅ | ✅ | ✅ |
-| Slim | ✅ | ✅ | ✅ | ✅ | ✅ | ✅✅ | ✅ |
+| Membre | REST | GraphQL | gRPC | SOAP | Docker | Résilience | Tests | RabbitMQ |
+|--------|------|---------|------|------|--------|------------|-------|----------|
+| Moataz | ✅ | ✅ | ✅ | ✅ | ✅✅ | ✅ | ✅ | ✅ |
+| Mahdi | ✅ | ✅ | ✅✅ | ✅ | ✅ | ✅ | ✅ | ✅✅ |
+| Melek | ✅✅ | ✅✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Yassine | ✅ | ✅ | ✅ | ✅✅ | ✅ | ✅ | ✅ | — |
+| Ons Y. | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅✅ | ✅✅ |
+| Ons R. | ✅ | ✅ | ✅ | ✅ | ✅ | ✅✅ | ✅ | ✅ |
+| Slim | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅✅ | ✅ |
 
 > ✅✅ = Owner/Expert, ✅ = Contributor (capable de répondre en soutenance)
 

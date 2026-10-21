@@ -91,10 +91,11 @@
 - **Tâche 2.5** : Implémenter le traitement bancaire dans `payment-service` et enregistrer la transaction dans MySQL (`payments_db`).
 - **Tâche 2.6** : Gérer explicitement les **SOAP Faults** en cas de solde insuffisant ou de carte expirée, et propager l'erreur à l'orchestrateur.
 
-### 🎲 Bloc C `[Binôme : 2 Développeurs]` — Événements Asynchrones RabbitMQ & Cache Redis
+### 🎲 Bloc C `[Binôme : 2 Développeurs]` — Événements Asynchrones RabbitMQ, Cache Redis & GraphQL
 - **Tâche 2.7** : Dans `order-service`, configurer `RabbitTemplate` pour émettre `OrderCreatedEvent` sur l'exchange `order.exchange`.
 - **Tâche 2.8** : Dans `notification-service`, implémenter le listener `@RabbitListener(queues = "notification.order.queue")` pour consommer l'événement et persister la notification dans MongoDB (`notifications_db`).
 - **Tâche 2.9** : Dans `product-service`, activer le cache distribué avec `@Cacheable(value = "products", key = "#id")` relié à Redis pour accélérer les requêtes de lecture du catalogue.
+- **Tâche 2.9b** : Dans `product-service`, implémenter les résolveurs de requêtes GraphQL (`@QueryMapping allProducts`, `productById`) pour le requêtage flexible sans over-fetching.
 
 ### 🎲 Bloc D `[Solo : 1 Développeur]` — Compensation SAGA & Routage Global
 - **Tâche 2.10** : Implémenter la logique de compensation SAGA : si le paiement SOAP échoue, déclencher automatiquement la libération du stock réservé dans `product-service`.
