@@ -3,7 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
 \usepackage{lmodern}
-\usepackage[top=1.0cm,bottom=1.0cm,left=1.2cm,right=1.2cm]{geometry}
+\usepackage[top=1.0cm,bottom=1.0cm,left=1.1cm,right=1.1cm]{geometry}
 \usepackage{xcolor}
 \usepackage{colortbl}
 \usepackage{booktabs}
@@ -12,108 +12,118 @@
 \usepackage{enumitem}
 \usepackage{titlesec}
 \usepackage{tabularx}
+\usepackage{tcolorbox}
 
 % Palette de couleurs corporate / ingénieur
-\definecolor{primary}{RGB}{30, 58, 138}      % Bleu marine profond
-\definecolor{secondary}{RGB}{14, 116, 144}   % Teal / Bleu canard
-\definecolor{accent}{RGB}{234, 88, 12}       % Ambre / Orange technique
-\definecolor{darktext}{RGB}{30, 41, 59}     % Slate foncé
-\definecolor{lightbg}{RGB}{248, 250, 252}    % Fond gris très clair
-\definecolor{bordercolor}{RGB}{203, 213, 225}
-\definecolor{grpcblue}{RGB}{2, 132, 199}
-\definecolor{soapred}{RGB}{190, 24, 93}
-\definecolor{restgreen}{RGB}{22, 163, 74}
+\definecolor{primary}{RGB}{30, 58, 138}      % Bleu marine profond #1E3A8A
+\definecolor{secondary}{RGB}{14, 116, 144}   % Teal / Bleu canard #0E7490
+\definecolor{accent}{RGB}{234, 88, 12}       % Ambre / Orange technique #EA580C
+\definecolor{darktext}{RGB}{30, 41, 59}     % Slate foncé #1E293B
+\definecolor{lightbg}{RGB}{248, 250, 252}    % Fond gris très clair #F8FAFC
+\definecolor{bordercolor}{RGB}{203, 213, 225}% Bordure douce #CBD5E1
+\definecolor{grpcblue}{RGB}{2, 132, 199}     % Bleu gRPC #0284C7
+\definecolor{soapred}{RGB}{190, 24, 93}      % Rouge/Magenta SOAP #BE185D
+\definecolor{restgreen}{RGB}{22, 163, 74}    % Vert REST #16A34A
+\definecolor{badgebg}{RGB}{241, 245, 249}
 
-\pagestyle{empty} % Aucune pagination pour tenir exactement sur 1 page
+\pagestyle{empty} % Aucune pagination pour garantir exactement 1 page
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{3pt}
+\setlength{\parskip}{0pt}
 
-% Format des titres compacts
-\titleformat{\section}{\color{primary}\bfseries\small\uppercase}{}{0em}{}[\titlerule]
-\titlespacing*{\section}{0pt}{4pt}{3pt}
+% Format des titres de section compacts et élégants
+\titleformat{\section}{\color{primary}\bfseries\small\uppercase}{}{0em}{}[\color{primary}\titlerule]
+\titlespacing*{\section}{0pt}{6pt}{4pt}
 
 \begin{document}
 
-% ==================== EN-TÊTE COMPACT ====================
+% ==================== EN-TÊTE COMPACT ET ÉQUILIBRÉ ====================
 \begin{minipage}[t]{0.72\textwidth}
-    {\color{primary}\Large\bfseries Fiche Sujet — Mini-Projet Architecture Orientée Services (SOA)} \\[1pt]
-    {\color{secondary}\small\textbf{Plateforme E-Commerce B2B/B2C Multi-Vendeurs Haute Résilience}} \\[2pt]
-    {\footnotesize\textbf{Équipe (7 Ingénieurs)} : Moataz Triki (Leader), Mahdi Zouari, Melek Rekik, Yassine Guemazi, Ons Yangui, Ons Rekik, Slim Sousou}
+    {\color{primary}\Large\bfseries Fiche Sujet — Mini-Projet Architecture SOA}\\[2pt]
+    {\color{secondary}\normalsize\textbf{Plateforme E-Commerce B2B/B2C Multi-Vendeurs Haute Résilience}}\\[4pt]
+    {\footnotesize\textbf{Équipe (7 Ingénieurs) :} Moataz Triki (Leader), Mahdi Zouari, Melek Rekik, Yassine Guemazi, Ons Yangui, Ons Rekik, Slim Sousou}
 \end{minipage}
 \hfill
 \begin{minipage}[t]{0.26\textwidth}
     \flushright
-    {\scriptsize\textbf{Module} : Architecture SOA 2026} \\
-    {\scriptsize\textbf{Enseignante} : Mme Ghada} \\
-    {\scriptsize\textbf{Stack} : Spring Boot 3.3 / Java 17} \\
-    {\scriptsize\textbf{Validation} : Squelette Walking OK}
+    {\scriptsize\textbf{Module :} Architecture SOA 2026}\\[1pt]
+    {\scriptsize\textbf{Enseignante :} Mme Ghada}\\[1pt]
+    {\scriptsize\textbf{Stack :} Spring Boot 3.3 / Java 17}\\[1pt]
+    {\scriptsize\textbf{Validation :} Squelette Walking OK}
 \end{minipage}
 
-\vspace{-2pt}
-\hrule height 1pt
-\vspace{2pt}
+\vspace{3pt}
+\hrule height 1.2pt
+\vspace{4pt}
+
+\vfill
 
 % ==================== 1. TITRE & PROBLÈME MÉTIER ====================
 \section{1. Titre \& Description du Problème Métier (5 lignes)}
-\textbf{Titre :} \textit{Plateforme Distribuée Multi-Vendeurs avec Orchestration SAGA, Persistance Polyglotte et Résilience Active} \\
-Dans les architectures d'entreprise modernes à fort débit, la coordination des stocks, le suivi des commandes et l'interopérabilité financière constituent des verrous majeurs. Notre plateforme résout ces défis en séparant strictement les domaines métier (DDD) au sein d'un écosystème microservices polyglotte. Elle orchestre un catalogue réactif mis en cache, un traitement de commandes en streaming temps réel et une facturation bancaire legacy sécurisée, garantissant une tolérance absolue aux pannes sans verrou distribué bloquant.
+\vspace{2pt}
+\textbf{Titre :} \textit{Plateforme Distribuée Multi-Vendeurs avec Orchestration SAGA, Persistance Polyglotte et Résilience Active} \\[3pt]
+{\small Dans les architectures d'entreprise modernes à fort débit, la coordination des stocks, le suivi des commandes et l'interopérabilité financière constituent des verrous majeurs. Notre plateforme résout ces défis en séparant strictement les domaines métier (DDD) au sein d'un écosystème microservices polyglotte. Elle orchestre un catalogue réactif mis en cache, un traitement de commandes en streaming temps réel et une facturation bancaire legacy sécurisée, garantissant une tolérance absolue aux pannes sans verrou distribué bloquant.}
+
+\vfill
 
 % ==================== 2 & 3. SERVICES, PROTOCOLES & JUSTIFICATIONS ====================
 \section{2 \& 3. Microservices, Styles d'Architecture \& Justifications Techniques}
+\vspace{2pt}
 \begin{center}
-\renewcommand{\arraystretch}{1.12}
-\scriptsize
-\begin{tabularx}{\textwidth}{l c p{3.6cm} X}
+\renewcommand{\arraystretch}{1.28}
+\footnotesize
+\begin{tabularx}{\textwidth}{l c p{4.1cm} X}
 \toprule
 \rowcolor{lightbg}
 \textbf{Microservice} & \textbf{Style} & \textbf{Responsabilités Métier} & \textbf{Justification Technique \& Décision d'Architecture} \\
 \midrule
-\textbf{API Gateway} & \textbf{HTTP / REST} & Point d'entrée unique, routage dynamique, rate-limiting, sécurité JWT stateless & Centralise l'authentification et découple les clients front-end des protocoles et topologies de réseau internes. \\
-\textbf{Product Service} & \textbf{REST / GraphQL} & Gestion du catalogue produits, catégories, recherche paginée, stock & Exposition Web/Mobile REST OpenAPI, requêtage flexible \textbf{GraphQL} (anti over-fetching) et cache \textbf{Redis}. \\
-\textbf{Order Service} & \textbf{gRPC (HTTP/2)} & Création de commandes, réservation de stock, streaming du statut client & Communication interne RPC binaire Protobuf ultra-rapide, typage strict, faible latence et \textbf{Server-Side Streaming} en direct. \\
+\textbf{API Gateway} & \textbf{HTTP / REST} & Point d'entrée unique, routage dynamique, rate-limiting, sécurité JWT & Centralise l'authentification stateless et découple les clients front-end des protocoles et topologies de réseau internes. \\
+\textbf{Product Service} & \textbf{REST / GraphQL} & Catalogue produits, catégories, recherche paginée, stock disponible & Exposition Web/Mobile REST OpenAPI, requêtage flexible \textbf{GraphQL} (anti over-fetching) et cache distribué \textbf{Redis}. \\
+\textbf{Order Service} & \textbf{gRPC (HTTP/2)} & Création de commandes, réservation stock, streaming du statut client & Communication interne RPC binaire Protobuf ultra-rapide, typage strict, faible latence et \textbf{Server-Side Streaming} en direct. \\
 \textbf{Payment Service} & \textbf{SOAP (WSDL 1.1)} & Autorisation de paiement bancaire, capture, remboursement & Approche \textbf{Contract-First (XSD $\rightarrow$ WSDL)}, conformité aux standards bancaires hérités et gestion robuste des \textbf{SOAP Faults}. \\
 \textbf{Notification Service} & \textbf{Async (AMQP)} & Consommation d'événements, historique d'alertes clients, push email/SMS & Découplage temporel total via \textbf{RabbitMQ} et persistance NoSQL orientée documents \textbf{MongoDB} pour les logs d'audit. \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
+\vfill
+
 % ==================== 4. SCHÉMA D'ARCHITECTURE & FLUX INTER-SERVICES ====================
-\vspace{-4pt}
 \section{4. Schéma d'Architecture, Bases Polyglottes \& Flux Réels Inter-Services}
+\vspace{2pt}
 
 \begin{center}
 \begin{tikzpicture}[
-    scale=0.88, every node/.style={transform shape},
-    box/.style={rectangle, draw=primary, fill=lightbg, rounded corners=2pt, font=\scriptsize\bfseries, align=center, inner sep=4pt, minimum height=18pt},
-    db/.style={cylinder, draw=secondary, fill=secondary!10, shape border rotate=90, aspect=0.25, font=\tiny\bfseries, align=center, inner sep=2pt, minimum height=14pt, minimum width=22pt},
-    arrow/.style={-{Stealth[scale=0.8]}, thick, color=darktext},
-    interarrow/.style={-{Stealth[scale=0.8]}, thick, dashed},
-    labelstyle/.style={font=\tiny, fill=white, inner sep=1pt}
+    scale=0.92, every node/.style={transform shape},
+    box/.style={rectangle, draw=primary, fill=lightbg, rounded corners=3pt, font=\scriptsize\bfseries, align=center, inner sep=4pt, minimum height=20pt},
+    db/.style={cylinder, draw=secondary, fill=secondary!12, shape border rotate=90, aspect=0.25, font=\tiny\bfseries, align=center, inner sep=2pt, minimum height=16pt, minimum width=24pt},
+    arrow/.style={-{Stealth[scale=0.85]}, thick, color=darktext},
+    interarrow/.style={-{Stealth[scale=0.85]}, thick, dashed},
+    labelstyle/.style={font=\tiny\bfseries, fill=white, inner sep=1.5pt, rounded corners=1pt}
 ]
 
     % Gateway
-    \node[box, fill=primary!10, minimum width=15.5cm] (gw) at (7.75, 2.7) {API Gateway (Spring Cloud Gateway --- Port 8080) \quad \textnormal{\tiny\textcolor{secondary}{[Routage, Filtre JWT, Rate Limiting]}}};
-    \node[above=0.2cm of gw, font=\scriptsize\bfseries, color=primary] (client) {Clients Web \& Mobile};
-    \draw[arrow] (client) -- node[right, font=\tiny]{HTTPS} (gw);
+    \node[box, fill=primary!10, minimum width=18.0cm] (gw) at (9.0, 3.8) {API Gateway (Spring Cloud Gateway --- Port 8080) \quad \textnormal{\tiny\textcolor{secondary}{[Routage Dynamique, Filtre JWT Stateless, Rate Limiting]}}};
+    \node[above=0.25cm of gw, font=\scriptsize\bfseries, color=primary] (client) {Clients Web, Mobile \& Partenaires};
+    \draw[arrow] (client) -- node[right, font=\tiny\bfseries]{HTTPS / JSON} (gw);
 
-    % Services
-    \node[box, draw=restgreen, minimum width=3.2cm] (prod) at (1.6, 1.4) {Product Service\\ \tiny\textcolor{restgreen}{REST / :8081}};
-    \node[box, draw=grpcblue, minimum width=3.4cm] (order) at (5.8, 1.4) {Order Service (Orchestrateur)\\ \tiny\textcolor{grpcblue}{gRPC / :9090}};
-    \node[box, draw=soapred, minimum width=3.2cm] (pay) at (10.0, 1.4) {Payment Service\\ \tiny\textcolor{soapred}{SOAP 1.1 / :8082}};
-    \node[box, draw=accent, minimum width=3.0cm] (notif) at (14.0, 1.4) {Notification Svc\\ \tiny\textcolor{accent}{AMQP / :8083}};
+    % Services Positionnés avec espacement large anti-collision
+    \node[box, draw=restgreen, fill=restgreen!8, minimum width=3.4cm] (prod) at (2.2, 2.2) {Product Service\\ \tiny\textcolor{restgreen}{REST \& GraphQL / :8081}};
+    \node[box, draw=grpcblue, fill=grpcblue!8, minimum width=3.8cm] (order) at (7.8, 2.2) {Order Service (Orchestrateur)\\ \tiny\textcolor{grpcblue}{gRPC (HTTP/2) / :9090}};
+    \node[box, draw=soapred, fill=soapred!8, minimum width=3.4cm] (pay) at (13.2, 2.2) {Payment Service\\ \tiny\textcolor{soapred}{SOAP 1.1 / :8082}};
+    \node[box, draw=accent, fill=accent!8, minimum width=2.8cm] (notif) at (17.2, 2.2) {Notification Svc\\ \tiny\textcolor{accent}{AMQP / :8083}};
 
     % Gateway to services
-    \draw[arrow] (1.6, 2.45) -- node[left, font=\tiny\color{restgreen}]{REST} (prod.north);
-    \draw[arrow] (5.8, 2.45) -- node[left, font=\tiny\color{grpcblue}]{REST/HTTP} (order.north);
-    \draw[arrow] (10.0, 2.45) -- node[left, font=\tiny\color{soapred}]{POST SOAP} (pay.north);
-    \draw[arrow] (14.0, 2.45) -- node[right, font=\tiny\color{accent}]{REST} (notif.north);
+    \draw[arrow] (2.2, 3.5) -- node[left, font=\tiny\bfseries\color{restgreen}]{REST/GraphQL} (prod.north);
+    \draw[arrow] (7.8, 3.5) -- node[left, font=\tiny\bfseries\color{grpcblue}]{REST/HTTP} (order.north);
+    \draw[arrow] (13.2, 3.5) -- node[left, font=\tiny\bfseries\color{soapred}]{POST SOAP} (pay.north);
+    \draw[arrow] (17.2, 3.5) -- node[right, font=\tiny\bfseries\color{accent}]{REST} (notif.north);
 
-    % Databases
-    \node[db] (dbprod) at (0.7, -0.05) {Postgres\\ \tiny(Produits)};
-    \node[db, fill=accent!15, draw=accent] (redis) at (2.5, -0.05) {Redis\\ \tiny(Cache)};
-    \node[db] (dborder) at (5.8, -0.05) {Postgres\\ \tiny(Commandes)};
-    \node[db, draw=soapred, fill=soapred!10] (dbpay) at (10.0, -0.05) {MySQL\\ \tiny(Paiements)};
-    \node[db, draw=accent, fill=accent!10] (dbnotif) at (14.0, -0.05) {MongoDB\\ \tiny(Événements)};
+    % Databases Positionnées
+    \node[db] (dbprod) at (1.2, 0.6) {PostgreSQL\\ \tiny(Produits)};
+    \node[db, fill=accent!15, draw=accent] (redis) at (3.2, 0.6) {Redis\\ \tiny(Cache)};
+    \node[db] (dborder) at (7.8, 0.6) {PostgreSQL\\ \tiny(Commandes)};
+    \node[db, draw=soapred, fill=soapred!12] (dbpay) at (13.2, 0.6) {MySQL\\ \tiny(Paiements)};
+    \node[db, draw=accent, fill=accent!12] (dbnotif) at (17.2, 0.6) {MongoDB\\ \tiny(Événements)};
 
     \draw[arrow] (prod) -- (dbprod);
     \draw[arrow] (prod) -- (redis);
@@ -121,38 +131,46 @@ Dans les architectures d'entreprise modernes à fort débit, la coordination des
     \draw[arrow] (pay) -- (dbpay);
     \draw[arrow] (notif) -- (dbnotif);
 
-    % Appels Inter-Services Réels (Exigence PDF)
-    \draw[interarrow, color=grpcblue] (order.west) -- node[above, labelstyle]{\textbf{Appel 1 :} gRPC Check/Reserve Stock} (prod.east);
-    \draw[interarrow, color=soapred] (order.east) -- node[above, labelstyle]{\textbf{Appel 2 :} SOAP ProcessPayment (Client WS)} (pay.west);
+    % Appels Inter-Services Réels (Exigence PDF) - Espacés nettement sans collision
+    \draw[interarrow, color=grpcblue] ($(order.west)+(0,0.18)$) -- node[above, labelstyle]{\textbf{Appel 1 :} gRPC Reserve Stock} ($(prod.east)+(0,0.18)$);
+    \draw[interarrow, color=grpcblue] ($(prod.east)+(0,-0.18)$) -- node[below, font=\tiny, fill=white, inner sep=1pt]{Confirmation / Stock ID} ($(order.west)+(0,-0.18)$);
 
-    % Broker RabbitMQ
-    \node[box, fill=accent!15, draw=accent, minimum width=3.8cm] (broker) at (9.9, -0.85) {RabbitMQ Broker (Exchange: \texttt{order.exchange})};
-    \draw[interarrow, color=accent] (order.south) |- node[below, font=\tiny, pos=0.75]{Publie \texttt{ORDER\_PAID}} (broker.west);
-    \draw[interarrow, color=accent] (broker.east) -| node[right, font=\tiny, pos=0.25]{Consomme événement} (notif.south);
+    \draw[interarrow, color=soapred] ($(order.east)+(0,0.18)$) -- node[above, labelstyle]{\textbf{Appel 2 :} SOAP ProcessPayment} ($(pay.west)+(0,0.18)$);
+    \draw[interarrow, color=soapred] ($(pay.west)+(0,-0.18)$) -- node[below, font=\tiny, fill=white, inner sep=1pt]{SOAP Fault / TransactionRef} ($(order.east)+(0,-0.18)$);
+
+    % Broker RabbitMQ positionné proprement
+    \node[box, fill=accent!15, draw=accent, minimum width=4.5cm] (broker) at (12.5, -0.4) {RabbitMQ Broker \quad \textnormal{\tiny(Exchange: \texttt{order.exchange})}};
+    \draw[interarrow, color=accent] (order.south) |- node[below, font=\tiny\bfseries, pos=0.75]{Publie \texttt{ORDER\_PAID}} (broker.west);
+    \draw[interarrow, color=accent] (broker.east) -| node[right, font=\tiny\bfseries, pos=0.25]{Consomme événement} (notif.south);
 
 \end{tikzpicture}
 \end{center}
 
-\vspace{-8pt}
+\vfill
+
 % ==================== PIED : VALIDITÉ & PATTERNS CLOUD ====================
-\begin{minipage}[t]{0.50\textwidth}
-    {\color{primary}\bfseries\scriptsize Validation des Critères de l'Énoncé :}
-    \begin{itemize}[leftmargin=10pt,topsep=0pt,itemsep=0pt]
-        \scriptsize
-        \item \textbf{$\ge$ 3 Ressources distinctes :} Produits, Commandes, Paiements, Notifications.
-        \item \textbf{3 Styles de services :} REST (Product), gRPC (Order), SOAP (Payment).
-        \item \textbf{$\ge$ 2 Appels réels multi-protocoles :} Order $\rightarrow$ Product (gRPC) et Order $\rightarrow$ Payment (SOAP via \texttt{WebServiceTemplate}).
-    \end{itemize}
+\begin{minipage}[t]{0.49\textwidth}
+    \begin{tcolorbox}[colback=lightbg, colframe=primary!40, arc=2pt, boxrule=0.6pt, left=4pt, right=4pt, top=3pt, bottom=3pt]
+        {\color{primary}\bfseries\footnotesize Validation des Critères de l'Énoncé :}
+        \begin{itemize}[leftmargin=10pt,topsep=1pt,itemsep=1pt]
+            \scriptsize
+            \item \textbf{$\ge$ 3 Ressources distinctes :} Produits, Commandes, Paiements, Notifications.
+            \item \textbf{3 Styles de services :} REST (Product), gRPC (Order), SOAP (Payment).
+            \item \textbf{$\ge$ 2 Appels réels multi-protocoles :} Order $\rightarrow$ Product (gRPC) et Order $\rightarrow$ Payment (SOAP via \texttt{WebServiceTemplate}).
+        \end{itemize}
+    \end{tcolorbox}
 \end{minipage}
 \hfill
-\begin{minipage}[t]{0.48\textwidth}
-    {\color{primary}\bfseries\scriptsize Patterns Avancés \& Bonus Intégrés (PFE Ready) :}
-    \begin{itemize}[leftmargin=10pt,topsep=0pt,itemsep=0pt]
-        \scriptsize
-        \item \textbf{SAGA \& GraphQL :} Chorégraphie distribuée et requêtage flexible sans over-fetching.
-        \item \textbf{Résilience Cloud :} Circuit Breaker Resilience4j, Retry exponentiel \& Fallback.
-        \item \textbf{DevOps \& Observabilité :} Docker multi-stage, Kubernetes, Micrometer Tracing, CI GitHub.
-    \end{itemize}
+\begin{minipage}[t]{0.49\textwidth}
+    \begin{tcolorbox}[colback=lightbg, colframe=primary!40, arc=2pt, boxrule=0.6pt, left=4pt, right=4pt, top=3pt, bottom=3pt]
+        {\color{primary}\bfseries\footnotesize Patterns Avancés \& Bonus Intégrés (PFE Ready) :}
+        \begin{itemize}[leftmargin=10pt,topsep=1pt,itemsep=1pt]
+            \scriptsize
+            \item \textbf{SAGA \& GraphQL :} Chorégraphie distribuée et requêtage flexible sans over-fetching.
+            \item \textbf{Résilience Cloud :} Circuit Breaker Resilience4j, Retry exponentiel \& Fallback.
+            \item \textbf{DevOps \& Observabilité :} Docker multi-stage, Kubernetes, Micrometer Tracing, CI.
+        \end{itemize}
+    \end{tcolorbox}
 \end{minipage}
 
 \end{document}
