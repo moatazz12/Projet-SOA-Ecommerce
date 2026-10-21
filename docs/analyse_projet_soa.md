@@ -373,47 +373,49 @@ networks:
 Créer un fichier `docs/fiche-sujet.md` (puis exporter en PDF) :
 
 ```markdown
-# Fiche Sujet — Plateforme E-Commerce Multi-Vendeurs
+# Fiche Sujet — Plateforme E-Commerce B2B/B2C Multi-Vendeurs Haute Résilience
 
 **Module** : Architecture Orientée Services (SOA) — 2026
-**Équipe** : Moataz Triki, Mahdi Zouari, Melek Rekik, Yassine Guemazi,
+**Équipe** : Moataz Triki (Leader), Mahdi Zouari, Melek Rekik, Yassine Guemazi,
              Ons Yangui, Ons Rekik, Slim Sousou
+**Statut** : Walking Skeleton Validé ✅
 
-## 1. Description du Problème Métier
+## 1. Description du Problème Métier (5 lignes maximum)
 
-Plateforme e-commerce permettant aux vendeurs de publier des produits,
-aux clients de passer des commandes avec paiement en ligne, et recevant
-des notifications en temps réel. L'architecture microservices garantit
-la scalabilité et l'indépendance de chaque domaine métier.
+Plateforme distribuée multi-vendeurs avec orchestration SAGA, persistance polyglotte et résilience active.
+Dans les écosystèmes e-commerce d'entreprise à fort trafic, la synchronisation temps réel des inventaires,
+l'orchestration non-bloquante des commandes et l'interopérabilité bancaire sécurisée sont des défis critiques.
+Notre plateforme résout ces enjeux par un découpage Domain-Driven Design (DDD) en microservices polyglottes,
+avec catalogue en cache Redis, suivi gRPC streaming et traitement financier legacy sans point unique de défaillance.
 
 ## 2. Microservices et Responsabilités
 
-| Service              | Responsabilité                                      |
-|----------------------|-----------------------------------------------------|
-| Product Service      | Gestion du catalogue produits (CRUD, stock, recherche) |
-| Order Service        | Création et suivi des commandes, orchestration       |
-| Payment Service      | Traitement et remboursement des paiements            |
-| Notification Service | Envoi de notifications (commande, paiement, alerte)  |
-| API Gateway          | Point d'entrée unique, routage, sécurité JWT         |
+| Service              | Protocole         | Responsabilités Métier                                            |
+|----------------------|-------------------|-------------------------------------------------------------------|
+| API Gateway          | HTTP / Gateway    | Point d'entrée unique, routage dynamique, rate-limiting, JWT      |
+| Product Service      | REST (OpenAPI)    | Gestion catalogue, pagination, recherche, stock, cache Redis      |
+| Order Service        | gRPC (HTTP/2)     | Création commandes, réservation stock, streaming en direct statut |
+| Payment Service      | SOAP (WSDL 1.1)   | Autorisation paiement bancaire, capture, remboursement, faults    |
+| Notification Service | Async (RabbitMQ)  | Consommation événements, historique alertes, NoSQL MongoDB        |
 
-## 3. Style par Service et Justification
+## 3. Style par Service et Justification Technique
 
-| Service         | Style  | Justification                                            |
+| Service         | Style  | Justification Technique & Décision d'Architecture        |
 |-----------------|--------|----------------------------------------------------------|
-| Product Service | REST   | Exposition publique web/mobile, CRUD standard, pagination |
-| Order Service   | gRPC   | Échanges internes performants, streaming suivi commande   |
-| Payment Service | SOAP   | Interopérabilité bancaire, contrat strict XSD, WS-Security |
+| Product Service | REST   | Exposition web/mobile universelle, verbes HTTP, cache Redis-Aside |
+| Order Service   | gRPC   | Échanges internes binaires Protobuf haute vitesse, streaming sans polling |
+| Payment Service | SOAP   | Contract-First (XSD → WSDL), conformité bancaire legacy, SOAP Faults |
 
-## 4. Schéma d'Architecture
+## 4. Schéma d'Architecture & Flux Réels Inter-Services
 
-Client → [API Gateway :8080] → Product Service (REST :8081) ↔ PostgreSQL
-                              → Order Service (gRPC :9090) ↔ PostgreSQL
-                              → Payment Service (SOAP :8082) ↔ MySQL
-                              → Notification Service (REST :8083) ↔ MongoDB
+Client → [API Gateway :8080 (JWT)] → Product Service (REST :8081) ↔ PostgreSQL + Redis
+                                   → Order Service (gRPC :9090) ↔ PostgreSQL
+                                   → Payment Service (SOAP :8082) ↔ MySQL
+                                   → Notification Service (REST :8083) ↔ MongoDB
 
-Flux : Order →(gRPC)→ Product (vérif stock)
-       Order →(SOAP)→ Payment (paiement)
-       Order →(RabbitMQ)→ Notification (événement)
+Appels Réels : Order →(gRPC)→ Product (vérif/réservation stock + deadline 3s)
+              Order →(SOAP)→ Payment (paiement via WebServiceTemplate + fallback)
+              Order →(RabbitMQ)→ Notification (événement ORDER_PAID asynchrone)
 ```
 
 ---

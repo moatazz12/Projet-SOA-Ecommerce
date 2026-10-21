@@ -5,267 +5,331 @@
     <title>Fiche Sujet — Plateforme E-Commerce Multi-Vendeurs — Projet SOA 2026</title>
     <style>
         @page {
-            size: A4;
-            margin: 1.5cm;
+            size: A4 portrait;
+            margin: 8mm 10mm 8mm 10mm;
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.5;
-            color: #1e293b;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #0f172a;
+            background: #ffffff;
             margin: 0;
-            padding: 20px;
-            font-size: 13.5px;
+            padding: 0;
+            font-size: 11.5px;
+            line-height: 1.35;
         }
         .header {
-            border-bottom: 3px solid #3b82f6;
-            padding-bottom: 12px;
-            margin-bottom: 18px;
             display: flex;
             justify-content: space-between;
-            align-items: flex-end;
+            align-items: flex-start;
+            border-bottom: 2px solid #1e3a8a;
+            padding-bottom: 6px;
+            margin-bottom: 6px;
         }
-        .title {
-            font-size: 22px;
-            font-weight: bold;
+        .header-left h1 {
+            font-size: 17px;
             color: #1e3a8a;
-            margin: 0;
+            margin: 0 0 2px 0;
+            font-weight: 800;
+            letter-spacing: -0.2px;
         }
-        .subtitle {
-            font-size: 13px;
-            color: #64748b;
-            margin-top: 4px;
+        .header-left .subtitle {
+            font-size: 11.5px;
+            color: #0e7490;
+            font-weight: 700;
+            margin: 0 0 3px 0;
         }
-        .badge {
-            background-color: #eff6ff;
-            color: #1d4ed8;
-            padding: 4px 10px;
-            border-radius: 9999px;
-            font-weight: 600;
-            font-size: 12px;
-            border: 1px solid #bfdbfe;
-        }
-        .team-box {
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 10px 14px;
-            margin-bottom: 16px;
-        }
-        .team-title {
-            font-weight: bold;
+        .header-left .team {
+            font-size: 10px;
             color: #334155;
-            margin-bottom: 4px;
-            font-size: 12.5px;
+        }
+        .header-right {
+            text-align: right;
+            font-size: 9.5px;
+            color: #475569;
+            line-height: 1.3;
+        }
+        .header-right strong {
+            color: #1e3a8a;
+        }
+        .section-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: #1e3a8a;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-        }
-        .team-members {
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 2px;
+            margin: 6px 0 4px 0;
             display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
+            align-items: center;
+            gap: 4px;
         }
-        .member {
-            background: white;
-            border: 1px solid #cbd5e1;
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-        }
-        .leader {
-            background: #fef3c7;
-            border-color: #f59e0b;
-            font-weight: 600;
-            color: #92400e;
-        }
-        h2 {
-            font-size: 15px;
-            color: #1e3a8a;
-            margin-top: 14px;
-            margin-bottom: 6px;
-            border-left: 4px solid #3b82f6;
-            padding-left: 8px;
-        }
-        p {
-            margin: 4px 0 10px 0;
+        .section-desc {
+            font-size: 10.5px;
+            color: #1e293b;
             text-align: justify;
+            margin: 0 0 5px 0;
         }
         table {
             width: 100%;
             border-collapse: collapse;
-            margin: 8px 0 14px 0;
-            font-size: 12.5px;
+            font-size: 10px;
+            margin: 3px 0 6px 0;
         }
         th, td {
+            padding: 4px 6px;
             border: 1px solid #cbd5e1;
-            padding: 6px 10px;
             text-align: left;
+            vertical-align: middle;
         }
         th {
             background-color: #f1f5f9;
-            color: #1e293b;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 9.5px;
+            text-transform: uppercase;
+        }
+        .badge {
+            display: inline-block;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .badge-rest { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+        .badge-grpc { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+        .badge-soap { background: #fce7f3; color: #be185d; border: 1px solid #f472b6; }
+        .badge-amqp { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+        .badge-gw { background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; }
+        
+        .arch-container {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            border-radius: 5px;
+            padding: 8px 10px;
+            margin: 4px 0 6px 0;
+        }
+        .arch-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .arch-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            padding: 5px;
+            text-align: center;
+        }
+        .arch-card-title {
+            font-weight: 800;
+            font-size: 10px;
+            margin-bottom: 2px;
+        }
+        .arch-card-proto {
+            font-size: 8.5px;
+            margin-bottom: 3px;
+        }
+        .arch-card-db {
+            background: #f1f5f9;
+            border-radius: 3px;
+            padding: 2px 4px;
+            font-size: 8.5px;
+            color: #475569;
             font-weight: 600;
         }
-        tr:nth-child(even) {
-            background-color: #f8fafc;
-        }
-        .proto-badge {
-            font-weight: bold;
-            display: inline-block;
-            padding: 2px 6px;
+        .gw-bar {
+            background: #1e3a8a;
+            color: #ffffff;
             border-radius: 4px;
-            font-size: 11px;
-        }
-        .proto-rest { background: #dcfce7; color: #166534; }
-        .proto-grpc { background: #fef3c7; color: #92400e; }
-        .proto-soap { background: #fee2e2; color: #991b1b; }
-        .proto-gw   { background: #e0e7ff; color: #3730a3; }
-        .arch-diagram {
-            background-color: #0f172a;
-            color: #e2e8f0;
-            padding: 12px;
-            border-radius: 6px;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 11px;
-            line-height: 1.35;
-            white-space: pre;
-            margin: 8px 0;
-            overflow-x: auto;
-        }
-        .footer {
-            margin-top: 16px;
-            padding-top: 10px;
-            border-top: 1px solid #e2e8f0;
+            padding: 4px 10px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 10px;
             display: flex;
             justify-content: space-between;
-            font-size: 11px;
-            color: #64748b;
+            align-items: center;
+        }
+        .flow-banner {
+            background: #ffffff;
+            border: 1px dashed #0284c7;
+            border-radius: 4px;
+            padding: 4px 8px;
+            margin-top: 5px;
+            font-size: 9px;
+            color: #0369a1;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-weight: 600;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 10px;
+            font-size: 9.5px;
+            margin-top: 4px;
+            padding-top: 4px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .footer-col h4 {
+            margin: 0 0 2px 0;
+            color: #1e3a8a;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .footer-col ul {
+            margin: 0;
+            padding-left: 12px;
+            line-height: 1.3;
+        }
+        .footer-col li {
+            margin-bottom: 1px;
         }
     </style>
 </head>
 <body>
 
+    <!-- EN-TÊTE -->
     <div class="header">
-        <div>
-            <h1 class="title">Fiche Sujet — Plateforme E-Commerce Multi-Vendeurs</h1>
-            <div class="subtitle">Architecture Microservices Distribuée (REST, gRPC, SOAP) — Année Universitaire 2026</div>
+        <div class="header-left">
+            <h1>Fiche Sujet — Mini-Projet SOA 2026</h1>
+            <div class="subtitle">Plateforme E-Commerce B2B/B2C Multi-Vendeurs Haute Résilience</div>
+            <div class="team"><strong>Équipe (7 Ingénieurs) :</strong> Moataz Triki (Team Leader), Mahdi Zouari, Melek Rekik, Yassine Guemazi, Ons Yangui, Ons Rekik, Slim Sousou</div>
         </div>
-        <div class="badge">Encadrante : Mme Ghada</div>
-    </div>
-
-    <div class="team-box">
-        <div class="team-title">Composition de l'Équipe (7 Membres)</div>
-        <div class="team-members">
-            <span class="member leader">👑 Moataz Triki (Team Leader)</span>
-            <span class="member">Mahdi Zouari</span>
-            <span class="member">Melek Rekik</span>
-            <span class="member">Yassine Guemazi</span>
-            <span class="member">Ons Yangui</span>
-            <span class="member">Ons Rekik</span>
-            <span class="member">Slim Sousou</span>
+        <div class="header-right">
+            <strong>Module :</strong> Architecture SOA<br>
+            <strong>Enseignante :</strong> Mme Ghada<br>
+            <strong>Stack :</strong> Spring Boot 3.3 / Java 17<br>
+            <strong>Statut :</strong> Walking Skeleton ✅
         </div>
     </div>
 
-    <h2>1. Titre et Problème Métier (5 lignes maximum)</h2>
-    <p>
-        <strong>Plateforme E-Commerce Multi-Vendeurs :</strong> Cette solution logicielle distribuée permet aux vendeurs de gérer leur catalogue et stocks, aux clients de passer des commandes avec garantie de disponibilité, et d'exécuter des transactions de paiement sécurisées avec suivi asynchrone en temps réel. L'architecture en microservices garantit le découplage, la scalabilité indépendante et la tolérance aux pannes.
-    </p>
+    <!-- 1. TITRE ET DESCRIPTION (5 LIGNES) -->
+    <div class="section-title">1. Titre & Description du Problème Métier (5 lignes maximum)</div>
+    <div class="section-desc">
+        <strong>Titre :</strong> <em>Plateforme Distribuée Multi-Vendeurs avec Orchestration SAGA, Persistance Polyglotte et Résilience Active.</em><br>
+        Dans les écosystèmes e-commerce d'entreprise à fort trafic, la synchronisation temps réel des inventaires, l'orchestration non-bloquante des commandes et l'interopérabilité bancaire sécurisée sont des défis critiques. Notre plateforme résout ces enjeux par un découpage Domain-Driven Design (DDD) en microservices autonomes et polyglottes. Elle assure une expérience réactive avec catalogue en cache mémoire, suivi de commande en streaming continu et traitement financier legacy sans point unique de défaillance (SPOF).
+    </div>
 
-    <h2>2. Microservices et Responsabilités</h2>
+    <!-- 2 & 3. SERVICES ET PROTOCOLES -->
+    <div class="section-title">2 & 3. Liste des Microservices, Protocoles & Justifications Techniques</div>
     <table>
         <thead>
             <tr>
-                <th style="width: 25%;">Service</th>
-                <th style="width: 15%;">Style</th>
-                <th style="width: 60%;">Responsabilités Métier</th>
+                <th style="width: 17%;">Microservice</th>
+                <th style="width: 14%;">Style / Protocole</th>
+                <th style="width: 29%;">Responsabilités Métier</th>
+                <th style="width: 40%;">Justification Technique & Décision d'Architecture</th>
             </tr>
         </thead>
         <tbody>
             <tr>
                 <td><strong>API Gateway</strong></td>
-                <td><span class="proto-badge proto-gw">Spring Cloud</span></td>
-                <td>Point d'entrée unique, routage dynamique, sécurité JWT, rate limiting et observabilité.</td>
+                <td><span class="badge badge-gw">Spring Cloud GW</span></td>
+                <td>Point d'entrée unique, routage dynamique, rate-limiting, sécurité JWT stateless.</td>
+                <td>Découple les clients front-end de la topologie interne ; centralise la sécurité sans surcharger les services métier.</td>
             </tr>
             <tr>
                 <td><strong>Product Service</strong></td>
-                <td><span class="proto-badge proto-rest">REST</span></td>
-                <td>Gestion du catalogue produits, inventaire/stocks, recherche, pagination et filtrage.</td>
+                <td><span class="badge badge-rest">REST (OpenAPI)</span></td>
+                <td>Gestion du catalogue, pagination, recherche multi-critères, stock vendeurs.</td>
+                <td>Exposition universelle HTTP/JSON vers le Web/Mobile, respect des verbes HTTP et cache distribué <strong>Redis Cache-Aside</strong>.</td>
             </tr>
             <tr>
                 <td><strong>Order Service</strong></td>
-                <td><span class="proto-badge proto-grpc">gRPC</span></td>
-                <td>Cycle de vie de la commande, orchestration des vérifications, streaming temps réel du statut.</td>
+                <td><span class="badge badge-grpc">gRPC (HTTP/2)</span></td>
+                <td>Création de commandes, réservation stock, <strong>Server-Streaming</strong> du statut.</td>
+                <td>Sérialisation binaire Protobuf ultra-rapide pour échanges inter-services haute fréquence et streaming d'événements sans polling.</td>
             </tr>
             <tr>
                 <td><strong>Payment Service</strong></td>
-                <td><span class="proto-badge proto-soap">SOAP</span></td>
-                <td>Exécution transactionnelle des paiements bancaires, remboursements et gestion des litiges.</td>
+                <td><span class="badge badge-soap">SOAP (WSDL 1.1)</span></td>
+                <td>Autorisation de paiement, capture bancaire, transactions de remboursement.</td>
+                <td>Approche <strong>Contract-First (XSD &rarr; WSDL)</strong> imposée par les passerelles bancaires legacy et gestion stricte des <strong>SOAP Faults</strong>.</td>
             </tr>
             <tr>
-                <td><strong>Notification Service</strong></td>
-                <td><span class="proto-badge proto-rest">REST + RabbitMQ</span></td>
-                <td>Consommation d'événements asynchrones (commande payée) et envoi de notifications multi-canaux.</td>
+                <td><strong>Notification Svc</strong></td>
+                <td><span class="badge badge-amqp">Async (RabbitMQ)</span></td>
+                <td>Consommation d'événements, historique d'alertes clients, push email/SMS.</td>
+                <td>Découplage temporel asynchrone par message broker (AMQP) et stockage NoSQL <strong>MongoDB</strong> adapté aux documents JSON variables.</td>
             </tr>
         </tbody>
     </table>
 
-    <h2>3. Justification Technique des Choix de Protocoles</h2>
-    <table>
-        <thead>
-            <tr>
-                <th style="width: 22%;">Protocole</th>
-                <th style="width: 28%;">Service Associé</th>
-                <th style="width: 50%;">Justification Technique Approfondie</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><span class="proto-badge proto-rest">REST</span></td>
-                <td>Product Service</td>
-                <td>Exposition publique pour clients Web/Mobile, conventions CRUD standards, requêtes idempotentes et mise en cache HTTP optimale.</td>
-            </tr>
-            <tr>
-                <td><span class="proto-badge proto-grpc">gRPC</span></td>
-                <td>Order Service</td>
-                <td>Communication inter-services binaire (Protobuf) à très faible latence, typage strict et Server-Streaming pour le suivi en continu.</td>
-            </tr>
-            <tr>
-                <td><span class="proto-badge proto-soap">SOAP</span></td>
-                <td>Payment Service</td>
-                <td>Intégration d'un système bancaire tiers (legacy), approche <em>contract-first</em> (WSDL 1.1 + XSD strict), haute intégrité transactionnelle et SOAP Faults.</td>
-            </tr>
-        </tbody>
-    </table>
+    <!-- 4. SCHÉMA D'ARCHITECTURE ET FLUX -->
+    <div class="section-title">4. Schéma d'Architecture, Persistance Polyglotte & Flux Réels Inter-Services</div>
+    <div class="arch-container">
+        <!-- Gateway Bar -->
+        <div class="gw-bar">
+            <span>🌐 Clients Web, Mobile & Partenaires</span>
+            <span>⬇ HTTPS</span>
+            <span>🚪 API GATEWAY (Spring Cloud Gateway — Port 8080) [Filtre JWT + Rate Limiter]</span>
+        </div>
 
-    <h2>4. Schéma d'Architecture & Flux d'Appels Réels</h2>
-    <div class="arch-diagram">
-Client (Web / Mobile) ──HTTP──▶ [ API Gateway :8080 (Spring Cloud + JWT) ]
-                                  │           │                 │
-                           REST   │      gRPC │            SOAP │
-                                  ▼           ▼                 ▼
-                          ┌──────────────┐┌──────────────┐┌──────────────┐
-                          │Product Svc   ││Order Svc     ││Payment Svc   │
-                          │(Port 8081)   ││(Port 9090)   ││(Port 8082)   │
-                          └──────┬───────┘└──────┬───────┘└──────┬───────┘
-                                 │               │               │
-                            PostgreSQL      PostgreSQL         MySQL
-                                 ▲               │               ▲
-                                 │   gRPC Call   │   SOAP Call   │
-                                 └───────────────┼───────────────┘
-                                                 │
-                                                 │ RabbitMQ Event (Async)
-                                                 ▼
-                                        ┌──────────────────┐
-                                        │Notification Svc  │ ──▶ MongoDB
-                                        │(Port 8083)       │
-                                        └──────────────────┘</div>
+        <!-- 4 Services Grid -->
+        <div class="arch-grid">
+            <div class="arch-card" style="border-top: 3px solid #16a34a;">
+                <div class="arch-card-title">Product Service</div>
+                <div class="arch-card-proto"><span class="badge badge-rest">REST :8081</span></div>
+                <div class="arch-card-db">🐘 PostgreSQL + ⚡ Redis Cache</div>
+            </div>
 
-    <p style="font-size: 11.5px; color: #475569; margin: 6px 0 12px 0;">
-        <strong>Patterns Avancés Intégrés :</strong> Transactions distribuées gérées via le <em>Pattern SAGA (Chorégraphie)</em> avec compensation automatique, et accélération des lectures du catalogue REST par cache distribué <em>Redis</em>.
-    </p>
+            <div class="arch-card" style="border-top: 3px solid #0284c7;">
+                <div class="arch-card-title">Order Service</div>
+                <div class="arch-card-proto"><span class="badge badge-grpc">gRPC :9090 / REST :8084</span></div>
+                <div class="arch-card-db">🐘 PostgreSQL (orders_db)</div>
+            </div>
 
-    <div class="footer">
-        <span>Validation du Sujet — Module Architecture SOA 2026</span>
-        <span>Signature Enseignante : ____________________</span>
+            <div class="arch-card" style="border-top: 3px solid #be185d;">
+                <div class="arch-card-title">Payment Service</div>
+                <div class="arch-card-proto"><span class="badge badge-soap">SOAP :8082</span></div>
+                <div class="arch-card-db">🐬 MySQL (payments_db)</div>
+            </div>
+
+            <div class="arch-card" style="border-top: 3px solid #ea580c;">
+                <div class="arch-card-title">Notification Service</div>
+                <div class="arch-card-proto"><span class="badge badge-amqp">RabbitMQ / :8083</span></div>
+                <div class="arch-card-db">🍃 MongoDB (notifications_db)</div>
+            </div>
+        </div>
+
+        <!-- Inter-Service Real Calls Banner -->
+        <div class="flow-banner">
+            <span>🔗 <strong>Appel Réel 1 (gRPC) :</strong> Order &rarr; Product (Vérification & Réservation Stock + Deadline 3s)</span>
+            <span>|</span>
+            <span>🔗 <strong>Appel Réel 2 (SOAP) :</strong> Order &rarr; Payment (WebServiceTemplate + SOAP Fault / Fallback)</span>
+            <span>|</span>
+            <span>📬 <strong>Événement AMQP :</strong> Order &rarr; RabbitMQ &rarr; Notification</span>
+        </div>
+    </div>
+
+    <!-- PIED : CRITÈRES & PATTERNS PFE -->
+    <div class="footer-grid">
+        <div class="footer-col">
+            <h4>✅ Conformité Stricte aux Critères du Sujet</h4>
+            <ul>
+                <li><strong>&ge; 3 Ressources distinctes :</strong> Produits (stock), Commandes (cycle de vie), Paiements (bancaire), Notifications.</li>
+                <li><strong>3 Styles de services hétérogènes :</strong> REST (OpenAPI), gRPC (Protobuf), SOAP (WSDL 1.1 / XSD).</li>
+                <li><strong>&ge; 2 Appels inter-services réels :</strong> Order&rarr;Product (gRPC binaire) et Order&rarr;Payment (SOAP XML).</li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>🚀 Patterns Distribués Modernes (Niveau PFE / Bonus +2 pts)</h4>
+            <ul>
+                <li><strong>SAGA Choreography :</strong> Cohérence transactionnelle distribuée et compensation automatique en cas de rejet.</li>
+                <li><strong>Résilience Active :</strong> Circuit Breaker Resilience4j, Retry exponentiel et Fallbacks avec panne simulée.</li>
+                <li><strong>DevOps Industriel :</strong> Docker Compose multi-stage, Manifestes Kubernetes (<tt>k8s/</tt>), CI GitHub Actions.</li>
+            </ul>
+        </div>
     </div>
 
 </body>

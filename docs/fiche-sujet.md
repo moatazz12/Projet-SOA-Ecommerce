@@ -1,65 +1,75 @@
-# Fiche Sujet — Plateforme E-Commerce Multi-Vendeurs
+# Fiche Sujet — Plateforme E-Commerce B2B/B2C Multi-Vendeurs Haute Résilience
 
 **Module** : Architecture Orientée Services (SOA) — 2026  
 **Encadrante** : Mme Ghada  
-**Équipe** : Moataz Triki (Team Leader), Mahdi Zouari, Melek Rekik, Yassine Guemazi, Ons Yangui, Ons Rekik, Slim Sousou
+**Équipe (7 Ingénieurs)** : Moataz Triki (Team Leader), Mahdi Zouari, Melek Rekik, Yassine Guemazi, Ons Yangui, Ons Rekik, Slim Sousou  
+**Statut** : Walking Skeleton Validé ✅
 
 ---
 
-## 1. Titre et Description du Problème Métier
+## 1. Titre et Description du Problème Métier (5 lignes maximum)
 
-**Titre** : Plateforme E-Commerce Multi-Vendeurs
+**Titre** : *Plateforme Distribuée Multi-Vendeurs avec Orchestration SAGA, Persistance Polyglotte et Résilience Active*
 
-Plateforme permettant aux vendeurs de publier leurs produits, aux clients de parcourir le catalogue, de passer des commandes avec paiement en ligne, et de recevoir des notifications en temps réel sur le statut de leurs achats. L'architecture microservices garantit la scalabilité, l'indépendance des domaines métier et la résilience du système.
+Dans les écosystèmes e-commerce d'entreprise à fort trafic, la synchronisation temps réel des inventaires, l'orchestration non-bloquante des commandes et l'interopérabilité bancaire sécurisée sont des défis critiques. Notre plateforme résout ces enjeux par un découpage Domain-Driven Design (DDD) en microservices autonomes et polyglottes. Elle assure une expérience réactive avec catalogue en cache mémoire, suivi de commande en streaming continu et traitement financier legacy sans point unique de défaillance (SPOF).
+
+---
 
 ## 2. Liste des Microservices et Responsabilités
 
-| Microservice | Responsabilités |
-|---|---|
-| **Product Service** | Gestion du catalogue produits : création, lecture, mise à jour, suppression (CRUD), gestion du stock, recherche et pagination |
-| **Order Service** | Création et suivi des commandes, orchestration des appels vers le Product Service (vérification stock) et le Payment Service (paiement), streaming de l'état des commandes |
-| **Payment Service** | Traitement des paiements (processPayment) et remboursements (refundPayment), historique des transactions |
-| **Notification Service** | Consommation d'événements asynchrones (RabbitMQ), envoi de notifications (commande créée, paiement confirmé), historique des notifications |
-| **API Gateway** | Point d'entrée unique, routage vers les services, authentification JWT, rate limiting |
+| Microservice | Style / Protocole | Responsabilités Métier | Justification Technique & Décision d'Architecture |
+|---|---|---|---|
+| **API Gateway** | **Spring Cloud Gateway (HTTP :8080)** | Point d'entrée unique, routage dynamique, rate-limiting, sécurité JWT stateless | Découple les clients front-end de la topologie interne ; centralise la sécurité sans surcharger les services métier. |
+| **Product Service** | **REST (OpenAPI :8081)** | Gestion du catalogue produits, catégories, recherche paginée, stock vendeurs | Exposition universelle HTTP/JSON vers le Web/Mobile, respect des verbes HTTP et cache distribué **Redis Cache-Aside**. |
+| **Order Service** | **gRPC (HTTP/2 :9090)** | Création de commandes, réservation stock, **Server-Streaming** du statut client | Sérialisation binaire Protobuf ultra-rapide pour échanges inter-services haute fréquence et streaming d'événements sans polling. |
+| **Payment Service** | **SOAP (WSDL 1.1 :8082)** | Autorisation de paiement, capture bancaire, transactions de remboursement | Approche **Contract-First (XSD $\rightarrow$ WSDL)** imposée par les passerelles bancaires legacy et gestion stricte des **SOAP Faults**. |
+| **Notification Service** | **Async (RabbitMQ / :8083)** | Consommation d'événements, historique d'alertes clients, push email/SMS | Découplage temporel asynchrone par message broker (AMQP) et stockage NoSQL **MongoDB** adapté aux documents JSON variables. |
 
-## 3. Style par Service et Justification
+---
 
-| Service | Style | Justification technique |
-|---|---|---|
-| **Product Service** | **REST** | Exposition directe aux clients web/mobile via HTTP, opérations CRUD standards, pagination et filtrage via query params, compatibilité universelle avec les frontends |
-| **Order Service** | **gRPC** | Communication interne haute performance avec sérialisation binaire (Protobuf), server-side streaming pour le suivi en temps réel de l'état des commandes, faible latence pour les appels inter-services |
-| **Payment Service** | **SOAP** | Interopérabilité avec les systèmes bancaires hérités (legacy), contrat strict WSDL-first via WSDL 1.1 et XSD garantissant l'intégrité des données financières, gestion d'erreurs structurée via SOAP Fault |
-
-## 4. Schéma d'Architecture & Flux
+## 3. Schéma d'Architecture & Flux Réels Inter-Services
 
 ```
-Client (Web / Mobile) ──HTTP──▶ [ API Gateway :8080 (Spring Cloud + JWT) ]
-                                  │           │                 │
-                           REST   │      gRPC │            SOAP │
-                                  ▼           ▼                 ▼
-                          ┌──────────────┐┌──────────────┐┌──────────────┐
-                          │Product Svc   ││Order Svc     ││Payment Svc   │
-                          │(Port 8081)   ││(Port 9090)   ││(Port 8082)   │
-                          └──────┬───────┘└──────┬───────┘└──────┬───────┘
-                                 │               │               │
-                            PostgreSQL      PostgreSQL         MySQL
-                                 ▲               │               ▲
-                                 │   gRPC Call   │   SOAP Call   │
-                                 └───────────────┼───────────────┘
-                                                 │
-                                                 │ RabbitMQ Event (Async)
-                                                 ▼
-                                        ┌──────────────────┐
-                                        │Notification Svc  │ ──▶ MongoDB
-                                        │(Port 8083)       │
-                                        └──────────────────┘
+Clients Web, Mobile & Partenaires
+        │
+        ▼ HTTPS
+┌────────────────────────────────────────────────────────────────────────┐
+│   API GATEWAY (Spring Cloud Gateway — Port 8080) [Filtre JWT + Rate]   │
+└───────┬────────────────────────┬───────────────────────┬───────────────┘
+        │ REST                   │ gRPC (binaire)        │ SOAP (XML)
+        ▼                        ▼                       ▼
+┌──────────────┐         ┌──────────────┐        ┌──────────────┐
+│Product Svc   │◀─gRPC───│Order Svc     │──SOAP─▶│Payment Svc   │
+│ (Port 8081)  │ [Appel1]│ (Port 9090)  │[Appel2]│ (Port 8082)  │
+│  PostgreSQL  │         │  PostgreSQL  │        │    MySQL     │
+│  + Redis     │         └──────┬───────┘        └──────────────┘
+└──────────────┘                │
+                                │ Événement AMQP (ORDER_PAID)
+                                ▼
+                       ┌──────────────────┐
+                       │RabbitMQ Broker   │
+                       └────────┬─────────┘
+                                │ Consommation d'événements
+                                ▼
+                       ┌──────────────────┐
+                       │Notification Svc  │ (Port 8083)
+                       │    MongoDB       │
+                       └──────────────────┘
 ```
 
-**Appels inter-services réels** :
-1. **Order → Product** (gRPC) : Vérification de disponibilité et réservation du stock
-2. **Order → Payment** (SOAP via WebServiceTemplate) : Initiation et confirmation du paiement
-3. **Order → Notification** (RabbitMQ) : Événements asynchrones ORDER_CREATED / ORDER_PAID
+**Appels inter-services réels :**
+1. **Order $\rightarrow$ Product (gRPC)** : Vérification de disponibilité et réservation transactionnelle du stock avec Deadline stricte (3s).
+2. **Order $\rightarrow$ Payment (SOAP via `WebServiceTemplate`)** : Initiation du paiement bancaire avec capture du SOAP Fault et fallback Resilience4j.
+3. **Order $\rightarrow$ RabbitMQ $\rightarrow$ Notification (AMQP)** : Publication asynchrone des événements de cycle de vie de commande.
 
-**Patterns Architecturaux Modernes Intégrés** :
-- **Pattern SAGA (Chorégraphie)** : Orchestration des transactions réparties avec compensation automatique en cas d'échec bancaire.
-- **Cache Distribué Redis** : Mise en cache mémoire des requêtes de catalogue REST pour une haute scalabilité.
+---
+
+## 4. Conformité aux Critères & Patterns PFE Avancés
+
+- **$\ge$ 3 Ressources distinctes** : Produits (catalogue/stock), Commandes (cycle d'état), Paiements (bancaire), Notifications (audit logs).
+- **3 Styles hétérogènes justifiés** : REST (OpenAPI public), gRPC (performance interne binaire), SOAP (standard interbancaire legacy).
+- **$\ge$ 2 Appels multi-protocoles réels** : gRPC binaire et SOAP XML intégrés dans l'orchestrateur de commande.
+- **Patterns Distribués Modernes (PFE Ready / Bonus +2 pts)** :
+  - **SAGA Choreography** : Transactions distribuées avec compensation automatique en cas de rejet bancaire.
+  - **Résilience Active** : Circuit Breaker Resilience4j, Retry exponentiel et Fallbacks démontrables par panne simulée.
+  - **DevOps & Infra** : Docker Compose multi-stage, Manifestes Kubernetes (`k8s/`), Pipeline CI GitHub Actions au vert.
