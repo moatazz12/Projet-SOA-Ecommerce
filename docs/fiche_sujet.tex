@@ -1,9 +1,9 @@
-\documentclass[10.5pt,a4paper]{article}
+\documentclass[10pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
 \usepackage{lmodern}
-\usepackage[top=0.9cm,bottom=0.9cm,left=1.0cm,right=1.0cm]{geometry}
+\usepackage[top=0.6cm,bottom=0.6cm,left=0.8cm,right=0.8cm]{geometry}
 \usepackage{xcolor}
 \usepackage{colortbl}
 \usepackage{booktabs}
@@ -12,9 +12,8 @@
 \usepackage{enumitem}
 \usepackage{titlesec}
 \usepackage{tabularx}
-\usepackage{tcolorbox}
 
-% Palette de couleurs corporate / ingénieur
+% Palette de couleurs professionnelle
 \definecolor{primary}{RGB}{30, 58, 138}      % Bleu marine profond #1E3A8A
 \definecolor{secondary}{RGB}{14, 116, 144}   % Teal / Bleu canard #0E7490
 \definecolor{accent}{RGB}{234, 88, 12}       % Ambre / Orange technique #EA580C
@@ -25,64 +24,62 @@
 \definecolor{soapred}{RGB}{190, 24, 93}      % Rouge/Magenta SOAP #BE185D
 \definecolor{restgreen}{RGB}{22, 163, 74}    % Vert REST #16A34A
 
-\pagestyle{empty} % Aucune pagination pour remplir exactement 1 page
+\pagestyle{empty}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}
 
-% Format des titres de section - élégants et nets
+% Format des titres de section nets et aeres
 \titleformat{\section}{\color{primary}\bfseries\small\uppercase}{}{0em}{}[\color{primary}\titlerule]
-\titlespacing*{\section}{0pt}{7pt}{4pt}
+\titlespacing*{\section}{0pt}{4.5pt}{2pt}
 
 \begin{document}
 
 % ==================== EN-TÊTE COMPACT ET PRESTIGIEUX ====================
 \begin{minipage}[t]{0.73\textwidth}
-    {\color{primary}\Large\bfseries Fiche Sujet — Mini-Projet Architecture SOA}\\[2pt]
-    {\color{secondary}\normalsize\textbf{Plateforme E-Commerce B2B/B2C Multi-Vendeurs Haute Résilience}}\\[4pt]
-    {\small\textbf{Équipe (7 Ingénieurs) :} Moataz Triki (Leader), Mahdi Zouari, Melek Rekik, Yassine Guemazi, Ons Yangui, Ons Rekik, Slim Sousou}
+    {\color{primary}\large\bfseries Fiche Sujet — Mini-Projet Architecture SOA}\\[1pt]
+    {\color{secondary}\small\textbf{Plateforme E-Commerce B2B/B2C Multi-Vendeurs Haute Résilience}}\\[3pt]
+    {\footnotesize\textbf{Équipe (7 Ingénieurs) :} Moataz Triki (Leader), Mahdi Zouari, Melek Rekik, Yassine Guemazi, Ons Yangui, Ons Rekik, Slim Sousou}
 \end{minipage}
 \hfill
 \begin{minipage}[t]{0.25\textwidth}
     \flushright
-    {\small\textbf{Module :} Architecture SOA 2026}\\[1pt]
-    {\small\textbf{Enseignante :} Mme Ghada}\\[1pt]
-    {\small\textbf{Stack :} Spring Boot 3.3 / Java 17}\\[1pt]
-    {\small\textbf{Validation :} Squelette Walking OK}
+    {\scriptsize\textbf{Module :} Architecture SOA 2026}\\[1pt]
+    {\scriptsize\textbf{Enseignante :} Mme Ghada}\\[1pt]
+    {\scriptsize\textbf{Stack :} Spring Boot 3.3 / Java 17}\\[1pt]
+    {\scriptsize\textbf{Statut :} Walking Skeleton OK}
 \end{minipage}
 
+\vspace{2pt}
+\hrule height 1pt
 \vspace{4pt}
-\hrule height 1.2pt
-\vspace{6pt}
 
 % ==================== 1. TITRE & PROBLÈME MÉTIER ====================
 \section{1. Titre \& Description du Problème Métier (5 lignes)}
 \vspace{2pt}
-\begin{tcolorbox}[colback=lightbg, colframe=primary!30, arc=2pt, boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
-\textbf{Titre :} \textit{Plateforme Distribuée Multi-Vendeurs avec Orchestration SAGA, Persistance Polyglotte et Résilience Active}\\[3pt]
-{\small Dans les architectures d'entreprise modernes à fort trafic, la synchronisation temps réel des inventaires, l'orchestration non-bloquante des commandes et l'interopérabilité bancaire sécurisée constituent des défis critiques. Notre plateforme résout ces problématiques par une séparation Domain-Driven Design (DDD) en microservices autonomes et polyglottes. Elle orchestre un catalogue réactif mis en cache mémoire, un suivi de commandes en streaming temps réel et une facturation bancaire legacy sécurisée, garantissant une tolérance absolue aux pannes sans aucun verrou distribué bloquant.}
-\end{tcolorbox}
+\textbf{Titre :} \textit{Plateforme Distribuée Multi-Vendeurs avec Orchestration SAGA, Persistance Polyglotte et Résilience Active}\\[2pt]
+{\small Dans les architectures d'entreprise modernes à fort débit, la synchronisation temps réel des inventaires, l'orchestration non-bloquante des commandes et l'interopérabilité bancaire sécurisée constituent des défis critiques. Notre plateforme résout ces problématiques par une séparation Domain-Driven Design (DDD) en microservices autonomes et polyglottes. Elle orchestre un catalogue réactif mis en cache mémoire, un suivi de commandes en streaming temps réel et une facturation bancaire legacy sécurisée, garantissant une tolérance absolue aux pannes sans aucun verrou distribué bloquant.}
 
 \vspace{5pt}
 
 % ==================== 2 & 3. SERVICES, PROTOCOLES & JUSTIFICATIONS ====================
 \section{2 \& 3. Microservices, Styles d'Architecture \& Justifications Techniques}
 \vspace{2pt}
-\begin{center}
-\renewcommand{\arraystretch}{1.32}
+{\centering
+\renewcommand{\arraystretch}{1.14}
 \small
-\begin{tabularx}{\textwidth}{>{\bfseries}p{2.7cm} >{\centering\arraybackslash}p{2.7cm} p{4.6cm} X}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.1cm} >{\centering\arraybackslash}p{2.9cm} p{4.6cm} X}
 \toprule
 \rowcolor{lightbg}
 Microservice & Style / Protocole & Responsabilités Métier & Justification Technique \& Décision d'Architecture \\
 \midrule
 API Gateway & HTTP / REST & Point d'entrée unique, routage dynamique, rate-limiting, sécurité JWT & Centralise l'authentification stateless et découple les clients front-end des protocoles et topologies de réseau internes. \\
-Product Service & REST / GraphQL & Catalogue produits, catégories, recherche paginée, stock disponible & Exposition Web/Mobile REST OpenAPI, requêtage flexible \textbf{GraphQL} (anti over-fetching) et cache distribué \textbf{Redis}. \\
-Order Service & gRPC (HTTP/2) & Création de commandes, réservation stock, streaming du statut client & Communication interne RPC binaire Protobuf ultra-rapide, typage strict, faible latence et \textbf{Server-Side Streaming} en direct. \\
-Payment Service & SOAP (WSDL 1.1) & Autorisation de paiement bancaire, capture, remboursement & Approche \textbf{Contract-First (XSD $\rightarrow$ WSDL)}, conformité aux standards bancaires hérités et gestion robuste des \textbf{SOAP Faults}. \\
+Product Service & \mbox{REST / GraphQL} & Catalogue produits, catégories, recherche paginée, stock disponible & Exposition Web/Mobile REST OpenAPI, requêtage flexible \textbf{GraphQL} (anti over-fetching) et cache distribué \textbf{Redis}. \\
+Order Service & \mbox{gRPC (HTTP/2)} & Création de commandes, réservation stock, streaming du statut client & Communication interne RPC binaire Protobuf ultra-rapide, typage strict, faible latence et \textbf{Server-Side Streaming} en direct. \\
+\mbox{Payment Service} & \mbox{SOAP (WSDL 1.1)} & Autorisation de paiement bancaire, capture, remboursement & Approche \textbf{Contract-First (XSD $\rightarrow$ WSDL)}, conformité aux standards bancaires hérités et gestion robuste des \textbf{SOAP Faults}. \\
 Notification Service & Async (AMQP) & Consommation d'événements, historique d'alertes clients, push email/SMS & Découplage temporel total via \textbf{RabbitMQ} et persistance NoSQL orientée documents \textbf{MongoDB} pour les logs d'audit. \\
 \bottomrule
 \end{tabularx}
-\end{center}
+\par}
 
 \vspace{5pt}
 
@@ -90,39 +87,38 @@ Notification Service & Async (AMQP) & Consommation d'événements, historique d'
 \section{4. Schéma d'Architecture, Bases Polyglottes \& Flux Réels Inter-Services}
 \vspace{2pt}
 
-\begin{center}
+{\centering
 \begin{tikzpicture}[
-    scale=0.96, every node/.style={transform shape},
-    box/.style={rectangle, draw=primary, fill=lightbg, rounded corners=3pt, font=\small\bfseries, align=center, inner sep=4pt, minimum height=24pt},
-    db/.style={cylinder, draw=secondary, fill=secondary!12, shape border rotate=90, aspect=0.25, font=\scriptsize\bfseries, align=center, inner sep=2pt, minimum height=18pt, minimum width=26pt},
-    arrow/.style={-{Stealth[scale=0.9]}, thick, color=darktext},
-    interarrow/.style={-{Stealth[scale=0.9]}, thick, dashed},
-    labelstyle/.style={font=\scriptsize\bfseries, fill=white, inner sep=2pt, rounded corners=2pt}
+    scale=0.92, every node/.style={transform shape},
+    box/.style={rectangle, draw=primary, fill=lightbg, rounded corners=2pt, font=\small\bfseries, align=center, inner sep=3pt, minimum height=22pt},
+    db/.style={cylinder, draw=secondary, fill=secondary!12, shape border rotate=90, aspect=0.25, font=\scriptsize\bfseries, align=center, inner sep=2pt, minimum height=16pt, minimum width=24pt},
+    arrow/.style={-{Stealth[scale=0.85]}, thick, color=darktext},
+    interarrow/.style={-{Stealth[scale=0.85]}, thick, dashed}
 ]
 
     % Gateway
-    \node[box, fill=primary!10, minimum width=18.4cm] (gw) at (9.2, 4.2) {API Gateway (Spring Cloud Gateway --- Port 8080) \quad \textnormal{\footnotesize\textcolor{secondary}{[Routage Dynamique, Filtre JWT Stateless, Rate Limiting]}}};
-    \node[above=0.28cm of gw, font=\small\bfseries, color=primary] (client) {Clients Web, Mobile \& Partenaires};
+    \node[box, fill=primary!10, minimum width=18.5cm] (gw) at (9.35, 3.8) {API Gateway (Spring Cloud Gateway --- Port 8080) \quad \textnormal{\footnotesize\textcolor{secondary}{[Routage Dynamique, Filtre JWT Stateless, Rate Limiting]}}};
+    \node[above=0.20cm of gw, font=\small\bfseries, color=primary] (client) {Clients Web, Mobile \& Partenaires};
     \draw[arrow] (client) -- node[right, font=\scriptsize\bfseries]{HTTPS / JSON} (gw);
 
-    % Services Positionnés avec grand espacement anti-collision
-    \node[box, draw=restgreen, fill=restgreen!8, minimum width=3.5cm] (prod) at (2.2, 2.5) {Product Service\\ \scriptsize\textcolor{restgreen}{REST \& GraphQL / :8081}};
-    \node[box, draw=grpcblue, fill=grpcblue!8, minimum width=3.9cm] (order) at (8.0, 2.5) {Order Service (Orchestrateur)\\ \scriptsize\textcolor{grpcblue}{gRPC (HTTP/2) / :9090}};
-    \node[box, draw=soapred, fill=soapred!8, minimum width=3.5cm] (pay) at (13.6, 2.5) {Payment Service\\ \scriptsize\textcolor{soapred}{SOAP 1.1 / :8082}};
-    \node[box, draw=accent, fill=accent!8, minimum width=2.8cm] (notif) at (17.5, 2.5) {Notification Svc\\ \scriptsize\textcolor{accent}{AMQP / :8083}};
+    % 4 Microservices avec large degagement garanti (3.85cm entre Product et Order, 2.80cm entre Order et Payment)
+    \node[box, draw=restgreen, fill=restgreen!8, minimum width=2.4cm] (prod) at (1.5, 2.3) {Product Service\\ \tiny\textcolor{restgreen}{REST / GraphQL :8081}};
+    \node[box, draw=grpcblue, fill=grpcblue!8, minimum width=2.7cm] (order) at (7.9, 2.3) {Order Service\\ \tiny\textcolor{grpcblue}{gRPC (HTTP/2) :9090}};
+    \node[box, draw=soapred, fill=soapred!8, minimum width=2.7cm] (pay) at (13.4, 2.3) {Payment Service\\ \scriptsize\textcolor{soapred}{SOAP 1.1 :8082}};
+    \node[box, draw=accent, fill=accent!8, minimum width=2.5cm] (notif) at (17.3, 2.3) {Notification Svc\\ \scriptsize\textcolor{accent}{AMQP :8083}};
 
-    % Gateway to services
-    \draw[arrow] (2.2, 3.8) -- node[left, font=\scriptsize\bfseries\color{restgreen}]{REST/GraphQL} (prod.north);
-    \draw[arrow] (8.0, 3.8) -- node[left, font=\scriptsize\bfseries\color{grpcblue}]{REST/HTTP} (order.north);
-    \draw[arrow] (13.6, 3.8) -- node[left, font=\scriptsize\bfseries\color{soapred}]{POST SOAP} (pay.north);
-    \draw[arrow] (17.5, 3.8) -- node[right, font=\scriptsize\bfseries\color{accent}]{REST} (notif.north);
+    % Gateway to services (fleches strictement verticales)
+    \draw[arrow] (prod.north |- gw.south) -- node[left, font=\scriptsize\bfseries\color{restgreen}]{REST/GQL} (prod.north);
+    \draw[arrow] (order.north |- gw.south) -- node[left, font=\scriptsize\bfseries\color{grpcblue}]{REST} (order.north);
+    \draw[arrow] (pay.north |- gw.south) -- node[left, font=\scriptsize\bfseries\color{soapred}]{SOAP} (pay.north);
+    \draw[arrow] (notif.north |- gw.south) -- node[right, font=\scriptsize\bfseries\color{accent}]{REST} (notif.north);
 
-    % Databases Positionnées avec label clair
-    \node[db] (dbprod) at (1.2, 0.7) {PostgreSQL\\ \tiny(Produits)};
-    \node[db, fill=accent!15, draw=accent] (redis) at (3.2, 0.7) {Redis\\ \tiny(Cache)};
-    \node[db] (dborder) at (8.0, 0.7) {PostgreSQL\\ \tiny(Commandes)};
-    \node[db, draw=soapred, fill=soapred!12] (dbpay) at (13.6, 0.7) {MySQL\\ \tiny(Paiements)};
-    \node[db, draw=accent, fill=accent!12] (dbnotif) at (17.5, 0.7) {MongoDB\\ \tiny(Logs/Audit)};
+    % Databases Positionnees sous chaque service (Degagement net garanti entre PostgreSQL et Redis)
+    \node[db] (dbprod) at (0.7, 0.75) {PostgreSQL\\ \tiny(Produits)};
+    \node[db, fill=accent!15, draw=accent] (redis) at (2.3, 0.75) {Redis\\ \tiny(Cache)};
+    \node[db] (dborder) at (7.9, 0.75) {PostgreSQL\\ \tiny(Commandes)};
+    \node[db, draw=soapred, fill=soapred!12] (dbpay) at (13.4, 0.75) {MySQL\\ \tiny(Paiements)};
+    \node[db, draw=accent, fill=accent!12] (dbnotif) at (17.3, 0.75) {MongoDB\\ \tiny(Logs/Audit)};
 
     \draw[arrow] (prod) -- (dbprod);
     \draw[arrow] (prod) -- (redis);
@@ -130,47 +126,43 @@ Notification Service & Async (AMQP) & Consommation d'événements, historique d'
     \draw[arrow] (pay) -- (dbpay);
     \draw[arrow] (notif) -- (dbnotif);
 
-    % Appels Inter-Services Réels - Libellés empilés sans collision
-    \draw[interarrow, color=grpcblue] ($(order.west)+(0,0.22)$) -- node[above, labelstyle, align=center]{\textbf{Appel 1 (gRPC)}\\ \tiny Reserve Stock} ($(prod.east)+(0,0.22)$);
-    \draw[interarrow, color=grpcblue] ($(prod.east)+(0,-0.22)$) -- node[below, font=\tiny\bfseries, fill=white, inner sep=1pt]{Stock OK / ID} ($(order.west)+(0,-0.22)$);
+    % Appels Inter-Services Reels (Strictement centres entre les boites, ZERO collision)
+    \draw[interarrow, color=grpcblue] (order.west) -- node[midway, above=2pt, font=\scriptsize\bfseries\color{grpcblue}, fill=white, inner sep=2pt, align=center]{Appel 1 (gRPC)\\ \tiny Reserve Stock} (prod.east);
 
-    \draw[interarrow, color=soapred] ($(order.east)+(0,0.22)$) -- node[above, labelstyle, align=center]{\textbf{Appel 2 (SOAP)}\\ \tiny ProcessPayment} ($(pay.west)+(0,0.22)$);
-    \draw[interarrow, color=soapred] ($(pay.west)+(0,-0.22)$) -- node[below, font=\tiny\bfseries, fill=white, inner sep=1pt]{SOAP Fault / Ref} ($(order.east)+(0,-0.22)$);
+    \draw[interarrow, color=soapred] (order.east) -- node[midway, above=2pt, font=\scriptsize\bfseries\color{soapred}, fill=white, inner sep=2pt, align=center]{Appel 2 (SOAP)\\ \tiny ProcessPayment} (pay.west);
 
-    % Broker RabbitMQ positionné proprement sans traverser les bases
-    \node[box, fill=accent!15, draw=accent, minimum width=4.8cm] (broker) at (12.8, -0.45) {RabbitMQ Broker \quad \textnormal{\scriptsize(Exchange: \texttt{order.exchange})}};
-    \draw[interarrow, color=accent] (order.south) |- node[below, font=\scriptsize\bfseries, pos=0.75, fill=white, inner sep=2pt]{Publie \texttt{ORDER\_PAID}} (broker.west);
-    \draw[interarrow, color=accent] (broker.east) -| node[right, font=\scriptsize\bfseries, pos=0.25, fill=white, inner sep=2pt]{Consomme événement} (notif.south);
+    % Broker RabbitMQ positionne proprement
+    \node[box, fill=accent!15, draw=accent, minimum width=4.8cm] (broker) at (13.4, -0.25) {RabbitMQ Broker \quad \textnormal{\scriptsize(Exchange: \texttt{order.exchange})}};
+    \draw[interarrow, color=accent] (order.south) |- node[below=2pt, font=\tiny\bfseries\color{accent}, midway, fill=white, inner sep=1.5pt]{Publie \texttt{ORDER\_PAID}} (broker.west);
+    \draw[interarrow, color=accent] (broker.east) -| node[right=2pt, font=\tiny\bfseries\color{accent}, midway, fill=white, inner sep=1.5pt]{Consomme} (notif.south);
 
 \end{tikzpicture}
-\end{center}
+\par}
 
-\vspace{6pt}
+\vspace{5pt}
 
-% ==================== PIED : VALIDITÉ & PATTERNS CLOUD ====================
-\begin{minipage}[t]{0.49\textwidth}
-    \begin{tcolorbox}[colback=lightbg, colframe=primary!50, arc=3pt, boxrule=0.8pt, left=6pt, right=6pt, top=5pt, bottom=5pt]
-        {\color{primary}\bfseries\small Validation des Critères de l'Énoncé :}
-        \begin{itemize}[leftmargin=12pt,topsep=2pt,itemsep=2pt]
-            \footnotesize
-            \item \textbf{$\ge$ 3 Ressources distinctes :} Produits (stock/catégories), Commandes (lignes/statuts), Paiements (transactions/bancaire), Notifications.
-            \item \textbf{3 Styles de services :} REST (Product), gRPC (Order), SOAP (Payment).
-            \item \textbf{$\ge$ 2 Appels réels multi-protocoles :} Order $\rightarrow$ Product (gRPC binaire) et Order $\rightarrow$ Payment (SOAP via \texttt{WebServiceTemplate}).
-            \item \textbf{Socle Cloud-Native :} Configuration externalisée .env, services sans état.
-        \end{itemize}
-    \end{tcolorbox}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.49\textwidth}
-    \begin{tcolorbox}[colback=lightbg, colframe=primary!50, arc=3pt, boxrule=0.8pt, left=6pt, right=6pt, top=5pt, bottom=5pt]
-        {\color{primary}\bfseries\small Patterns Avancés \& Bonus Intégrés (PFE Ready) :}
-        \begin{itemize}[leftmargin=12pt,topsep=2pt,itemsep=2pt]
-            \footnotesize
-            \item \textbf{SAGA \& GraphQL :} Chorégraphie distribuée avec compensation automatique et requêtage flexible sans over-fetching (anti surconsommation réseau).
-            \item \textbf{Résilience Cloud Active :} Circuit Breakers Resilience4j, Retry exponentiel, Timeouts stricts et Fallbacks avec panne simulée.
-            \item \textbf{DevOps \& Observabilité :} Docker multi-stage, Kubernetes (\texttt{k8s/}), Traçage distribué Micrometer Brave (W3C), CI GitHub Actions.
-        \end{itemize}
-    \end{tcolorbox}
-\end{minipage}
+% ==================== 5. VALIDATION DES CRITÈRES DE L'ÉNONCÉ ====================
+\section{5. Validation des Critères de l'Énoncé SOA (100\% Conforme)}
+\vspace{2pt}
+\begin{itemize}[leftmargin=12pt,topsep=1pt,itemsep=1.8pt,parsep=0pt]
+    \small
+    \item \textbf{$\ge$ 3 Ressources distinctes :} Gestion autonome des Produits (catalogue, catégories, stock temps réel), Commandes (lignes d'achats, cycle de vie), Paiements (transactions bancaires) et Notifications (historique et alertes).
+    \item \textbf{3 Styles d'architecture distincts :} RESTful OpenAPI (Product Service :8081), gRPC binaire sur HTTP/2 (Order Service :9090) et SOAP 1.1 Contract-First WSDL (Payment Service :8082).
+    \item \textbf{$\ge$ 2 Appels réels inter-services multi-protocoles :} Order $\rightarrow$ Product (gRPC binaire via \texttt{ProductGrpcServiceClient.reserveStock}) et Order $\rightarrow$ Payment (SOAP synchrone via Spring \texttt{WebServiceTemplate}).
+    \item \textbf{Socle Cloud-Native \& Polyglotte :} Configuration centralisée via \texttt{.env}, services 100\% sans état, persistance polyglotte dédiée et conteneurisation Docker.
+\end{itemize}
+
+\vspace{5pt}
+
+% ==================== 6. PATTERNS AVANCÉS & DÉMARCHE PFE ====================
+\section{6. Patterns Avancés, Résilience Cloud \& Démarche PFE (Excellence 20/20)}
+\vspace{2pt}
+\begin{itemize}[leftmargin=12pt,topsep=1pt,itemsep=1.8pt,parsep=0pt]
+    \small
+    \item \textbf{Orchestration SAGA \& Endpoint GraphQL :} Pattern SAGA chorégraphié avec compensation automatique du stock en cas d'échec bancaire, et point d'accès GraphQL (\texttt{/graphql}) anti over-fetching.
+    \item \textbf{Résilience Active Resilience4j :} Circuit Breaker avec fallback dégradé, Retry exponentiel, Timeouts stricts et injection de pannes simulées.
+    \item \textbf{Observabilité \& Messagerie Événementielle :} Traçage distribué via Micrometer Tracing / Brave (W3C TraceContext), broker RabbitMQ (AMQP) et audit NoSQL MongoDB.
+    \item \textbf{Déploiement K8s \& CI/CD :} Manifestes Kubernetes (\texttt{k8s/}), sondes Actuator liveness/readiness et pipeline GitHub Actions.
+\end{itemize}
 
 \end{document}

@@ -1,75 +1,77 @@
-# Fiche Sujet — Plateforme E-Commerce B2B/B2C Multi-Vendeurs Haute Résilience
+# 📄 Fiche Sujet — Plateforme E-Commerce B2B/B2C Multi-Vendeurs Haute Résilience
 
-**Module** : Architecture Orientée Services (SOA) — 2026  
-**Encadrante** : Mme Ghada  
-**Équipe (7 Ingénieurs)** : Moataz Triki (Team Leader), Mahdi Zouari, Melek Rekik, Yassine Guemazi, Ons Yangui, Ons Rekik, Slim Sousou  
+**Module** : Architecture SOA 2026  
+**Enseignante** : Mme Ghada  
+**Équipe (7 Ingénieurs)** : Moataz Triki (Leader), Mahdi Zouari, Melek Rekik, Yassine Guemazi, Ons Yangui, Ons Rekik, Slim Sousou  
+**Stack** : Spring Boot 3.3 / Java 17  
 **Statut** : Walking Skeleton Validé ✅
 
 ---
 
-## 1. Titre et Description du Problème Métier (5 lignes maximum)
+## 1. Titre & Description du Problème Métier (5 lignes)
 
 **Titre** : *Plateforme Distribuée Multi-Vendeurs avec Orchestration SAGA, Persistance Polyglotte et Résilience Active*
 
-Dans les écosystèmes e-commerce d'entreprise à fort trafic, la synchronisation temps réel des inventaires, l'orchestration non-bloquante des commandes et l'interopérabilité bancaire sécurisée sont des défis critiques. Notre plateforme résout ces enjeux par un découpage Domain-Driven Design (DDD) en microservices autonomes et polyglottes. Elle assure une expérience réactive avec catalogue en cache mémoire, suivi de commande en streaming continu et traitement financier legacy sans point unique de défaillance (SPOF).
+Dans les architectures d'entreprise modernes à fort débit, la synchronisation temps réel des inventaires, l'orchestration non-bloquante des commandes et l'interopérabilité bancaire sécurisée constituent des défis critiques. Notre plateforme résout ces problématiques par une séparation Domain-Driven Design (DDD) en microservices autonomes et polyglottes. Elle orchestre un catalogue réactif mis en cache mémoire, un suivi de commandes en streaming temps réel et une facturation bancaire legacy sécurisée, garantissant une tolérance absolue aux pannes sans aucun verrou distribué bloquant.
 
 ---
 
-## 2. Liste des Microservices et Responsabilités
+## 2 & 3. Microservices, Styles d'Architecture & Justifications Techniques
 
 | Microservice | Style / Protocole | Responsabilités Métier | Justification Technique & Décision d'Architecture |
 |---|---|---|---|
-| **API Gateway** | **Spring Cloud Gateway (HTTP :8080)** | Point d'entrée unique, routage dynamique, rate-limiting, sécurité JWT stateless | Découple les clients front-end de la topologie interne ; centralise la sécurité sans surcharger les services métier. |
-| **Product Service** | **REST / GraphQL (:8081)** | Gestion du catalogue produits, catégories, recherche paginée, stock vendeurs | Exposition Web/Mobile REST OpenAPI, requêtage flexible **GraphQL** (anti over-fetching) et cache distribué **Redis**. |
-| **Order Service** | **gRPC (HTTP/2 :9090)** | Création de commandes, réservation stock, **Server-Streaming** du statut client | Sérialisation binaire Protobuf ultra-rapide pour échanges inter-services haute fréquence et streaming d'événements sans polling. |
-| **Payment Service** | **SOAP (WSDL 1.1 :8082)** | Autorisation de paiement, capture bancaire, transactions de remboursement | Approche **Contract-First (XSD $\rightarrow$ WSDL)** imposée par les passerelles bancaires legacy et gestion stricte des **SOAP Faults**. |
-| **Notification Service** | **Async (RabbitMQ / :8083)** | Consommation d'événements, historique d'alertes clients, push email/SMS | Découplage temporel asynchrone par message broker (AMQP) et stockage NoSQL **MongoDB** adapté aux documents JSON variables. |
+| **API Gateway** | HTTP / REST (:8080) | Point d'entrée unique, routage dynamique, rate-limiting, sécurité JWT | Centralise l'authentification stateless et découple les clients front-end des protocoles et topologies de réseau internes. |
+| **Product Service** | REST / GraphQL (:8081) | Catalogue produits, catégories, recherche paginée, stock disponible | Exposition Web/Mobile REST OpenAPI, requêtage flexible **GraphQL** (anti over-fetching) et cache distribué **Redis**. |
+| **Order Service** | gRPC (HTTP/2 :9090) | Création de commandes, réservation stock, streaming du statut client | Communication interne RPC binaire Protobuf ultra-rapide, typage strict, faible latence et **Server-Side Streaming** en direct. |
+| **Payment Service** | SOAP (WSDL 1.1 :8082) | Autorisation de paiement bancaire, capture, remboursement | Approche **Contract-First (XSD $\rightarrow$ WSDL)**, conformité aux standards bancaires hérités et gestion robuste des **SOAP Faults**. |
+| **Notification Service** | Async (AMQP :8083) | Consommation d'événements, historique d'alertes clients, push email/SMS | Découplage temporel total via **RabbitMQ** et persistance NoSQL orientée documents **MongoDB** pour les logs d'audit. |
 
 ---
 
-## 3. Schéma d'Architecture & Flux Réels Inter-Services
+## 4. Schéma d'Architecture, Bases Polyglottes & Flux Réels Inter-Services
 
-```
+```text
 Clients Web, Mobile & Partenaires
         │
-        ▼ HTTPS
+        ▼ HTTPS / JSON
 ┌────────────────────────────────────────────────────────────────────────┐
-│   API GATEWAY (Spring Cloud Gateway — Port 8080) [Filtre JWT + Rate]   │
+│ API Gateway (Spring Cloud Gateway — Port 8080) [Routage, JWT, Rate]   │
 └───────┬────────────────────────┬───────────────────────┬───────────────┘
-        │ REST                   │ gRPC (binaire)        │ SOAP (XML)
-        ▼                        ▼                       ▼
-┌──────────────┐         ┌──────────────┐        ┌──────────────┐
-│Product Svc   │◀─gRPC───│Order Svc     │──SOAP─▶│Payment Svc   │
-│ (Port 8081)  │ [Appel1]│ (Port 9090)  │[Appel2]│ (Port 8082)  │
-│  PostgreSQL  │         │  PostgreSQL  │        │    MySQL     │
-│  + Redis     │         └──────┬───────┘        └──────────────┘
-└──────────────┘                │
-                                │ Événement AMQP (ORDER_PAID)
-                                ▼
-                       ┌──────────────────┐
-                       │RabbitMQ Broker   │
-                       └────────┬─────────┘
-                                │ Consommation d'événements
-                                ▼
-                       ┌──────────────────┐
-                       │Notification Svc  │ (Port 8083)
-                       │    MongoDB       │
+        │ REST/GQL               │ REST                  │ SOAP          │ REST
+        ▼                        ▼                       ▼               ▼
+┌──────────────┐         ┌──────────────┐        ┌──────────────┐┌──────────────┐
+│Product Svc   │◀─gRPC───│Order Svc     │──SOAP─▶│Payment Svc   ││Notification  │
+│ (Port 8081)  │ [Appel1]│ (Port 9090)  │[Appel2]│ (Port 8082)  ││ (Port 8083)  │
+│  PostgreSQL  │Reserve  │  PostgreSQL  │Process │    MySQL     ││   MongoDB    │
+│  + Redis     │ Stock   └──────┬───────┘Payment └──────────────┘└──────┬───────┘
+└──────────────┘                │                                       │
+                                │ Publie ORDER_PAID                     │
+                                ▼                                       │
+                       ┌──────────────────┐                             │
+                       │ RabbitMQ Broker  │─────────────────────────────┘
+                       │ (order.exchange) │ Consomme
                        └──────────────────┘
 ```
 
-**Appels inter-services réels :**
-1. **Order $\rightarrow$ Product (gRPC)** : Vérification de disponibilité et réservation transactionnelle du stock avec Deadline stricte (3s).
-2. **Order $\rightarrow$ Payment (SOAP via `WebServiceTemplate`)** : Initiation du paiement bancaire avec capture du SOAP Fault et fallback Resilience4j.
-3. **Order $\rightarrow$ RabbitMQ $\rightarrow$ Notification (AMQP)** : Publication asynchrone des événements de cycle de vie de commande.
+**Flux réels inter-services multi-protocoles :**
+1. **Appel 1 (gRPC synchrone binaire)** : `Order Service` $\rightarrow$ `Product Service` via `ProductGrpcServiceClient.reserveStock` avec typage strict Protobuf et faible latence.
+2. **Appel 2 (SOAP synchrone XML)** : `Order Service` $\rightarrow$ `Payment Service` via Spring `WebServiceTemplate` avec gestion des SOAP Faults.
+3. **Flux Asynchrone AMQP** : `Order Service` $\rightarrow$ `RabbitMQ` (`ORDER_PAID`) $\rightarrow$ `Notification Service` (MongoDB).
 
 ---
 
-## 4. Conformité aux Critères & Patterns PFE Avancés
+## 5. Validation des Critères de l'Énoncé SOA (100% Conforme)
 
-- **$\ge$ 3 Ressources distinctes** : Produits (catalogue/stock), Commandes (cycle d'état), Paiements (bancaire), Notifications (audit logs).
-- **3 Styles hétérogènes justifiés** : REST (OpenAPI public), gRPC (performance interne binaire), SOAP (standard interbancaire legacy).
-- **$\ge$ 2 Appels multi-protocoles réels** : gRPC binaire et SOAP XML intégrés dans l'orchestrateur de commande.
-- **Patterns Distribués Modernes (PFE Ready / Bonus +2 pts)** :
-  - **SAGA Choreography** : Transactions distribuées avec compensation automatique en cas de rejet bancaire.
-  - **Résilience Active** : Circuit Breaker Resilience4j, Retry exponentiel et Fallbacks démontrables par panne simulée.
-  - **DevOps & Infra** : Docker Compose multi-stage, Manifestes Kubernetes (`k8s/`), Pipeline CI GitHub Actions au vert.
+- **$\ge$ 3 Ressources distinctes** : Gestion autonome des Produits (catalogue, catégories, stock temps réel), Commandes (lignes d'achats, cycle de vie), Paiements (transactions bancaires) et Notifications (historique et alertes).
+- **3 Styles d'architecture distincts** : RESTful OpenAPI (Product Service :8081), gRPC binaire sur HTTP/2 (Order Service :9090) et SOAP 1.1 Contract-First WSDL (Payment Service :8082).
+- **$\ge$ 2 Appels réels inter-services multi-protocoles** : Order $\rightarrow$ Product (gRPC binaire via `ProductGrpcServiceClient.reserveStock`) et Order $\rightarrow$ Payment (SOAP synchrone via Spring `WebServiceTemplate`).
+- **Socle Cloud-Native & Polyglotte** : Configuration centralisée via `.env`, services 100% sans état, persistance polyglotte dédiée et conteneurisation Docker.
+
+---
+
+## 6. Patterns Avancés, Résilience Cloud & Démarche PFE (Excellence 20/20)
+
+- **Orchestration SAGA & Endpoint GraphQL** : Pattern SAGA chorégraphié avec compensation automatique du stock en cas d'échec bancaire, et point d'accès GraphQL (`/graphql`) anti over-fetching.
+- **Résilience Active Resilience4j** : Circuit Breaker avec fallback dégradé, Retry exponentiel, Timeouts stricts et injection de pannes simulées.
+- **Observabilité & Messagerie Événementielle** : Traçage distribué via Micrometer Tracing / Brave (standard W3C TraceContext), broker RabbitMQ (AMQP) et audit NoSQL MongoDB.
+- **Déploiement K8s & CI/CD** : Manifestes Kubernetes complets (`k8s/`), sondes Actuator liveness/readiness et pipeline GitHub Actions.
