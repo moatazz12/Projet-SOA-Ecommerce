@@ -13,6 +13,12 @@ spring:
           predicates:
             - Path=/api/v1/products/**
 
+        # Route vers Product Service (GraphQL & GraphiQL)
+        - id: product-graphql-route
+          uri: ${PRODUCT_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/graphql/**,/graphiql/**
+
         # Route vers Order Service (REST/Management)
         - id: order-service-route
           uri: ${ORDER_SERVICE_URL:http://localhost:8084}
