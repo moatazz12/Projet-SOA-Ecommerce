@@ -1,11 +1,10 @@
 # Étape 1 : Build avec Maven
-FROM eclipse-temurin:17-jdk-alpine AS build
+FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
 COPY pom.xml ../pom.xml
 COPY product-service/pom.xml ./pom.xml
 COPY product-service/src ./src
-RUN apk add --no-cache maven && \
-    mvn clean package -DskipTests -q
+RUN mvn clean package -DskipTests -q
 
 # Étape 2 : Runtime léger avec JRE 17
 FROM eclipse-temurin:17-jre-alpine
