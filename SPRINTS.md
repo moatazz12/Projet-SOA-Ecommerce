@@ -15,23 +15,25 @@
 
 ```
 ┌──────────────────────────────────────────────┐      ┌──────────────────────────────────────────────┐
-│ SPRINT 0 : 17 Oct → 08 Nov 2026             │      │ SPRINT 1 : 09 Nov → 22 Nov 2026 (2 sem.)     │
+│ SPRINT 0 : 17 Oct → 08 Nov 2026             │      │ SPRINT 1 : 09 Nov → 22 Nov 2026              │
 │ Fondation, Walking Skeleton & Docker Compose │ ───▶ │ Entités, DTOs, CRUD REST OpenAPI & Contrats │
-│ 🎯 Valide le jalon Moodle : Dépôt GitHub    │      │ 🎯 Valide le jalon Moodle : Suivi 1          │
+│ 🎯 Remise Moodle : Dimanche 15 Nov (00h59)   │      │ 🎯 Revue en classe : Mardi 17 Nov 2026       │
+│                                              │      │ 🎯 Clôture Moodle : Lundi 23 Nov 2026        │
 └──────────────────────────────────────────────┘      └──────────────────────────────────────────────┘
                         │                                                     │
                         ▼                                                     ▼
 ┌──────────────────────────────────────────────┐      ┌──────────────────────────────────────────────┐
-│ SPRINT 2 : 23 Nov → 29 Nov 2026 (1 sem.)     │      │ SPRINT 3 : 30 Nov → 13 Déc 2026 (2 sem.)     │
+│ SPRINT 2 : 23 Nov → 29 Nov 2026             │      │ SPRINT 3 : 30 Nov → 13 Déc 2026              │
 │ Appels Inter-Services : gRPC + SOAP + Faults │ ───▶ │ Résilience (Circuit Breaker), JWT & Tests    │
-│ 🎯 Valide le jalon Moodle : Suivi 2          │      │ 🎯 Préparation Évaluation Cloud-Native       │
+│ 🎯 Revue en classe : Mardi 24 Nov 2026       │      │ 🎯 Revue en classe : Mardi 01 Déc 2026       │
+│ 🎯 Clôture Moodle : Lundi 30 Nov 2026        │      │ 🎯 Préparation Évaluation Cloud-Native       │
 └──────────────────────────────────────────────┘      └──────────────────────────────────────────────┘
                                                                       │
                                                                       ▼
                                                       ┌──────────────────────────────────────────────┐
                                                       │ SPRINT 4 : 14 Déc → Soutenance Décembre      │
                                                       │ Postman, Observabilité Zipkin, K8s & Rapport │
-                                                      │ 🎯 Jalon Moodle : Évaluation Finale (20/20)   │
+                                                      │ 🎯 Soutenance Finale & Démo (Note : 20/20)   │
                                                       └──────────────────────────────────────────────┘
 ```
 
