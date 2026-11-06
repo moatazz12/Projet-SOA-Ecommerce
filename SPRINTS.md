@@ -11,28 +11,35 @@
 
 ---
 
-## 📅 Vue Globale des 4 Sprints
+## 📅 Vue Globale des Sprints & Alignement avec les Jalons Moodle
 
 ```
-┌─────────────────────────────────┐      ┌─────────────────────────────────┐
-│ SPRINT 1 : Semaine 1            │      │ SPRINT 2 : Semaine 2            │
-│ Modélisation, Repositories,     │ ───▶ │ Intégration Inter-Services      │
-│ DTOs & Contrats de Base         │      │ SAGA, gRPC, SOAP & RabbitMQ     │
-└─────────────────────────────────┘      └─────────────────────────────────┘
-                 │                                        │
-                 ▼                                        ▼
-┌─────────────────────────────────┐      ┌─────────────────────────────────┐
-│ SPRINT 3 : Semaine 3            │      │ SPRINT 4 : Semaine 4            │
-│ Résilience (Circuit Breaker),   │ ───▶ │ Tests, Observabilité Zipkin,    │
-│ Sécurité JWT & Tests Unitaires  │      │ Kubernetes, Rapport & Soutenance│
-└─────────────────────────────────┘      └─────────────────────────────────┘
+┌──────────────────────────────────────────────┐      ┌──────────────────────────────────────────────┐
+│ SPRINT 0 : 17 Oct → 08 Nov 2026             │      │ SPRINT 1 : 09 Nov → 22 Nov 2026 (2 sem.)     │
+│ Fondation, Walking Skeleton & Docker Compose │ ───▶ │ Entités, DTOs, CRUD REST OpenAPI & Contrats │
+│ 🎯 Valide le jalon Moodle : Dépôt GitHub    │      │ 🎯 Valide le jalon Moodle : Suivi 1          │
+└──────────────────────────────────────────────┘      └──────────────────────────────────────────────┘
+                        │                                                     │
+                        ▼                                                     ▼
+┌──────────────────────────────────────────────┐      ┌──────────────────────────────────────────────┐
+│ SPRINT 2 : 23 Nov → 29 Nov 2026 (1 sem.)     │      │ SPRINT 3 : 30 Nov → 13 Déc 2026 (2 sem.)     │
+│ Appels Inter-Services : gRPC + SOAP + Faults │ ───▶ │ Résilience (Circuit Breaker), JWT & Tests    │
+│ 🎯 Valide le jalon Moodle : Suivi 2          │      │ 🎯 Préparation Évaluation Cloud-Native       │
+└──────────────────────────────────────────────┘      └──────────────────────────────────────────────┘
+                                                                      │
+                                                                      ▼
+                                                      ┌──────────────────────────────────────────────┐
+                                                      │ SPRINT 4 : 14 Déc → Soutenance Décembre      │
+                                                      │ Postman, Observabilité Zipkin, K8s & Rapport │
+                                                      │ 🎯 Jalon Moodle : Évaluation Finale (20/20)   │
+                                                      └──────────────────────────────────────────────┘
 ```
 
 ---
 
-## 🟢 SPRINT 1 : Fondations Métier, Contrats & Exposition Initiale (Semaine 1)
+## 🟢 SPRINT 1 : Fondations Métier, Contrats & Exposition Initiale (09 Nov → 22 Nov) — Prépare le Suivi 1
 
-> **Objectif** : Implémenter les entités JPA/Mongo, repositories, DTOs de validation, et exposer les interfaces initiales sans logique interne complexe.
+> **Objectif** : Implémenter les entités JPA/Mongo, repositories, DTOs de validation, et exposer les interfaces initiales sans logique interne complexe. Livrable direct pour le **Suivi 1 Moodle (Architecture + Configuration + OpenAPI REST)**.
 
 ### 🎲 Bloc A `[Binôme : 2 Développeurs]` — Domaine SOAP (Payment Service)
 - **Tâche 1.1** : Créer l'entité JPA `Payment.java` (table `payments`, statut `PENDING`, `COMPLETED`, `REFUNDED`) et `PaymentRepository.java`.
@@ -48,19 +55,20 @@
 
 ### 🎲 Bloc C `[Binôme : 2 Développeurs]` — Domaine REST (Product Service)
 - **Tâche 1.7** : Créer l'entité JPA `Product.java` (table `products`, champs `id`, `name`, `price`, `stock`, `sellerId`), `ProductRepository.java` et les DTOs `ProductRequestDTO` et `ProductResponseDTO` avec validation Jakarta (`@NotBlank`, `@PositiveOrZero`).
-- **Tâche 1.8** : Créer `ProductController.java` (`@RestController`, `@RequestMapping("/api/v1/products")`) avec les endpoints CRUD (`GET`, `POST`, `PUT`, `DELETE`).
-- **Critère de validation** : Swagger UI accessible sur `http://localhost:8081/swagger-ui.html` avec les schémas DTO documentés.
+- **Tâche 1.8** : Créer `ProductController.java` (`@RestController`, `@RequestMapping("/api/v1/products")`) avec les endpoints CRUD respectant les codes HTTP stricts (`200 OK`, `201 CREATED`, `204 NO_CONTENT`).
+- **Tâche 1.8b** : Créer `GlobalExceptionHandler.java` annoté `@RestControllerAdvice` pour capturer les erreurs de validation (`MethodArgumentNotValidException` ➔ `400 BAD_REQUEST`) et `EntityNotFoundException` (➔ `404 NOT_FOUND`). Exporter le contrat OpenAPI dans `docs/contracts/product-openapi.yaml`.
+- **Critère de validation** : Swagger UI accessible sur `http://localhost:8081/swagger-ui.html` avec schémas DTO documentés et validation 100% conforme pour le **Suivi 1**.
 
 ### 🎲 Bloc D `[Solo : 1 Développeur]` — Passerelle Gateway & Orchestration Docker
 - **Tâche 1.9** : Démarrer et vérifier la santé de toute l'infrastructure via `docker compose up -d` (PostgreSQL x2, MySQL, MongoDB, RabbitMQ, Redis).
 - **Tâche 1.10** : Tester que la passerelle `api-gateway` (port 8080) route correctement `/api/v1/products` vers `product-service`.
-- **Tâche 1.11** : Gérer les Pull Requests de l'équipe vers `develop` et s'assurer que le pipeline GitHub Actions reste vert.
+- **Tâche 1.11** : Gérer les Pull Requests de l'équipe vers `develop` et s'assurer que le pipeline GitHub Actions reste vert. Nettoyer les mots de passe par défaut dans les `application.yml`.
 
 ---
 
-## 🔵 SPRINT 2 : Orchestration SAGA & Intégration Inter-Services (Semaine 2)
+## 🔵 SPRINT 2 : Orchestration SAGA & Intégration Inter-Services (23 Nov → 29 Nov) — Prépare le Suivi 2
 
-> **Objectif** : Réaliser les 2 appels inter-services réels imposés (gRPC et SOAP) et découpler les événements avec RabbitMQ.
+> **Objectif** : Réaliser les 2 appels inter-services réels imposés (gRPC et SOAP) et découpler les événements avec RabbitMQ. Livrable direct pour le **Suivi 2 Moodle (SOAP Fault + gRPC + Appels réels)**.
 
 ```
 [Client] ──HTTP──▶ [Gateway :8080] ──▶ [Order Service :9090]
@@ -68,8 +76,8 @@
                        ┌─────────────────────┴─────────────────────┐
                        │ (Appel 1 : gRPC binaire)                  │ (Appel 2 : SOAP XML)
                        ▼                                           ▼
-             [Product Service :8081]                     [Payment Service :8082]
-             Vérifie et Réserve Stock                    Traite la transaction financière
+             [Product Service :9091/8081]                [Payment Service :8082]
+             Vérifie et Réserve Stock (gRPC)             Traite la transaction financière
                        │                                           │
                        └─────────────────────┬─────────────────────┘
                                              │ Succès
@@ -82,8 +90,9 @@
 ```
 
 ### 🎲 Bloc A `[Binôme : 2 Développeurs]` — Appel Inter-Services 1 (gRPC Order ➜ Product)
-- **Tâche 2.1** : Configurer le client gRPC dans `order-service` pour appeler le `product-service` afin de vérifier l'existence du produit et décrémenter le stock.
-- **Tâche 2.2** : Implémenter la **Deadline gRPC côté client** (timeout strict de 3 secondes avec gestion de `DEADLINE_EXCEEDED`).
+- **Tâche 2.1** : Exposer un endpoint gRPC interne dans `product-service` (port 9091) basé sur `product_stock.proto` (`ReserveStock`, `ReleaseStock`).
+- **Tâche 2.1b** : Configurer le client gRPC dans `order-service` pour appeler le `product-service` afin de vérifier l'existence du produit et décrémenter le stock.
+- **Tâche 2.2** : Implémenter la **Deadline gRPC côté client** (timeout strict de 3 secondes avec gestion de `DEADLINE_EXCEEDED`) et codes de statut gRPC adaptés (`NOT_FOUND`, `FAILED_PRECONDITION`).
 - **Tâche 2.3** : Implémenter la méthode **Server-Streaming** `StreamOrderStatus` dans `order-service` pour émettre en continu les changements d'état (`PENDING` ➔ `STOCK_RESERVED` ➔ `PAID` ➔ `CONFIRMED`).
 
 ### 🎲 Bloc B `[Binôme : 2 Développeurs]` — Appel Inter-Services 2 (SOAP Order ➜ Payment)
