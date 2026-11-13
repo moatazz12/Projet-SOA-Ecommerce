@@ -1,0 +1,104 @@
+package com.soa.product.service;
+
+import com.soa.product.dto.ProductRequestDTO;
+import com.soa.product.dto.ProductResponseDTO;
+import com.soa.product.exception.ProductNotFoundException;
+import com.soa.product.model.Product;
+import com.soa.product.repository.ProductRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class ProductService {
+
+    private final ProductRepository productRepository;
+
+    public ProductService(ProductRepository productRepository) {
+        this.productRepository = productRepository;
+    }
+
+    // ── READ ──
+
+    @Cacheable(value = "products")
+    public List<ProductResponseDTO> getAllProducts() {
+        return productRepository.findAll().stream()
+                .map(this::toResponseDTO)
+                .toList();
+    }
+
+    @Cacheable(value = "products", key = "#id")
+    public ProductResponseDTO getProductById(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+        return toResponseDTO(product);
+    }
+
+    public List<ProductResponseDTO> getProductsByCategory(String category) {
+        return productRepository.findByCategory(category).stream()
+                .map(this::toResponseDTO)
+                .toList();
+    }
+
+    // ── CREATE ──
+
+    @Transactional
+    @CacheEvict(value = "products", allEntries = true)
+    public ProductResponseDTO createProduct(ProductRequestDTO request) {
+        Product product = new Product(
+                request.getName(),
+                request.getPrice(),
+                request.getStock(),
+                request.getSellerId(),
+                request.getCategory()
+        );
+        Product saved = productRepository.save(product);
+        return toResponseDTO(saved);
+    }
+
+    // ── UPDATE ──
+
+    @Transactional
+    @CacheEvict(value = "products", allEntries = true)
+    public ProductResponseDTO updateProduct(Long id, ProductRequestDTO request) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+
+        product.setName(request.getName());
+        product.setPrice(request.getPrice());
+        product.setStock(request.getStock());
+        product.setSellerId(request.getSellerId());
+        product.setCategory(request.getCategory());
+
+        Product updated = productRepository.save(product);
+        return toResponseDTO(updated);
+    }
+
+    // ── DELETE ──
+
+    @Transactional
+    @CacheEvict(value = "products", allEntries = true)
+    public void deleteProduct(Long id) {
+        if (!productRepository.existsById(id)) {
+            throw new ProductNotFoundException(id);
+        }
+        productRepository.deleteById(id);
+    }
+
+    // ── Mapper ──
+
+    private ProductResponseDTO toResponseDTO(Product product) {
+        return new ProductResponseDTO(
+                product.getId(),
+                product.getName(),
+                product.getPrice(),
+                product.getStock(),
+                product.getSellerId(),
+                product.getCategory()
+        );
+    }
+}
+
