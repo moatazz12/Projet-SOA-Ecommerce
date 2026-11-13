@@ -11,6 +11,8 @@ import java.math.BigDecimal;
 )
 public class ProductResponseDTO implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     @Schema(
         description = "Identifiant unique auto-généré du produit",
         example = "1"

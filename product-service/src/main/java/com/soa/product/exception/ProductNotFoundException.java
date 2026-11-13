@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 public class ProductNotFoundException extends RuntimeException {
 
     public ProductNotFoundException(Long id) {
-        super("Produit introuvable avec l'ID : " + id);
+        super("Produit non trouvé avec l'identifiant: " + id);
     }
 }
 

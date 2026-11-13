@@ -10,7 +10,12 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+
+import static com.soa.product.config.RedisConfig.PRODUCTS_CACHE;
+import static com.soa.product.config.RedisConfig.PRODUCTS_LIST_CACHE;
 
 @Service
 public class ProductService {
@@ -23,14 +28,18 @@ public class ProductService {
 
     // ── READ ──
 
-    @Cacheable(value = "products")
+    /**
+     * Cache dédié à la liste (séparé du cache unitaire) ; retourne une {@link ArrayList}
+     * sérialisable — ne jamais utiliser {@code .toList()} sur une méthode cachée.
+     */
+    @Cacheable(value = PRODUCTS_LIST_CACHE, key = "'all'")
     public List<ProductResponseDTO> getAllProducts() {
         return productRepository.findAll().stream()
                 .map(this::toResponseDTO)
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
-    @Cacheable(value = "products", key = "#id")
+    @Cacheable(value = PRODUCTS_CACHE, key = "#id")
     public ProductResponseDTO getProductById(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException(id));
@@ -40,13 +49,13 @@ public class ProductService {
     public List<ProductResponseDTO> getProductsByCategory(String category) {
         return productRepository.findByCategory(category).stream()
                 .map(this::toResponseDTO)
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     // ── CREATE ──
 
     @Transactional
-    @CacheEvict(value = "products", allEntries = true)
+    @CacheEvict(value = {PRODUCTS_CACHE, PRODUCTS_LIST_CACHE}, allEntries = true)
     public ProductResponseDTO createProduct(ProductRequestDTO request) {
         Product product = new Product(
                 request.getName(),
@@ -62,7 +71,7 @@ public class ProductService {
     // ── UPDATE ──
 
     @Transactional
-    @CacheEvict(value = "products", allEntries = true)
+    @CacheEvict(value = {PRODUCTS_CACHE, PRODUCTS_LIST_CACHE}, allEntries = true)
     public ProductResponseDTO updateProduct(Long id, ProductRequestDTO request) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException(id));
@@ -80,7 +89,7 @@ public class ProductService {
     // ── DELETE ──
 
     @Transactional
-    @CacheEvict(value = "products", allEntries = true)
+    @CacheEvict(value = {PRODUCTS_CACHE, PRODUCTS_LIST_CACHE}, allEntries = true)
     public void deleteProduct(Long id) {
         if (!productRepository.existsById(id)) {
             throw new ProductNotFoundException(id);
@@ -101,4 +110,3 @@ public class ProductService {
         );
     }
 }
-
