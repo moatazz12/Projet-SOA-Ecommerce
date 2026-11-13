@@ -1,15 +1,50 @@
 package com.soa.product.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.io.Serializable;
 import java.math.BigDecimal;
 
+@Schema(
+    name = "ProductResponse",
+    description = "Schéma de données représentant un produit exposé par le catalogue"
+)
 public class ProductResponseDTO implements Serializable {
 
+    @Schema(
+        description = "Identifiant unique auto-généré du produit",
+        example = "1"
+    )
     private Long id;
+
+    @Schema(
+        description = "Nom du produit",
+        example = "Smartphone Samsung Galaxy S24"
+    )
     private String name;
+
+    @Schema(
+        description = "Prix unitaire en EUR",
+        example = "899.99"
+    )
     private BigDecimal price;
+
+    @Schema(
+        description = "Quantité restante en stock",
+        example = "50"
+    )
     private Integer stock;
+
+    @Schema(
+        description = "Identifiant du vendeur tiers propriétaire",
+        example = "seller-42"
+    )
     private String sellerId;
+
+    @Schema(
+        description = "Catégorie du produit",
+        example = "High-Tech"
+    )
     private String category;
 
     public ProductResponseDTO() {
@@ -75,4 +110,3 @@ public class ProductResponseDTO implements Serializable {
         this.category = category;
     }
 }
-
