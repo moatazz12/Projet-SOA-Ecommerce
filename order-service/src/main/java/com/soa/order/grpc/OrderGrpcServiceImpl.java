@@ -33,6 +33,7 @@ public class OrderGrpcServiceImpl extends OrderGrpcServiceGrpc.OrderGrpcServiceI
         if (request.getCustomerId().isBlank()
                 || request.getProductId().isBlank()
                 || request.getQuantity() <= 0
+                || !Double.isFinite(request.getTotalAmount())
                 || request.getTotalAmount() < 0) {
             responseObserver.onError(Status.INVALID_ARGUMENT
                     .withDescription("customer_id, product_id, quantity (>0) et total_amount (>=0) sont obligatoires")
@@ -74,7 +75,7 @@ public class OrderGrpcServiceImpl extends OrderGrpcServiceGrpc.OrderGrpcServiceI
                 .setQuantity(o.getQuantity())
                 .setTotalAmount(o.getTotalAmount().doubleValue())
                 .setStatus(o.getStatus())
-                .setCreatedAt(o.getCreatedAt().toString())
+                .setCreatedAt(o.getCreatedAt() != null ? o.getCreatedAt().toString() : "")
                 .build());
         responseObserver.onCompleted();
     }

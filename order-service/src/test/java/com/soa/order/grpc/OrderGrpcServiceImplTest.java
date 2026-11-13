@@ -20,13 +20,15 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 class OrderGrpcServiceImplTest {
 
@@ -56,7 +58,7 @@ class OrderGrpcServiceImplTest {
                 .setTotalAmount(25.50)
                 .build(), observer);
 
-            assertEquals(Long.toString(orderId), observer.value.getOrderId());
+        assertEquals(Long.toString(orderId), observer.value.getOrderId());
         assertEquals("PENDING", observer.value.getStatus());
         assertTrue(observer.completed);
         verify(orderRepository).save(any(Order.class));
@@ -100,7 +102,75 @@ class OrderGrpcServiceImplTest {
         service.getOrder(GetOrderRequest.newBuilder().setOrderId("invalid").build(), observer);
 
         assertEquals(Status.Code.INVALID_ARGUMENT,
-            assertInstanceOf(StatusRuntimeException.class, observer.error).getStatus().getCode());
+                assertInstanceOf(StatusRuntimeException.class, observer.error).getStatus().getCode());
+        assertFalse(observer.completed);
+    }
+
+    @Test
+    void createOrderRejectsInvalidInput() {
+        CreateOrderRequest[] invalidRequests = new CreateOrderRequest[] {
+                CreateOrderRequest.newBuilder()
+                        .setCustomerId(" ")
+                        .setProductId("product-1")
+                        .setQuantity(1)
+                        .setTotalAmount(10.0)
+                        .build(),
+                CreateOrderRequest.newBuilder()
+                        .setCustomerId("customer-1")
+                        .setProductId("product-1")
+                        .setQuantity(0)
+                        .setTotalAmount(10.0)
+                        .build(),
+                CreateOrderRequest.newBuilder()
+                        .setCustomerId("customer-1")
+                        .setProductId("product-1")
+                        .setQuantity(1)
+                        .setTotalAmount(-1.0)
+                        .build(),
+                CreateOrderRequest.newBuilder()
+                        .setCustomerId("customer-1")
+                        .setProductId("product-1")
+                        .setQuantity(1)
+                        .setTotalAmount(Double.NaN)
+                        .build()
+        };
+
+        for (CreateOrderRequest req : invalidRequests) {
+            RecordingObserver<CreateOrderResponse> observer = new RecordingObserver<>();
+            service.createOrder(req, observer);
+            assertEquals(Status.Code.INVALID_ARGUMENT,
+                    assertInstanceOf(StatusRuntimeException.class, observer.error).getStatus().getCode());
+            assertFalse(observer.completed);
+        }
+        verifyNoInteractions(orderRepository);
+    }
+
+    @Test
+    void getOrderReturnsNotFoundWhenMissing() {
+        when(orderRepository.findById(999L)).thenReturn(Optional.empty());
+        RecordingObserver<GetOrderResponse> observer = new RecordingObserver<>();
+
+        service.getOrder(GetOrderRequest.newBuilder().setOrderId("999").build(), observer);
+
+        assertEquals(Status.Code.NOT_FOUND,
+                assertInstanceOf(StatusRuntimeException.class, observer.error).getStatus().getCode());
+        assertFalse(observer.completed);
+    }
+
+    @Test
+    void streamOrderStatusRejectsMalformedIdAndReturnsNotFound() {
+        RecordingObserver<OrderStatusEvent> invalidObserver = new RecordingObserver<>();
+        service.streamOrderStatus(StreamOrderStatusRequest.newBuilder().setOrderId("abc").build(), invalidObserver);
+        assertEquals(Status.Code.INVALID_ARGUMENT,
+                assertInstanceOf(StatusRuntimeException.class, invalidObserver.error).getStatus().getCode());
+        assertFalse(invalidObserver.completed);
+
+        when(orderRepository.findById(999L)).thenReturn(Optional.empty());
+        RecordingObserver<OrderStatusEvent> missingObserver = new RecordingObserver<>();
+        service.streamOrderStatus(StreamOrderStatusRequest.newBuilder().setOrderId("999").build(), missingObserver);
+        assertEquals(Status.Code.NOT_FOUND,
+                assertInstanceOf(StatusRuntimeException.class, missingObserver.error).getStatus().getCode());
+        assertFalse(missingObserver.completed);
     }
 
     private Order createPersistedOrder(long id) {

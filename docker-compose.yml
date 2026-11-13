@@ -52,31 +52,24 @@ services:
   payment-db:
     image: mysql:8.0
     container_name: payment-db
-    restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${PAYMENT_DB_NAME:-payments_db}
       MYSQL_ROOT_PASSWORD: ${PAYMENT_DB_PASSWORD:-changeme_payment}
     ports:
-      - "3307:3306"
+      - "3306:3306"
     volumes:
       - payment-data:/var/lib/mysql
     healthcheck:
-      test:
-        - CMD-SHELL
-        - 'MYSQL_PWD="$${MYSQL_ROOT_PASSWORD}" mysqladmin ping -h 127.0.0.1 -u root --silent'
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
       interval: 10s
       timeout: 5s
-      retries: 10
-      start_period: 60s
+      retries: 5
     networks:
       - soa-network
 
-      
-  
   notification-db:
     image: mongo:7
     container_name: notification-db
-    restart: unless-stopped
     environment:
       MONGO_INITDB_DATABASE: ${NOTIFICATION_DB_NAME:-notifications_db}
     ports:
@@ -84,27 +77,20 @@ services:
     volumes:
       - notification-data:/data/db
     healthcheck:
-      test:
-        - CMD-SHELL
-        - 'mongosh --quiet --host 127.0.0.1 --eval "db.adminCommand({ ping: 1 }).ok" | grep -q 1'
-      interval: 15s
-      timeout: 10s
-      retries: 15
-      start_period: 90s
+      test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - soa-network
-
 
   # ==========================================
   #           MESSAGE BROKER
   # ==========================================
 
-  
   rabbitmq:
     image: rabbitmq:3-management-alpine
     container_name: rabbitmq
-    hostname: rabbitmq
-    restart: unless-stopped
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
@@ -112,14 +98,12 @@ services:
       - "${RABBITMQ_PORT:-5672}:5672"
       - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      test: [ "CMD", "rabbitmq-diagnostics", "check_running" ]
       interval: 15s
-      timeout: 15s
-      retries: 15
-      start_period: 90s
+      timeout: 10s
+      retries: 5
     networks:
       - soa-network
-
 
   # ==========================================
   #         TRACING (Bonus)
