@@ -25,5 +25,5 @@ jobs:
       - name: Validate Maven Projects
         run: mvn validate --batch-mode
 
-      - name: Compile Skeletons
-        run: mvn clean compile -DskipTests --batch-mode
+      - name: Build & Run Unit Tests
+        run: mvn clean verify --batch-mode

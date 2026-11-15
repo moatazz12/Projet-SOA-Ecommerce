@@ -11,7 +11,7 @@ spring:
   datasource:
     url: jdbc:postgresql://${ORDER_DB_HOST:localhost}:${ORDER_DB_PORT:5432}/${ORDER_DB_NAME:orders_db}
     username: ${ORDER_DB_USER:postgres}
-    password: ${ORDER_DB_PASSWORD:changeme_order}
+    password: ${ORDER_DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: update

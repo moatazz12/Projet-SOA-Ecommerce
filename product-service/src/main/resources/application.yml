@@ -7,7 +7,7 @@ spring:
   datasource:
     url: jdbc:postgresql://${PRODUCT_DB_HOST:localhost}:${PRODUCT_DB_PORT:5432}/${PRODUCT_DB_NAME:products_db}
     username: ${PRODUCT_DB_USER:postgres}
-    password: ${PRODUCT_DB_PASSWORD:changeme_product}
+    password: ${PRODUCT_DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: update
