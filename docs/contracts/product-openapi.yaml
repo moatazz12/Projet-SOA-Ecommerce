@@ -144,7 +144,7 @@ paths:
       - name: category
         in: path
         required: true
-        description: Nom de la catégorie (ex: High-Tech)
+        description: "Nom de la catégorie (ex: High-Tech)"
         schema:
           type: string
           example: High-Tech
@@ -269,4 +269,4 @@ components:
           example: Not Found
         message:
           type: string
-          example: Produit non trouvé avec l'identifiant: 1
+          example: "Produit non trouvé avec l'identifiant: 1"
