@@ -85,6 +85,17 @@ Client (Web / Mobile)
 | **Ons Rekik** | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Slim Sousou** | ✅ | ✅ | ✅ | ✅ | ✅ |
 
+### Traçabilité des Contributions — Sprint 1
+
+| Bloc | Périmètre | Binôme / Solo | Pull Request |
+|---|---|---|---|
+| **Bloc A** | Payment Service SOAP (XSD/JAXB, entité `Payment`, `PaymentService`, `WebServiceConfig`, `PaymentEndpoint`, tests) | Moataz Triki & Ons Yangui | #9 (Closes #5) |
+| **Bloc B** | Order Service gRPC (entité `Order`, `OrderGrpcServiceImpl`, tests) | Slim Sousou & Ons Rekik | #11 (Closes #6) |
+| **Bloc C** | Product Service REST/GraphQL (CRUD, DTOs, OpenAPI, Redis, tests) | Mahdi Zouari & Yassine Guemazi | #10, #12 (Closes #7) |
+| **Bloc D** | API Gateway, Docker Compose, CI et sécurisation des configs | Melek Rekik | #13 (Closes #8) |
+
+> Les commits du **Bloc A** (`57cd633`, `1a288d4`, `45039b2`, `4a9ddeb`, `fa5d46d`) ont été réalisés en **pair programming sur un même poste** par Moataz Triki et Ons Yangui. Ce co-auteur est formalisé par le trailer `Co-authored-by` de ce commit de traçabilité, et tous les commits suivants en binôme sur un même poste utilisent systématiquement `Co-authored-by`.
+
 ### Organisation par Sous-Tâches Croisées (Sprint par Sprint)
 
 Pour garantir que chacun code sur chaque technologie sans conflit Git :
