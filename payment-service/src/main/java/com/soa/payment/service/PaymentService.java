@@ -1,5 +1,10 @@
 package com.soa.payment.service;
 
+import com.soa.payment.exception.CardExpiredException;
+import com.soa.payment.exception.InsufficientFundsException;
+import com.soa.payment.exception.InvalidPaymentAmountException;
+import com.soa.payment.exception.PaymentAlreadyRefundedException;
+import com.soa.payment.exception.PaymentNotFoundException;
 import com.soa.payment.model.Payment;
 import com.soa.payment.model.PaymentStatus;
 import com.soa.payment.repository.PaymentRepository;
@@ -15,12 +20,14 @@ import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
 /**
- * Service métier gérant le traitement des paiements et des remboursements.
+ * Service métier gérant le traitement des paiements et des remboursements
+ * avec validation stricte des règles bancaires (montant, carte, solde).
  */
 @Service
 public class PaymentService {
 
     private static final DateTimeFormatter ISO_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
+    private static final double MAX_PAYMENT_LIMIT = 50000.0;
 
     private final PaymentRepository paymentRepository;
 
@@ -29,12 +36,35 @@ public class PaymentService {
     }
 
     /**
-     * Traite une demande de paiement et l'enregistre en base MySQL avec le statut COMPLETED.
+     * Traite une demande de paiement après validation des règles bancaires
+     * et l'enregistre en base MySQL avec le statut COMPLETED.
      */
     @Transactional
     public ProcessPaymentResponse processPayment(ProcessPaymentRequest request) {
-        if (request.getAmount() <= 0) {
-            throw new IllegalArgumentException("Le montant du paiement doit être strictement positif.");
+        // Règle bancaire 1 : Montant invalide
+        if (Double.isNaN(request.getAmount()) || request.getAmount() <= 0) {
+            throw new InvalidPaymentAmountException("Le montant du paiement doit être strictement positif.");
+        }
+        if (request.getAmount() > MAX_PAYMENT_LIMIT) {
+            throw new InvalidPaymentAmountException("Le montant du paiement dépasse le plafond unitaire autorisé de "
+                    + MAX_PAYMENT_LIMIT + " EUR (reçu : " + request.getAmount() + " EUR).");
+        }
+
+        // Règle bancaire 2 : Carte expirée
+        String method = request.getPaymentMethod() != null ? request.getPaymentMethod().trim().toUpperCase() : "";
+        if (method.contains("EXPIRED") || method.contains("EXPIREE")) {
+            throw new CardExpiredException("La carte bancaire fournie a expiré (moyen : "
+                    + request.getPaymentMethod() + ").");
+        }
+
+        // Règle bancaire 3 : Solde bancaire insuffisant
+        String customerId = request.getCustomerId() != null ? request.getCustomerId().trim().toUpperCase() : "";
+        String orderId = request.getOrderId() != null ? request.getOrderId().trim().toUpperCase() : "";
+        if (method.contains("INSUFFICIENT") || method.contains("INSUFFISANT")
+                || customerId.contains("NO_FUNDS") || orderId.contains("NO_FUNDS")
+                || Double.compare(request.getAmount(), 9999.99) == 0) {
+            throw new InsufficientFundsException("Solde bancaire insuffisant sur le compte du client "
+                    + request.getCustomerId() + " pour honorer un paiement de " + request.getAmount() + " EUR.");
         }
 
         LocalDateTime now = LocalDateTime.now();
@@ -66,11 +96,11 @@ public class PaymentService {
     @Transactional
     public RefundPaymentResponse refundPayment(RefundPaymentRequest request) {
         Payment payment = paymentRepository.findByPaymentId(request.getPaymentId())
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new PaymentNotFoundException(
                         "Paiement introuvable pour l'identifiant : " + request.getPaymentId()));
 
         if (payment.getStatus() == PaymentStatus.REFUNDED) {
-            throw new IllegalStateException("Ce paiement a déjà été remboursé : " + request.getPaymentId());
+            throw new PaymentAlreadyRefundedException("Ce paiement a déjà été remboursé : " + request.getPaymentId());
         }
 
         payment.setStatus(PaymentStatus.REFUNDED);
@@ -84,4 +114,3 @@ public class PaymentService {
         return response;
     }
 }
-
