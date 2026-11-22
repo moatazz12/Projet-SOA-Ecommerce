@@ -17,10 +17,16 @@
     <description>Microservice gRPC pour la gestion et l'orchestration des commandes</description>
 
     <dependencies>
-        <!-- Web Starter (pour Actuator et monitoring) -->
+        <!-- Web Starter (pour REST /api/v1/orders, Actuator et monitoring) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- Jakarta Validation -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
         <!-- gRPC Spring Boot Starter -->

@@ -2,6 +2,10 @@ server:
   port: ${PRODUCT_SERVICE_PORT:8081}
   forward-headers-strategy: framework
 
+grpc:
+  server:
+    port: ${PRODUCT_GRPC_PORT:9091}
+
 spring:
   application:
     name: product-service

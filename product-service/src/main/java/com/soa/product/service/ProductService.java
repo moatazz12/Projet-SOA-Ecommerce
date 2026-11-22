@@ -2,6 +2,7 @@ package com.soa.product.service;
 
 import com.soa.product.dto.ProductRequestDTO;
 import com.soa.product.dto.ProductResponseDTO;
+import com.soa.product.exception.InsufficientStockException;
 import com.soa.product.exception.ProductNotFoundException;
 import com.soa.product.model.Product;
 import com.soa.product.repository.ProductRepository;
@@ -95,6 +96,40 @@ public class ProductService {
             throw new ProductNotFoundException(id);
         }
         productRepository.deleteById(id);
+    }
+
+    // ── STOCK (gRPC interne) ──
+
+    @Transactional
+    @CacheEvict(value = {PRODUCTS_CACHE, PRODUCTS_LIST_CACHE}, allEntries = true)
+    public ProductResponseDTO reserveStock(Long id, int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("La quantité à réserver doit être strictement positive");
+        }
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+
+        if (product.getStock() < quantity) {
+            throw new InsufficientStockException(id, quantity, product.getStock());
+        }
+
+        product.setStock(product.getStock() - quantity);
+        Product updated = productRepository.save(product);
+        return toResponseDTO(updated);
+    }
+
+    @Transactional
+    @CacheEvict(value = {PRODUCTS_CACHE, PRODUCTS_LIST_CACHE}, allEntries = true)
+    public ProductResponseDTO releaseStock(Long id, int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("La quantité à libérer doit être strictement positive");
+        }
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+
+        product.setStock(product.getStock() + quantity);
+        Product updated = productRepository.save(product);
+        return toResponseDTO(updated);
     }
 
     // ── Mapper ──
