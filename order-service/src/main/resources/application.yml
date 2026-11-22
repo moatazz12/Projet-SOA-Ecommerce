@@ -5,6 +5,10 @@ server:
 grpc:
   server:
     port: ${ORDER_SERVICE_PORT:9090}
+  client:
+    product-service:
+      address: static://${PRODUCT_GRPC_HOST:localhost}:${PRODUCT_GRPC_PORT:9091}
+      negotiationType: plaintext
 
 spring:
   application:

@@ -183,6 +183,8 @@ services:
       ORDER_DB_USER: ${ORDER_DB_USER:-postgres}
       ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD:-changeme_order}
       RABBITMQ_HOST: rabbitmq
+      PRODUCT_GRPC_HOST: product-service
+      PRODUCT_GRPC_PORT: 9091
     depends_on:
       order-db:
         condition: service_healthy

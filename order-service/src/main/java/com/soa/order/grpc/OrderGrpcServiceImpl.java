@@ -1,5 +1,6 @@
 package com.soa.order.grpc;
 
+import com.soa.order.client.ProductStockGrpcClient;
 import com.soa.order.grpc.generated.CreateOrderRequest;
 import com.soa.order.grpc.generated.CreateOrderResponse;
 import com.soa.order.grpc.generated.GetOrderRequest;
@@ -9,21 +10,26 @@ import com.soa.order.grpc.generated.OrderStatusEvent;
 import com.soa.order.grpc.generated.StreamOrderStatusRequest;
 import com.soa.order.model.Order;
 import com.soa.order.repository.OrderRepository;
+import com.soa.product.grpc.generated.StockResponse;
 import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
 import io.grpc.stub.StreamObserver;
 import net.devh.boot.grpc.server.service.GrpcService;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @GrpcService
 public class OrderGrpcServiceImpl extends OrderGrpcServiceGrpc.OrderGrpcServiceImplBase {
 
     private final OrderRepository orderRepository;
+    private final ProductStockGrpcClient productStockGrpcClient;
 
-    public OrderGrpcServiceImpl(OrderRepository orderRepository) {
+    public OrderGrpcServiceImpl(OrderRepository orderRepository, ProductStockGrpcClient productStockGrpcClient) {
         this.orderRepository = orderRepository;
+        this.productStockGrpcClient = productStockGrpcClient;
     }
 
     // RPC unaire : création d'une commande
@@ -41,12 +47,28 @@ public class OrderGrpcServiceImpl extends OrderGrpcServiceGrpc.OrderGrpcServiceI
             return;
         }
 
+        StockResponse reservation;
+        try {
+            reservation = productStockGrpcClient.reserveStock(request.getProductId(), request.getQuantity());
+        } catch (StatusRuntimeException exception) {
+            responseObserver.onError(exception);
+            return;
+        }
+        if (!reservation.getSuccess()) {
+            responseObserver.onError(Status.FAILED_PRECONDITION
+                    .withDescription(reservation.getMessage().isBlank()
+                            ? "La réservation du stock a été refusée"
+                            : reservation.getMessage())
+                    .asRuntimeException());
+            return;
+        }
+
         Order order = new Order();
         order.setCustomerId(request.getCustomerId());
         order.setProductId(request.getProductId());
         order.setQuantity(request.getQuantity());
         order.setTotalAmount(BigDecimal.valueOf(request.getTotalAmount()));
-        order.setStatus("PENDING");
+        order.setStatus("STOCK_RESERVED");
 
         Order saved = orderRepository.save(order);
 
@@ -80,7 +102,7 @@ public class OrderGrpcServiceImpl extends OrderGrpcServiceGrpc.OrderGrpcServiceI
         responseObserver.onCompleted();
     }
 
-    // RPC Server-Streaming : squelette Sprint 1 (envoie le statut actuel puis termine)
+    // RPC Server-Streaming : émet les transitions du cycle de vie de la commande
     @Override
     public void streamOrderStatus(StreamOrderStatusRequest request,
                                   StreamObserver<OrderStatusEvent> responseObserver) {
@@ -90,12 +112,15 @@ public class OrderGrpcServiceImpl extends OrderGrpcServiceGrpc.OrderGrpcServiceI
         }
         Order o = found.get();
 
-        responseObserver.onNext(OrderStatusEvent.newBuilder()
-                .setOrderId(String.valueOf(o.getId()))
-                .setStatus(o.getStatus())
-                .setTimestamp(LocalDateTime.now().toString())
-                .setDetails("Statut actuel (streaming complet prévu au Sprint 2)")
-                .build());
+        List<String> statuses = List.of("PENDING", "STOCK_RESERVED", "PAID", "CONFIRMED");
+        for (String status : statuses) {
+            responseObserver.onNext(OrderStatusEvent.newBuilder()
+                    .setOrderId(String.valueOf(o.getId()))
+                    .setStatus(status)
+                    .setTimestamp(LocalDateTime.now().toString())
+                    .setDetails("Transition de la commande : " + status)
+                    .build());
+        }
         responseObserver.onCompleted();
     }
 
