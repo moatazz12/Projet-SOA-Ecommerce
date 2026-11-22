@@ -12,6 +12,12 @@ type Query {
 
     # Filtrer par catégorie
     productsByCategory(category: String!): [Product!]!
+
+    # Filtrer par vendeur (multi-vendeurs)
+    productsBySeller(sellerId: String!): [Product!]!
+
+    # Récupérer uniquement les produits disponibles en stock (stock > 0)
+    availableProducts: [Product!]!
 }
 
 type Product {

@@ -31,5 +31,15 @@ public class ProductGraphQLController {
     public List<ProductResponseDTO> productsByCategory(@Argument String category) {
         return productService.getProductsByCategory(category);
     }
+
+    @QueryMapping
+    public List<ProductResponseDTO> productsBySeller(@Argument String sellerId) {
+        return productService.getProductsBySeller(sellerId);
+    }
+
+    @QueryMapping
+    public List<ProductResponseDTO> availableProducts() {
+        return productService.getAvailableProducts();
+    }
 }
 
