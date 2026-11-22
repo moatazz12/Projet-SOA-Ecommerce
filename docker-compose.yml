@@ -147,8 +147,10 @@ services:
     container_name: product-service
     ports:
       - "${PRODUCT_SERVICE_PORT:-8081}:8081"
+      - "${PRODUCT_GRPC_PORT:-9091}:9091"
     environment:
       PRODUCT_SERVICE_PORT: 8081
+      PRODUCT_GRPC_PORT: 9091
       PRODUCT_DB_HOST: product-db
       PRODUCT_DB_PORT: 5432
       PRODUCT_DB_NAME: ${PRODUCT_DB_NAME:-products_db}

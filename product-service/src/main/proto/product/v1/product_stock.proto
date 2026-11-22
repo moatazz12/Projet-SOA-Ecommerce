@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package product.v1;
+
+option java_multiple_files = true;
+option java_package = "com.soa.product.grpc.generated";
+option java_outer_classname = "ProductStockProto";
+
+// Service gRPC interne de gestion de stock (appelé par order-service)
+service ProductStockGrpcService {
+  // Décrémente le stock d'un produit lors de la création d'une commande
+  rpc ReserveStock(StockRequest) returns (StockResponse);
+
+  // Ré-incrémente le stock d'un produit (compensation SAGA en cas d'échec paiement)
+  rpc ReleaseStock(StockRequest) returns (StockResponse);
+}
+
+message StockRequest {
+  string product_id = 1;
+  int32 quantity = 2;
+}
+
+message StockResponse {
+  bool success = 1;
+  int32 remaining_stock = 2;
+  string message = 3;
+}
+
