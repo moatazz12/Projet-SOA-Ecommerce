@@ -1,5 +1,10 @@
 package com.soa.payment;
 
+import com.soa.payment.exception.CardExpiredException;
+import com.soa.payment.exception.InsufficientFundsException;
+import com.soa.payment.exception.InvalidPaymentAmountException;
+import com.soa.payment.exception.PaymentAlreadyRefundedException;
+import com.soa.payment.exception.PaymentNotFoundException;
 import com.soa.payment.model.Payment;
 import com.soa.payment.model.PaymentStatus;
 import com.soa.payment.repository.PaymentRepository;
@@ -10,25 +15,32 @@ import com.soa.payment.wsdl.RefundPaymentRequest;
 import com.soa.payment.wsdl.RefundPaymentResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.ws.soap.server.endpoint.annotation.FaultCode;
+import org.springframework.ws.soap.server.endpoint.annotation.SoapFault;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests unitaires JUnit 5 + Mockito de la logique métier {@link PaymentService}.
+ * Tests unitaires JUnit 5 + Mockito de la logique métier {@link PaymentService},
+ * y compris les règles bancaires qui déclenchent des SOAP Faults.
  */
 @ExtendWith(MockitoExtension.class)
 class PaymentServiceTest {
@@ -39,13 +51,23 @@ class PaymentServiceTest {
     @InjectMocks
     private PaymentService paymentService;
 
+    private static ProcessPaymentRequest paymentRequest(String orderId, String customerId,
+                                                        double amount, String method) {
+        ProcessPaymentRequest request = new ProcessPaymentRequest();
+        request.setOrderId(orderId);
+        request.setCustomerId(customerId);
+        request.setAmount(amount);
+        request.setPaymentMethod(method);
+        return request;
+    }
+
+    // ------------------------------------------------------------------
+    // Cas nominaux
+    // ------------------------------------------------------------------
+
     @Test
     void processPayment_shouldSaveCompletedPaymentAndReturnResponse() {
-        ProcessPaymentRequest request = new ProcessPaymentRequest();
-        request.setOrderId("ORD-101");
-        request.setCustomerId("CUST-01");
-        request.setAmount(199.50);
-        request.setPaymentMethod("CARD");
+        ProcessPaymentRequest request = paymentRequest("ORD-101", "CUST-01", 199.50, "CARD");
 
         when(paymentRepository.save(any(Payment.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -71,16 +93,128 @@ class PaymentServiceTest {
     }
 
     @Test
+    void processPayment_shouldAcceptAmountEqualToUnitLimit() {
+        when(paymentRepository.save(any(Payment.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        ProcessPaymentResponse response =
+                paymentService.processPayment(paymentRequest("ORD-LIMIT", "CUST-01", 50000.0, "CARD"));
+
+        assertEquals("COMPLETED", response.getStatus());
+        verify(paymentRepository).save(any(Payment.class));
+    }
+
+    // ------------------------------------------------------------------
+    // SOAP Fault : montant invalide
+    // ------------------------------------------------------------------
+
+    @Test
     void processPayment_shouldRejectNonPositiveAmount() {
-        ProcessPaymentRequest request = new ProcessPaymentRequest();
-        request.setOrderId("ORD-102");
-        request.setCustomerId("CUST-01");
-        request.setAmount(0.0);
-        request.setPaymentMethod("CARD");
+        ProcessPaymentRequest request = paymentRequest("ORD-102", "CUST-01", 0.0, "CARD");
 
         assertThrows(IllegalArgumentException.class, () -> paymentService.processPayment(request));
         verify(paymentRepository, never()).save(any(Payment.class));
     }
+
+    @Test
+    void processPayment_shouldThrowInvalidAmountForZeroAmount() {
+        InvalidPaymentAmountException ex = assertThrows(InvalidPaymentAmountException.class,
+                () -> paymentService.processPayment(paymentRequest("ORD-102", "CUST-01", 0.0, "CARD")));
+
+        assertTrue(ex.getMessage().contains("strictement positif"));
+        verifyNoInteractions(paymentRepository);
+    }
+
+    @Test
+    void processPayment_shouldThrowInvalidAmountForNegativeAmount() {
+        assertThrows(InvalidPaymentAmountException.class,
+                () -> paymentService.processPayment(paymentRequest("ORD-103", "CUST-01", -15.0, "CARD")));
+        verifyNoInteractions(paymentRepository);
+    }
+
+    @Test
+    void processPayment_shouldThrowInvalidAmountForNaN() {
+        assertThrows(InvalidPaymentAmountException.class,
+                () -> paymentService.processPayment(paymentRequest("ORD-104", "CUST-01", Double.NaN, "CARD")));
+        verifyNoInteractions(paymentRepository);
+    }
+
+    @Test
+    void processPayment_shouldThrowInvalidAmountAboveUnitLimit() {
+        InvalidPaymentAmountException ex = assertThrows(InvalidPaymentAmountException.class,
+                () -> paymentService.processPayment(paymentRequest("ORD-105", "CUST-01", 50000.01, "CARD")));
+
+        assertTrue(ex.getMessage().contains("plafond"));
+        verifyNoInteractions(paymentRepository);
+    }
+
+    // ------------------------------------------------------------------
+    // SOAP Fault : carte expirée
+    // ------------------------------------------------------------------
+
+    @ParameterizedTest
+    @ValueSource(strings = {"CARD_EXPIRED", "expired", "CARTE_EXPIREE"})
+    void processPayment_shouldThrowCardExpired(String paymentMethod) {
+        CardExpiredException ex = assertThrows(CardExpiredException.class,
+                () -> paymentService.processPayment(paymentRequest("ORD-201", "CUST-01", 100.0, paymentMethod)));
+
+        assertTrue(ex.getMessage().contains("carte bancaire"));
+        verifyNoInteractions(paymentRepository);
+    }
+
+    // ------------------------------------------------------------------
+    // SOAP Fault : solde insuffisant
+    // ------------------------------------------------------------------
+
+    @ParameterizedTest
+    @ValueSource(strings = {"INSUFFICIENT_FUNDS", "solde_insuffisant"})
+    void processPayment_shouldThrowInsufficientFundsFromPaymentMethod(String paymentMethod) {
+        InsufficientFundsException ex = assertThrows(InsufficientFundsException.class,
+                () -> paymentService.processPayment(paymentRequest("ORD-301", "CUST-01", 100.0, paymentMethod)));
+
+        assertTrue(ex.getMessage().contains("Solde bancaire insuffisant"));
+        verifyNoInteractions(paymentRepository);
+    }
+
+    @Test
+    void processPayment_shouldThrowInsufficientFundsForNoFundsCustomer() {
+        assertThrows(InsufficientFundsException.class,
+                () -> paymentService.processPayment(paymentRequest("ORD-302", "CUST_NO_FUNDS", 100.0, "CARD")));
+        verifyNoInteractions(paymentRepository);
+    }
+
+    @Test
+    void processPayment_shouldThrowInsufficientFundsForNoFundsOrder() {
+        assertThrows(InsufficientFundsException.class,
+                () -> paymentService.processPayment(paymentRequest("ORD-NO_FUNDS", "CUST-01", 100.0, "CARD")));
+        verifyNoInteractions(paymentRepository);
+    }
+
+    @Test
+    void processPayment_shouldThrowInsufficientFundsForSimulationAmount() {
+        assertThrows(InsufficientFundsException.class,
+                () -> paymentService.processPayment(paymentRequest("ORD-303", "CUST-01", 9999.99, "CARD")));
+        verifyNoInteractions(paymentRepository);
+    }
+
+    // ------------------------------------------------------------------
+    // Ordre d'évaluation des règles bancaires
+    // ------------------------------------------------------------------
+
+    @Test
+    void processPayment_shouldCheckAmountBeforeCardExpiry() {
+        assertThrows(InvalidPaymentAmountException.class,
+                () -> paymentService.processPayment(paymentRequest("ORD-401", "CUST-01", 0.0, "CARD_EXPIRED")));
+    }
+
+    @Test
+    void processPayment_shouldCheckCardExpiryBeforeFunds() {
+        assertThrows(CardExpiredException.class,
+                () -> paymentService.processPayment(paymentRequest("ORD-402", "CUST_NO_FUNDS", 100.0, "CARD_EXPIRED")));
+    }
+
+    // ------------------------------------------------------------------
+    // Remboursement
+    // ------------------------------------------------------------------
 
     @Test
     void refundPayment_shouldUpdateStatusToRefunded() {
@@ -118,7 +252,7 @@ class PaymentServiceTest {
 
         when(paymentRepository.findByPaymentId("PAY-UNKNOWN")).thenReturn(Optional.empty());
 
-        assertThrows(IllegalArgumentException.class, () -> paymentService.refundPayment(request));
+        assertThrows(PaymentNotFoundException.class, () -> paymentService.refundPayment(request));
         verify(paymentRepository, never()).save(any(Payment.class));
     }
 
@@ -134,8 +268,27 @@ class PaymentServiceTest {
 
         when(paymentRepository.findByPaymentId("PAY-99999999")).thenReturn(Optional.of(existing));
 
-        assertThrows(IllegalStateException.class, () -> paymentService.refundPayment(request));
+        assertThrows(PaymentAlreadyRefundedException.class, () -> paymentService.refundPayment(request));
         verify(paymentRepository, never()).save(any(Payment.class));
     }
-}
 
+    // ------------------------------------------------------------------
+    // Contrat SOAP Fault : chaque exception bancaire doit être annotée @SoapFault
+    // ------------------------------------------------------------------
+
+    @ParameterizedTest
+    @ValueSource(classes = {
+            CardExpiredException.class,
+            InsufficientFundsException.class,
+            InvalidPaymentAmountException.class,
+            PaymentNotFoundException.class,
+            PaymentAlreadyRefundedException.class
+    })
+    void bankingExceptions_shouldBeMappedToClientSoapFault(Class<?> exceptionType) {
+        SoapFault annotation = exceptionType.getAnnotation(SoapFault.class);
+
+        assertNotNull(annotation, exceptionType.getSimpleName() + " doit porter @SoapFault");
+        assertEquals(FaultCode.CLIENT, annotation.faultCode());
+        assertFalse(annotation.faultStringOrReason().isBlank());
+    }
+}
