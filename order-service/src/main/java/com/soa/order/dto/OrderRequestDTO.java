@@ -23,14 +23,22 @@ public class OrderRequestDTO {
     @PositiveOrZero(message = "Le montant total doit être positif ou zéro")
     private BigDecimal totalAmount;
 
+    private String paymentMethod;
+
     public OrderRequestDTO() {
     }
 
     public OrderRequestDTO(String customerId, String productId, Integer quantity, BigDecimal totalAmount) {
+        this(customerId, productId, quantity, totalAmount, null);
+    }
+
+    public OrderRequestDTO(String customerId, String productId, Integer quantity,
+                           BigDecimal totalAmount, String paymentMethod) {
         this.customerId = customerId;
         this.productId = productId;
         this.quantity = quantity;
         this.totalAmount = totalAmount;
+        this.paymentMethod = paymentMethod;
     }
 
     public String getCustomerId() {
@@ -63,6 +71,14 @@ public class OrderRequestDTO {
 
     public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
+    }
+
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
     }
 }
 

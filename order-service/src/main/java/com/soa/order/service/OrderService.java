@@ -1,13 +1,10 @@
 package com.soa.order.service;
 
-import com.soa.order.client.ProductStockGrpcClient;
 import com.soa.order.dto.OrderRequestDTO;
 import com.soa.order.dto.OrderResponseDTO;
 import com.soa.order.exception.OrderNotFoundException;
 import com.soa.order.model.Order;
 import com.soa.order.repository.OrderRepository;
-import com.soa.product.grpc.generated.StockResponse;
-import io.grpc.Status;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,36 +14,22 @@ import java.util.List;
 public class OrderService {
 
     private final OrderRepository orderRepository;
-    private final ProductStockGrpcClient productStockGrpcClient;
+    private final OrderSagaService orderSagaService;
 
-    public OrderService(OrderRepository orderRepository, ProductStockGrpcClient productStockGrpcClient) {
+    public OrderService(OrderRepository orderRepository, OrderSagaService orderSagaService) {
         this.orderRepository = orderRepository;
-        this.productStockGrpcClient = productStockGrpcClient;
+        this.orderSagaService = orderSagaService;
     }
 
-    @Transactional
     public OrderResponseDTO createOrder(OrderRequestDTO request) {
-        StockResponse reservation = productStockGrpcClient.reserveStock(
+        Order completed = orderSagaService.executeOrderSaga(
+                request.getCustomerId(),
                 request.getProductId(),
-                request.getQuantity()
+                request.getQuantity(),
+                request.getTotalAmount(),
+                request.getPaymentMethod()
         );
-        if (!reservation.getSuccess()) {
-            throw Status.FAILED_PRECONDITION
-                    .withDescription(reservation.getMessage().isBlank()
-                            ? "La réservation du stock a été refusée"
-                            : reservation.getMessage())
-                    .asRuntimeException();
-        }
-
-        Order order = new Order();
-        order.setCustomerId(request.getCustomerId());
-        order.setProductId(request.getProductId());
-        order.setQuantity(request.getQuantity());
-        order.setTotalAmount(request.getTotalAmount());
-        order.setStatus("STOCK_RESERVED");
-
-        Order saved = orderRepository.save(order);
-        return OrderResponseDTO.from(saved);
+        return OrderResponseDTO.from(completed);
     }
 
     @Transactional(readOnly = true)

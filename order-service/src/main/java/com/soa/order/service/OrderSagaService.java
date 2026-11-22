@@ -1,0 +1,191 @@
+package com.soa.order.service;
+
+import com.soa.order.client.PaymentSoapClient;
+import com.soa.order.client.ProductStockGrpcClient;
+import com.soa.order.client.payment.exception.PaymentClientException;
+import com.soa.order.client.payment.exception.PaymentGeneralBankingException;
+import com.soa.order.client.payment.wsdl.ProcessPaymentResponse;
+import com.soa.order.event.OrderCreatedEvent;
+import com.soa.order.event.OrderEventPublisher;
+import com.soa.order.event.OrderPaidEvent;
+import com.soa.order.exception.OrderSagaPaymentException;
+import com.soa.order.model.Order;
+import com.soa.order.repository.OrderRepository;
+import com.soa.product.grpc.generated.StockResponse;
+import io.grpc.Status;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+
+/**
+ * Orchestrateur SAGA distribué pour le cycle de vie complet d'une commande :
+ * <ol>
+ *   <li>Réservation synchrone du stock via gRPC ({@code product-service:9091})</li>
+ *   <li>Persistance locale {@code STOCK_RESERVED} et publication {@code OrderCreatedEvent}</li>
+ *   <li>Autorisation bancaire synchrone via SOAP ({@code payment-service:8082/ws})</li>
+ *   <li>En cas de succès : transition {@code PAID} ➔ publication {@code OrderPaidEvent} (RabbitMQ) ➔ {@code CONFIRMED}</li>
+ *   <li>En cas d'échec SOAP : compensation automatique via gRPC {@code ReleaseStock} ➔ statut {@code COMPENSATED}</li>
+ * </ol>
+ */
+@Service
+public class OrderSagaService {
+
+    public static final String STATUS_PENDING = "PENDING";
+    public static final String STATUS_STOCK_RESERVED = "STOCK_RESERVED";
+    public static final String STATUS_PAID = "PAID";
+    public static final String STATUS_CONFIRMED = "CONFIRMED";
+    public static final String STATUS_PAYMENT_FAILED = "PAYMENT_FAILED";
+    public static final String STATUS_COMPENSATED = "COMPENSATED";
+    public static final String STATUS_COMPENSATION_FAILED = "COMPENSATION_FAILED";
+    public static final String DEFAULT_PAYMENT_METHOD = "CARD";
+
+    private static final Logger log = LoggerFactory.getLogger(OrderSagaService.class);
+
+    private final OrderRepository orderRepository;
+    private final ProductStockGrpcClient productStockGrpcClient;
+    private final PaymentSoapClient paymentSoapClient;
+    private final OrderEventPublisher orderEventPublisher;
+
+    public OrderSagaService(OrderRepository orderRepository,
+                            ProductStockGrpcClient productStockGrpcClient,
+                            PaymentSoapClient paymentSoapClient,
+                            OrderEventPublisher orderEventPublisher) {
+        this.orderRepository = orderRepository;
+        this.productStockGrpcClient = productStockGrpcClient;
+        this.paymentSoapClient = paymentSoapClient;
+        this.orderEventPublisher = orderEventPublisher;
+    }
+
+    public Order executeOrderSaga(String customerId,
+                                  String productId,
+                                  int quantity,
+                                  BigDecimal totalAmount,
+                                  String paymentMethod) {
+        // Étape 1 : Réservation du stock via gRPC (deadline stricte 3s)
+        StockResponse reservation = productStockGrpcClient.reserveStock(productId, quantity);
+        if (reservation == null || !reservation.getSuccess()) {
+            String message = (reservation != null && !reservation.getMessage().isBlank())
+                    ? reservation.getMessage()
+                    : "La réservation du stock a été refusée";
+            throw Status.FAILED_PRECONDITION
+                    .withDescription(message)
+                    .asRuntimeException();
+        }
+
+        // Étape 2 : Persistance de la commande en STOCK_RESERVED + publication événement création
+        Order order = new Order();
+        order.setCustomerId(customerId);
+        order.setProductId(productId);
+        order.setQuantity(quantity);
+        order.setTotalAmount(totalAmount);
+        order.setStatus(STATUS_STOCK_RESERVED);
+
+        Order saved = orderRepository.save(order);
+        publishOrderCreatedSafely(saved);
+
+        // Étape 3 : Appel synchrone SOAP vers payment-service
+        String effectivePaymentMethod = (paymentMethod == null || paymentMethod.isBlank())
+                ? DEFAULT_PAYMENT_METHOD
+                : paymentMethod.trim();
+
+        try {
+            ProcessPaymentResponse paymentResponse = paymentSoapClient.processPayment(
+                    String.valueOf(saved.getId()),
+                    customerId,
+                    totalAmount.doubleValue(),
+                    effectivePaymentMethod
+            );
+            if (paymentResponse == null || !"COMPLETED".equalsIgnoreCase(paymentResponse.getStatus())) {
+                String status = paymentResponse != null ? paymentResponse.getStatus() : "EMPTY_RESPONSE";
+                String reason = (paymentResponse != null && paymentResponse.getMessage() != null
+                        && !paymentResponse.getMessage().isBlank())
+                        ? paymentResponse.getMessage()
+                        : "Paiement non confirmé par payment-service (statut : " + status + ")";
+                throw new PaymentGeneralBankingException(reason, "PAYMENT_REJECTED", null);
+            }
+        } catch (PaymentClientException ex) {
+            // Étape 3bis : Compensation SAGA automatique (restitution du stock réservé)
+            throw compensateAfterPaymentFailure(saved, ex);
+        }
+
+        // Étape 4 : Paiement validé ➔ publication RabbitMQ (order.paid) ➔ confirmation finale
+        saved.setStatus(STATUS_PAID);
+        saved = orderRepository.save(saved);
+        publishOrderPaidSafely(saved);
+
+        saved.setStatus(STATUS_CONFIRMED);
+        Order confirmed = orderRepository.save(saved);
+        log.info("SAGA commande #{} terminée avec succès : statut {}", confirmed.getId(), confirmed.getStatus());
+        return confirmed;
+    }
+
+    private OrderSagaPaymentException compensateAfterPaymentFailure(Order saved, PaymentClientException paymentEx) {
+        log.warn("Échec paiement SOAP pour la commande #{} [faultCode={}]: {} — déclenchement compensation SAGA ReleaseStock(productId={}, quantity={})",
+                saved.getId(), paymentEx.getFaultCode(), paymentEx.getMessage(),
+                saved.getProductId(), saved.getQuantity());
+
+        boolean compensated = false;
+        String compensationDetails;
+
+        try {
+            StockResponse releaseResponse = productStockGrpcClient.releaseStock(
+                    saved.getProductId(), saved.getQuantity());
+            if (releaseResponse != null && releaseResponse.getSuccess()) {
+                compensated = true;
+                compensationDetails = "Stock restitué pour le produit " + saved.getProductId()
+                        + " (quantité libérée : " + saved.getQuantity()
+                        + ", stock disponible : " + releaseResponse.getRemainingStock() + ")";
+                log.info("Compensation SAGA réussie pour la commande #{} : {}", saved.getId(), compensationDetails);
+            } else {
+                String refusal = (releaseResponse != null && !releaseResponse.getMessage().isBlank())
+                        ? releaseResponse.getMessage()
+                        : "réponse vide";
+                compensationDetails = "Restitution du stock refusée pour le produit " + saved.getProductId()
+                        + " : " + refusal;
+                log.error("Compensation SAGA refusée pour la commande #{} : {}", saved.getId(), compensationDetails);
+            }
+        } catch (RuntimeException releaseEx) {
+            compensationDetails = "Erreur gRPC lors de la restitution du stock pour le produit "
+                    + saved.getProductId() + " : " + releaseEx.getMessage();
+            log.error("Échec technique de la compensation SAGA pour la commande #{}", saved.getId(), releaseEx);
+        }
+
+        String finalStatus = compensated ? STATUS_COMPENSATED : STATUS_COMPENSATION_FAILED;
+        saved.setStatus(finalStatus);
+        orderRepository.save(saved);
+
+        String summary = compensated
+                ? paymentEx.getMessage() + " — stock restitué automatiquement (compensation SAGA)."
+                : paymentEx.getMessage() + " — échec de la compensation automatique du stock.";
+
+        return new OrderSagaPaymentException(
+                summary,
+                saved.getId(),
+                finalStatus,
+                compensated,
+                paymentEx.getFaultCode(),
+                compensationDetails,
+                paymentEx
+        );
+    }
+
+    private void publishOrderCreatedSafely(Order saved) {
+        try {
+            orderEventPublisher.publishOrderCreated(OrderCreatedEvent.from(saved));
+        } catch (RuntimeException ex) {
+            log.warn("Impossible de publier OrderCreatedEvent pour la commande #{} : {}",
+                    saved.getId(), ex.getMessage());
+        }
+    }
+
+    private void publishOrderPaidSafely(Order saved) {
+        try {
+            orderEventPublisher.publishOrderPaid(OrderPaidEvent.from(saved));
+        } catch (RuntimeException ex) {
+            log.warn("Impossible de publier OrderPaidEvent pour la commande #{} : {}",
+                    saved.getId(), ex.getMessage());
+        }
+    }
+}

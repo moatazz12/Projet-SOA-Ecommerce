@@ -1,5 +1,9 @@
 package com.soa.order.exception;
 
+import com.soa.order.client.payment.exception.PaymentCardExpiredException;
+import com.soa.order.client.payment.exception.PaymentInsufficientFundsException;
+import com.soa.order.client.payment.exception.PaymentIntegrationException;
+import com.soa.order.client.payment.exception.PaymentInvalidAmountException;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import org.springframework.http.HttpStatus;
@@ -18,6 +22,37 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(OrderNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleOrderNotFound(OrderNotFoundException ex) {
         return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(OrderSagaPaymentException.class)
+    public ResponseEntity<Map<String, Object>> handleSagaPaymentFailure(OrderSagaPaymentException ex) {
+        HttpStatus httpStatus = resolvePaymentHttpStatus(ex.getCause());
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now().toString());
+        body.put("status", httpStatus.value());
+        body.put("error", httpStatus.getReasonPhrase());
+        body.put("message", ex.getMessage());
+        body.put("orderId", ex.getOrderId());
+        body.put("orderStatus", ex.getOrderStatus());
+        body.put("stockCompensated", ex.isStockCompensated());
+        body.put("compensationDetails", ex.getCompensationDetails());
+        if (ex.getPaymentFaultCode() != null && !ex.getPaymentFaultCode().isBlank()) {
+            body.put("paymentFaultCode", ex.getPaymentFaultCode());
+        }
+        return ResponseEntity.status(httpStatus).body(body);
+    }
+
+    private HttpStatus resolvePaymentHttpStatus(Throwable cause) {
+        if (cause instanceof PaymentInvalidAmountException) {
+            return HttpStatus.BAD_REQUEST;
+        }
+        if (cause instanceof PaymentCardExpiredException || cause instanceof PaymentInsufficientFundsException) {
+            return HttpStatus.PAYMENT_REQUIRED;
+        }
+        if (cause instanceof PaymentIntegrationException) {
+            return HttpStatus.SERVICE_UNAVAILABLE;
+        }
+        return HttpStatus.UNPROCESSABLE_ENTITY;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

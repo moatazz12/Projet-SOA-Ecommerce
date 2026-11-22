@@ -1,6 +1,8 @@
 package com.soa.order.grpc;
 
-import com.soa.order.client.ProductStockGrpcClient;
+import com.soa.order.client.payment.exception.PaymentIntegrationException;
+import com.soa.order.client.payment.exception.PaymentInvalidAmountException;
+import com.soa.order.exception.OrderSagaPaymentException;
 import com.soa.order.grpc.generated.CreateOrderRequest;
 import com.soa.order.grpc.generated.CreateOrderResponse;
 import com.soa.order.grpc.generated.GetOrderRequest;
@@ -10,11 +12,14 @@ import com.soa.order.grpc.generated.OrderStatusEvent;
 import com.soa.order.grpc.generated.StreamOrderStatusRequest;
 import com.soa.order.model.Order;
 import com.soa.order.repository.OrderRepository;
-import com.soa.product.grpc.generated.StockResponse;
+import com.soa.order.service.OrderSagaService;
+import io.grpc.Context;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import io.grpc.stub.StreamObserver;
 import net.devh.boot.grpc.server.service.GrpcService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -25,14 +30,23 @@ import java.util.Optional;
 public class OrderGrpcServiceImpl extends OrderGrpcServiceGrpc.OrderGrpcServiceImplBase {
 
     private final OrderRepository orderRepository;
-    private final ProductStockGrpcClient productStockGrpcClient;
+    private final OrderSagaService orderSagaService;
+    private final long streamIntervalMs;
 
-    public OrderGrpcServiceImpl(OrderRepository orderRepository, ProductStockGrpcClient productStockGrpcClient) {
+    @Autowired
+    public OrderGrpcServiceImpl(OrderRepository orderRepository,
+                                OrderSagaService orderSagaService,
+                                @Value("${order.stream.interval-ms:400}") long streamIntervalMs) {
         this.orderRepository = orderRepository;
-        this.productStockGrpcClient = productStockGrpcClient;
+        this.orderSagaService = orderSagaService;
+        this.streamIntervalMs = Math.max(0L, streamIntervalMs);
     }
 
-    // RPC unaire : création d'une commande
+    OrderGrpcServiceImpl(OrderRepository orderRepository, OrderSagaService orderSagaService) {
+        this(orderRepository, orderSagaService, 0L);
+    }
+
+    // RPC unaire : création d'une commande orchestrée en SAGA (gRPC stock + SOAP paiement + RabbitMQ)
     @Override
     public void createOrder(CreateOrderRequest request,
                             StreamObserver<CreateOrderResponse> responseObserver) {
@@ -47,35 +61,31 @@ public class OrderGrpcServiceImpl extends OrderGrpcServiceGrpc.OrderGrpcServiceI
             return;
         }
 
-        StockResponse reservation;
+        Order completed;
         try {
-            reservation = productStockGrpcClient.reserveStock(request.getProductId(), request.getQuantity());
+            completed = orderSagaService.executeOrderSaga(
+                    request.getCustomerId(),
+                    request.getProductId(),
+                    request.getQuantity(),
+                    BigDecimal.valueOf(request.getTotalAmount()),
+                    OrderSagaService.DEFAULT_PAYMENT_METHOD
+            );
         } catch (StatusRuntimeException exception) {
             responseObserver.onError(exception);
             return;
-        }
-        if (!reservation.getSuccess()) {
-            responseObserver.onError(Status.FAILED_PRECONDITION
-                    .withDescription(reservation.getMessage().isBlank()
-                            ? "La réservation du stock a été refusée"
-                            : reservation.getMessage())
+        } catch (OrderSagaPaymentException sagaEx) {
+            Status status = mapSagaPaymentStatus(sagaEx);
+            responseObserver.onError(status
+                    .withDescription("Commande #" + sagaEx.getOrderId()
+                            + " [" + sagaEx.getOrderStatus() + "] : " + sagaEx.getMessage())
                     .asRuntimeException());
             return;
         }
 
-        Order order = new Order();
-        order.setCustomerId(request.getCustomerId());
-        order.setProductId(request.getProductId());
-        order.setQuantity(request.getQuantity());
-        order.setTotalAmount(BigDecimal.valueOf(request.getTotalAmount()));
-        order.setStatus("STOCK_RESERVED");
-
-        Order saved = orderRepository.save(order);
-
         responseObserver.onNext(CreateOrderResponse.newBuilder()
-                .setOrderId(String.valueOf(saved.getId()))
-                .setStatus(saved.getStatus())
-                .setMessage("Commande créée")
+                .setOrderId(String.valueOf(completed.getId()))
+                .setStatus(completed.getStatus())
+                .setMessage("Commande confirmée (stock réservé, paiement SOAP validé, notification publiée)")
                 .build());
         responseObserver.onCompleted();
     }
@@ -102,7 +112,7 @@ public class OrderGrpcServiceImpl extends OrderGrpcServiceGrpc.OrderGrpcServiceI
         responseObserver.onCompleted();
     }
 
-    // RPC Server-Streaming : émet les transitions du cycle de vie de la commande
+    // RPC Server-Streaming : diffuse en continu les étapes du cycle de vie sur le flux HTTP/2 ouvert
     @Override
     public void streamOrderStatus(StreamOrderStatusRequest request,
                                   StreamObserver<OrderStatusEvent> responseObserver) {
@@ -112,16 +122,90 @@ public class OrderGrpcServiceImpl extends OrderGrpcServiceGrpc.OrderGrpcServiceI
         }
         Order o = found.get();
 
-        List<String> statuses = List.of("PENDING", "STOCK_RESERVED", "PAID", "CONFIRMED");
-        for (String status : statuses) {
+        List<String> transitions = resolveLifecycleTransitions(o.getStatus());
+        for (int i = 0; i < transitions.size(); i++) {
+            if (Context.current().isCancelled()) {
+                return;
+            }
+            String status = transitions.get(i);
             responseObserver.onNext(OrderStatusEvent.newBuilder()
                     .setOrderId(String.valueOf(o.getId()))
                     .setStatus(status)
                     .setTimestamp(LocalDateTime.now().toString())
-                    .setDetails("Transition de la commande : " + status)
+                    .setDetails(describeTransition(status, o))
                     .build());
+
+            if (streamIntervalMs > 0 && i < transitions.size() - 1) {
+                try {
+                    Thread.sleep(streamIntervalMs);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    responseObserver.onError(Status.CANCELLED
+                            .withDescription("Streaming interrompu pour la commande " + o.getId())
+                            .asRuntimeException());
+                    return;
+                }
+            }
         }
         responseObserver.onCompleted();
+    }
+
+    private List<String> resolveLifecycleTransitions(String persistedStatus) {
+        if (OrderSagaService.STATUS_COMPENSATED.equalsIgnoreCase(persistedStatus)
+                || "CANCELLED".equalsIgnoreCase(persistedStatus)) {
+            return List.of(
+                    OrderSagaService.STATUS_PENDING,
+                    OrderSagaService.STATUS_STOCK_RESERVED,
+                    OrderSagaService.STATUS_PAYMENT_FAILED,
+                    OrderSagaService.STATUS_COMPENSATED
+            );
+        }
+        if (OrderSagaService.STATUS_COMPENSATION_FAILED.equalsIgnoreCase(persistedStatus)) {
+            return List.of(
+                    OrderSagaService.STATUS_PENDING,
+                    OrderSagaService.STATUS_STOCK_RESERVED,
+                    OrderSagaService.STATUS_PAYMENT_FAILED,
+                    OrderSagaService.STATUS_COMPENSATION_FAILED
+            );
+        }
+        return List.of(
+                OrderSagaService.STATUS_PENDING,
+                OrderSagaService.STATUS_STOCK_RESERVED,
+                OrderSagaService.STATUS_PAID,
+                OrderSagaService.STATUS_CONFIRMED
+        );
+    }
+
+    private String describeTransition(String status, Order order) {
+        return switch (status) {
+            case OrderSagaService.STATUS_PENDING ->
+                    "Commande #" + order.getId() + " initialisée pour le client " + order.getCustomerId();
+            case OrderSagaService.STATUS_STOCK_RESERVED ->
+                    "Stock réservé via gRPC product-service (produit " + order.getProductId()
+                            + ", quantité " + order.getQuantity() + ")";
+            case OrderSagaService.STATUS_PAID ->
+                    "Paiement bancaire autorisé via SOAP payment-service (" + order.getTotalAmount() + " EUR)";
+            case OrderSagaService.STATUS_CONFIRMED ->
+                    "Commande confirmée et événement OrderPaid publié sur RabbitMQ";
+            case OrderSagaService.STATUS_PAYMENT_FAILED ->
+                    "Échec du paiement bancaire SOAP détecté par l'orchestrateur SAGA";
+            case OrderSagaService.STATUS_COMPENSATED ->
+                    "Compensation SAGA exécutée : stock restitué via gRPC ReleaseStock";
+            case OrderSagaService.STATUS_COMPENSATION_FAILED ->
+                    "Alerte : échec de la compensation automatique du stock";
+            default -> "Transition de la commande : " + status;
+        };
+    }
+
+    private Status mapSagaPaymentStatus(OrderSagaPaymentException sagaEx) {
+        Throwable cause = sagaEx.getCause();
+        if (cause instanceof PaymentInvalidAmountException) {
+            return Status.INVALID_ARGUMENT;
+        }
+        if (cause instanceof PaymentIntegrationException) {
+            return Status.UNAVAILABLE;
+        }
+        return Status.FAILED_PRECONDITION;
     }
 
     // Cherche une commande ; en cas d'erreur, envoie le bon code gRPC et retourne vide
