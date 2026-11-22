@@ -183,9 +183,12 @@ services:
       ORDER_DB_USER: ${ORDER_DB_USER:-postgres}
       ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD:-changeme_order}
       RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
       PAYMENT_SERVICE_URL: http://payment-service:8082/ws
       PRODUCT_GRPC_HOST: product-service
       PRODUCT_GRPC_PORT: 9091
+      ORDER_STREAM_INTERVAL_MS: ${ORDER_STREAM_INTERVAL_MS:-400}
     depends_on:
       order-db:
         condition: service_healthy
@@ -231,6 +234,8 @@ services:
       NOTIFICATION_DB_PORT: 27017
       NOTIFICATION_DB_NAME: ${NOTIFICATION_DB_NAME:-notifications_db}
       RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
     depends_on:
       notification-db:
         condition: service_healthy
