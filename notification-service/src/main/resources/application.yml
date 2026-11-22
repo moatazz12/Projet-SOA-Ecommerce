@@ -8,11 +8,19 @@ spring:
   data:
     mongodb:
       uri: mongodb://${NOTIFICATION_DB_HOST:localhost}:${NOTIFICATION_DB_PORT:27017}/${NOTIFICATION_DB_NAME:notifications_db}
+      auto-index-creation: true
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USER:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+          multiplier: 2.0
 
 management:
   endpoints:
