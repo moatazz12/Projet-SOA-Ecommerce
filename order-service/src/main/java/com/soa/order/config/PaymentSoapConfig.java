@@ -1,0 +1,43 @@
+package com.soa.order.config;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.oxm.jaxb.Jaxb2Marshaller;
+import org.springframework.ws.client.core.WebServiceTemplate;
+import org.springframework.ws.transport.http.HttpUrlConnectionMessageSender;
+
+import java.time.Duration;
+
+/**
+ * Configuration Spring Web Services pour l'interopérabilité SOAP avec payment-service.
+ */
+@Configuration
+public class PaymentSoapConfig {
+
+    @Value("${payment.service.url:${PAYMENT_SERVICE_URL:http://localhost:8082/ws}}")
+    private String paymentServiceUrl;
+
+    @Bean
+    public Jaxb2Marshaller paymentMarshaller() {
+        Jaxb2Marshaller marshaller = new Jaxb2Marshaller();
+        marshaller.setContextPath("com.soa.order.client.payment.wsdl");
+        return marshaller;
+    }
+
+    @Bean
+    public WebServiceTemplate paymentWebServiceTemplate(Jaxb2Marshaller paymentMarshaller) {
+        WebServiceTemplate webServiceTemplate = new WebServiceTemplate();
+        webServiceTemplate.setMarshaller(paymentMarshaller);
+        webServiceTemplate.setUnmarshaller(paymentMarshaller);
+        webServiceTemplate.setDefaultUri(paymentServiceUrl);
+
+        // Configuration robuste des timeouts HTTP (Connexion: 5s, Lecture: 10s)
+        HttpUrlConnectionMessageSender messageSender = new HttpUrlConnectionMessageSender();
+        messageSender.setConnectionTimeout(Duration.ofSeconds(5));
+        messageSender.setReadTimeout(Duration.ofSeconds(10));
+        webServiceTemplate.setMessageSender(messageSender);
+
+        return webServiceTemplate;
+    }
+}

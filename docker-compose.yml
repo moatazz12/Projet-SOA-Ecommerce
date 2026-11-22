@@ -183,6 +183,7 @@ services:
       ORDER_DB_USER: ${ORDER_DB_USER:-postgres}
       ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD:-changeme_order}
       RABBITMQ_HOST: rabbitmq
+      PAYMENT_SERVICE_URL: http://payment-service:8082/ws
       PRODUCT_GRPC_HOST: product-service
       PRODUCT_GRPC_PORT: 9091
     depends_on:
@@ -190,6 +191,10 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      product-service:
+        condition: service_started
+      payment-service:
+        condition: service_started
     networks:
       - soa-network
 
