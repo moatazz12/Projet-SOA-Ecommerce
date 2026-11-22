@@ -53,6 +53,19 @@ public class ProductService {
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
+    public List<ProductResponseDTO> getProductsBySeller(String sellerId) {
+        return productRepository.findBySellerId(sellerId).stream()
+                .map(this::toResponseDTO)
+                .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public List<ProductResponseDTO> getAvailableProducts() {
+        return productRepository.findAll().stream()
+                .filter(product -> product.getStock() != null && product.getStock() > 0)
+                .map(this::toResponseDTO)
+                .collect(Collectors.toCollection(ArrayList::new));
+    }
+
     // ── CREATE ──
 
     @Transactional

@@ -1,10 +1,15 @@
 package com.soa.order.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.soa.order.client.payment.exception.PaymentCardExpiredException;
+import com.soa.order.client.payment.exception.PaymentIntegrationException;
+import com.soa.order.client.payment.exception.PaymentInvalidAmountException;
 import com.soa.order.dto.OrderRequestDTO;
 import com.soa.order.dto.OrderResponseDTO;
 import com.soa.order.exception.GlobalExceptionHandler;
 import com.soa.order.exception.OrderNotFoundException;
+import com.soa.order.exception.OrderSagaPaymentException;
+import com.soa.order.service.OrderSagaService;
 import com.soa.order.service.OrderService;
 import io.grpc.Status;
 import org.junit.jupiter.api.DisplayName;
@@ -131,6 +136,79 @@ class OrderControllerTest {
         mockMvc.perform(get("/api/v1/orders/999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/orders - Devrait mapper un refus bancaire SAGA (carte expirée) en 402 Payment Required avec stockCompensated=true")
+    void shouldReturn402OnSagaCardExpiredWithStockCompensated() throws Exception {
+        OrderRequestDTO request = new OrderRequestDTO("customer-1", "1", 3, new BigDecimal("299.97"), "CARD_EXPIRED");
+        OrderSagaPaymentException sagaEx = new OrderSagaPaymentException(
+                "La carte bancaire fournie a expiré — stock restitué automatiquement (compensation SAGA).",
+                15L,
+                OrderSagaService.STATUS_COMPENSATED,
+                true,
+                "CLIENT",
+                "Stock restitué pour le produit 1 (quantité libérée : 3, stock disponible : 10)",
+                new PaymentCardExpiredException("La carte bancaire fournie a expiré", "CLIENT", null)
+        );
+        when(orderService.createOrder(any(OrderRequestDTO.class))).thenThrow(sagaEx);
+
+        mockMvc.perform(post("/api/v1/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isPaymentRequired())
+                .andExpect(jsonPath("$.status").value(402))
+                .andExpect(jsonPath("$.orderId").value(15))
+                .andExpect(jsonPath("$.orderStatus").value("COMPENSATED"))
+                .andExpect(jsonPath("$.stockCompensated").value(true))
+                .andExpect(jsonPath("$.paymentFaultCode").value("CLIENT"));
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/orders - Devrait mapper un montant bancaire invalide en 400 Bad Request")
+    void shouldReturn400OnSagaInvalidPaymentAmount() throws Exception {
+        OrderRequestDTO request = new OrderRequestDTO("customer-1", "1", 1, new BigDecimal("99999.00"), "CARD");
+        OrderSagaPaymentException sagaEx = new OrderSagaPaymentException(
+                "Montant dépasse le plafond autorisé — stock restitué.",
+                16L,
+                OrderSagaService.STATUS_COMPENSATED,
+                true,
+                "CLIENT",
+                "Stock restitué",
+                new PaymentInvalidAmountException("Montant dépasse le plafond", "CLIENT", null)
+        );
+        when(orderService.createOrder(any(OrderRequestDTO.class))).thenThrow(sagaEx);
+
+        mockMvc.perform(post("/api/v1/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.stockCompensated").value(true));
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/orders - Devrait mapper une indisponibilité SOAP en 503 Service Unavailable")
+    void shouldReturn503OnSagaSoapIntegrationFailure() throws Exception {
+        OrderRequestDTO request = new OrderRequestDTO("customer-1", "1", 1, new BigDecimal("50.00"), "CARD");
+        OrderSagaPaymentException sagaEx = new OrderSagaPaymentException(
+                "Échec communication SOAP — stock restitué.",
+                17L,
+                OrderSagaService.STATUS_COMPENSATED,
+                true,
+                null,
+                "Stock restitué",
+                new PaymentIntegrationException("Connection refused", new RuntimeException())
+        );
+        when(orderService.createOrder(any(OrderRequestDTO.class))).thenThrow(sagaEx);
+
+        mockMvc.perform(post("/api/v1/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.status").value(503))
+                .andExpect(jsonPath("$.orderStatus").value("COMPENSATED"))
+                .andExpect(jsonPath("$.stockCompensated").value(true));
     }
 }
 
