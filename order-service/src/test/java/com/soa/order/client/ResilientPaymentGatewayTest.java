@@ -30,7 +30,8 @@ import static org.mockito.Mockito.*;
         "resilience4j.circuitbreaker.instances.paymentService.slidingWindowSize=4",
         "resilience4j.circuitbreaker.instances.paymentService.minimumNumberOfCalls=2",
         "resilience4j.circuitbreaker.instances.paymentService.failureRateThreshold=50",
-        "resilience4j.circuitbreaker.instances.paymentService.waitDurationInOpenState=30s",
+        "resilience4j.circuitbreaker.instances.paymentService.waitDurationInOpenState=30ms",
+        "resilience4j.circuitbreaker.instances.paymentService.permittedNumberOfCallsInHalfOpenState=3",
         "resilience4j.circuitbreaker.instances.paymentService.recordExceptions[0]=com.soa.order.client.payment.exception.PaymentIntegrationException",
         "resilience4j.circuitbreaker.instances.paymentService.ignoreExceptions[0]=com.soa.order.client.payment.exception.PaymentCardExpiredException",
         "resilience4j.circuitbreaker.instances.paymentService.ignoreExceptions[1]=com.soa.order.client.payment.exception.PaymentInsufficientFundsException",
@@ -135,6 +136,40 @@ class ResilientPaymentGatewayTest {
         assertEquals(ResilientPaymentGateway.STATUS_PENDING_PAYMENT_RETRY, r3.getStatus());
         assertTrue(r3.getMessage().contains("OPEN"));
         verify(paymentSoapClient, times(6)).processPayment(anyString(), anyString(), anyDouble(), anyString());
+    }
+
+    @Test
+    @DisplayName("Circuit Breaker : passe de OPEN à HALF_OPEN puis revient à CLOSED après reprise")
+    void circuitBreakerTransitionsToHalfOpenAndClosesAfterRecovery() throws InterruptedException {
+        when(paymentSoapClient.processPayment("40", "cust-5", 75.0, "CARD"))
+                .thenThrow(new PaymentIntegrationException("payment-service arrêté", new RuntimeException()));
+
+        resilientPaymentGateway.processPayment("40", "cust-5", 75.0, "CARD");
+        resilientPaymentGateway.processPayment("40", "cust-5", 75.0, "CARD");
+        assertEquals(CircuitBreaker.State.OPEN, circuitBreaker.getState());
+
+        Thread.sleep(75);
+        assertEquals(CircuitBreaker.State.HALF_OPEN, circuitBreaker.getState());
+
+        ProcessPaymentResponse recovered = new ProcessPaymentResponse();
+        recovered.setPaymentId("PAY-RECOVERED-40");
+        recovered.setOrderId("40");
+        recovered.setStatus("COMPLETED");
+        doReturn(recovered).when(paymentSoapClient)
+                .processPayment("40", "cust-5", 75.0, "CARD");
+
+        ProcessPaymentResponse firstProbe = resilientPaymentGateway.processPayment(
+                "40", "cust-5", 75.0, "CARD");
+        ProcessPaymentResponse secondProbe = resilientPaymentGateway.processPayment(
+                "40", "cust-5", 75.0, "CARD");
+        ProcessPaymentResponse thirdProbe = resilientPaymentGateway.processPayment(
+                "40", "cust-5", 75.0, "CARD");
+
+        assertEquals("COMPLETED", firstProbe.getStatus());
+        assertEquals("COMPLETED", secondProbe.getStatus());
+        assertEquals("COMPLETED", thirdProbe.getStatus());
+        assertEquals(CircuitBreaker.State.CLOSED, circuitBreaker.getState());
+        verify(paymentSoapClient, times(9)).processPayment("40", "cust-5", 75.0, "CARD");
     }
 
     @Test
