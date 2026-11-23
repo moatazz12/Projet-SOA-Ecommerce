@@ -210,5 +210,22 @@ class OrderControllerTest {
                 .andExpect(jsonPath("$.orderStatus").value("COMPENSATED"))
                 .andExpect(jsonPath("$.stockCompensated").value(true));
     }
+
+    @Test
+    @DisplayName("POST /api/v1/orders - Devrait retourner 202 Accepted quand le Fallback Resilience4j retourne PENDING_PAYMENT_RETRY")
+    void shouldReturn202AcceptedOnResilienceFallback() throws Exception {
+        OrderRequestDTO request = new OrderRequestDTO("customer-1", "1", 2, new BigDecimal("199.98"), "CARD");
+        OrderResponseDTO deferred = new OrderResponseDTO(
+                18L, "customer-1", "1", 2, new BigDecimal("199.98"),
+                OrderSagaService.STATUS_PENDING_PAYMENT_RETRY, LocalDateTime.now());
+        when(orderService.createOrder(any(OrderRequestDTO.class))).thenReturn(deferred);
+
+        mockMvc.perform(post("/api/v1/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.id").value(18))
+                .andExpect(jsonPath("$.status").value("PENDING_PAYMENT_RETRY"));
+    }
 }
 

@@ -1,7 +1,7 @@
 package com.soa.order.service;
 
-import com.soa.order.client.PaymentSoapClient;
 import com.soa.order.client.ProductStockGrpcClient;
+import com.soa.order.client.ResilientPaymentGateway;
 import com.soa.order.client.payment.exception.PaymentCardExpiredException;
 import com.soa.order.client.payment.exception.PaymentInsufficientFundsException;
 import com.soa.order.client.payment.exception.PaymentIntegrationException;
@@ -30,12 +30,12 @@ import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-@DisplayName("Tests unitaires OrderSagaService (Orchestration SAGA & Compensation ReleaseStock)")
+@DisplayName("Tests unitaires OrderSagaService (Orchestration SAGA, Compensation & Fallback Resilience4j)")
 class OrderSagaServiceTest {
 
     private OrderRepository orderRepository;
     private ProductStockGrpcClient productStockGrpcClient;
-    private PaymentSoapClient paymentSoapClient;
+    private ResilientPaymentGateway resilientPaymentGateway;
     private OrderEventPublisher orderEventPublisher;
     private OrderSagaService sagaService;
 
@@ -43,10 +43,10 @@ class OrderSagaServiceTest {
     void setUp() {
         orderRepository = mock(OrderRepository.class);
         productStockGrpcClient = mock(ProductStockGrpcClient.class);
-        paymentSoapClient = mock(PaymentSoapClient.class);
+        resilientPaymentGateway = mock(ResilientPaymentGateway.class);
         orderEventPublisher = mock(OrderEventPublisher.class);
         sagaService = new OrderSagaService(
-                orderRepository, productStockGrpcClient, paymentSoapClient, orderEventPublisher);
+                orderRepository, productStockGrpcClient, resilientPaymentGateway, orderEventPublisher);
     }
 
     @Test
@@ -68,7 +68,7 @@ class OrderSagaServiceTest {
         paidResponse.setPaymentId("PAY-12345678");
         paidResponse.setOrderId("101");
         paidResponse.setStatus("COMPLETED");
-        when(paymentSoapClient.processPayment("101", "customer-1", 299.90, "CARD"))
+        when(resilientPaymentGateway.processPayment("101", "customer-1", 299.90, "CARD"))
                 .thenReturn(paidResponse);
 
         Order result = sagaService.executeOrderSaga(
@@ -78,13 +78,46 @@ class OrderSagaServiceTest {
         assertEquals(OrderSagaService.STATUS_CONFIRMED, result.getStatus());
         assertEquals(List.of("STOCK_RESERVED", "PAID", "CONFIRMED"), persistedStatuses);
 
-        InOrder inOrder = inOrder(productStockGrpcClient, orderEventPublisher, paymentSoapClient);
+        InOrder inOrder = inOrder(productStockGrpcClient, orderEventPublisher, resilientPaymentGateway);
         inOrder.verify(productStockGrpcClient).reserveStock("1", 2);
         inOrder.verify(orderEventPublisher).publishOrderCreated(any(OrderCreatedEvent.class));
-        inOrder.verify(paymentSoapClient).processPayment("101", "customer-1", 299.90, "CARD");
+        inOrder.verify(resilientPaymentGateway).processPayment("101", "customer-1", 299.90, "CARD");
         inOrder.verify(orderEventPublisher).publishOrderPaid(any(OrderPaidEvent.class));
 
         verify(productStockGrpcClient, never()).releaseStock(anyString(), anyInt());
+    }
+
+    @Test
+    @DisplayName("Fallback Resilience4j : marque la commande PENDING_PAYMENT_RETRY sans crash ni perte du stock réservé")
+    void executeSagaPersistsPendingPaymentRetryWhenFallbackReturned() {
+        List<String> persistedStatuses = new ArrayList<>();
+        when(productStockGrpcClient.reserveStock("1", 2)).thenReturn(
+                StockResponse.newBuilder().setSuccess(true).setRemainingStock(8).build());
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> {
+            Order o = inv.getArgument(0);
+            if (o.getId() == null) {
+                o.setId(150L);
+            }
+            persistedStatuses.add(o.getStatus());
+            return o;
+        });
+
+        ProcessPaymentResponse fallbackResponse = new ProcessPaymentResponse();
+        fallbackResponse.setPaymentId("DEFERRED-150");
+        fallbackResponse.setOrderId("150");
+        fallbackResponse.setStatus(OrderSagaService.STATUS_PENDING_PAYMENT_RETRY);
+        fallbackResponse.setMessage("Circuit Breaker OPEN");
+        when(resilientPaymentGateway.processPayment("150", "customer-resilience", 199.0, "CARD"))
+                .thenReturn(fallbackResponse);
+
+        Order result = sagaService.executeOrderSaga(
+                "customer-resilience", "1", 2, new BigDecimal("199.00"), "CARD");
+
+        assertEquals(150L, result.getId());
+        assertEquals(OrderSagaService.STATUS_PENDING_PAYMENT_RETRY, result.getStatus());
+        assertEquals(List.of("STOCK_RESERVED", "PENDING_PAYMENT_RETRY"), persistedStatuses);
+        verify(productStockGrpcClient, never()).releaseStock(anyString(), anyInt());
+        verify(orderEventPublisher, never()).publishOrderPaid(any());
     }
 
     @Test
@@ -101,7 +134,7 @@ class OrderSagaServiceTest {
             persistedStatuses.add(o.getStatus());
             return o;
         });
-        when(paymentSoapClient.processPayment("202", "customer-2", 450.0, "CARD_EXPIRED"))
+        when(resilientPaymentGateway.processPayment("202", "customer-2", 450.0, "CARD_EXPIRED"))
                 .thenThrow(new PaymentCardExpiredException("La carte bancaire fournie a expiré", "CLIENT", null));
         when(productStockGrpcClient.releaseStock("1", 3)).thenReturn(
                 StockResponse.newBuilder().setSuccess(true).setRemainingStock(10).build());
@@ -132,7 +165,7 @@ class OrderSagaServiceTest {
             }
             return o;
         });
-        when(paymentSoapClient.processPayment("303", "NO_FUNDS_USER", 99.0, "CARD"))
+        when(resilientPaymentGateway.processPayment("303", "NO_FUNDS_USER", 99.0, "CARD"))
                 .thenThrow(new PaymentInsufficientFundsException("Solde bancaire insuffisant", "CLIENT", null));
         when(productStockGrpcClient.releaseStock("5", 1)).thenReturn(
                 StockResponse.newBuilder().setSuccess(true).setRemainingStock(10).build());
@@ -159,7 +192,7 @@ class OrderSagaServiceTest {
             }
             return o;
         });
-        when(paymentSoapClient.processPayment(anyString(), anyString(), anyDouble(), anyString()))
+        when(resilientPaymentGateway.processPayment(anyString(), anyString(), anyDouble(), anyString()))
                 .thenThrow(new PaymentIntegrationException("Timeout SOAP payment-service", new RuntimeException()));
         when(productStockGrpcClient.releaseStock("2", 4)).thenReturn(
                 StockResponse.newBuilder().setSuccess(true).setRemainingStock(10).build());
@@ -185,7 +218,7 @@ class OrderSagaServiceTest {
             }
             return o;
         });
-        when(paymentSoapClient.processPayment(anyString(), anyString(), anyDouble(), anyString()))
+        when(resilientPaymentGateway.processPayment(anyString(), anyString(), anyDouble(), anyString()))
                 .thenThrow(new PaymentCardExpiredException("Carte expirée", "CLIENT", null));
         when(productStockGrpcClient.releaseStock("3", 2))
                 .thenThrow(Status.UNAVAILABLE.withDescription("product-service down").asRuntimeException());
@@ -208,7 +241,7 @@ class OrderSagaServiceTest {
                 sagaService.executeOrderSaga("customer-5", "9", 5, new BigDecimal("500.00"), "CARD"));
 
         assertEquals(Status.Code.DEADLINE_EXCEEDED, ex.getStatus().getCode());
-        verifyNoInteractions(orderRepository, paymentSoapClient, orderEventPublisher);
+        verifyNoInteractions(orderRepository, resilientPaymentGateway, orderEventPublisher);
         verify(productStockGrpcClient, never()).releaseStock(anyString(), anyInt());
     }
 
@@ -223,6 +256,6 @@ class OrderSagaServiceTest {
 
         assertEquals(Status.Code.FAILED_PRECONDITION, ex.getStatus().getCode());
         assertEquals("Stock insuffisant", ex.getStatus().getDescription());
-        verifyNoInteractions(orderRepository, paymentSoapClient, orderEventPublisher);
+        verifyNoInteractions(orderRepository, resilientPaymentGateway, orderEventPublisher);
     }
 }

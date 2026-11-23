@@ -82,10 +82,14 @@ public class OrderGrpcServiceImpl extends OrderGrpcServiceGrpc.OrderGrpcServiceI
             return;
         }
 
+        String message = OrderSagaService.STATUS_PENDING_PAYMENT_RETRY.equals(completed.getStatus())
+                ? "Commande acceptée en mode dégradé Resilience4j (paiement différé en attente de reprise)"
+                : "Commande confirmée (stock réservé, paiement SOAP validé, notification publiée)";
+
         responseObserver.onNext(CreateOrderResponse.newBuilder()
                 .setOrderId(String.valueOf(completed.getId()))
                 .setStatus(completed.getStatus())
-                .setMessage("Commande confirmée (stock réservé, paiement SOAP validé, notification publiée)")
+                .setMessage(message)
                 .build());
         responseObserver.onCompleted();
     }
@@ -151,6 +155,13 @@ public class OrderGrpcServiceImpl extends OrderGrpcServiceGrpc.OrderGrpcServiceI
     }
 
     private List<String> resolveLifecycleTransitions(String persistedStatus) {
+        if (OrderSagaService.STATUS_PENDING_PAYMENT_RETRY.equalsIgnoreCase(persistedStatus)) {
+            return List.of(
+                    OrderSagaService.STATUS_PENDING,
+                    OrderSagaService.STATUS_STOCK_RESERVED,
+                    OrderSagaService.STATUS_PENDING_PAYMENT_RETRY
+            );
+        }
         if (OrderSagaService.STATUS_COMPENSATED.equalsIgnoreCase(persistedStatus)
                 || "CANCELLED".equalsIgnoreCase(persistedStatus)) {
             return List.of(
@@ -187,6 +198,8 @@ public class OrderGrpcServiceImpl extends OrderGrpcServiceGrpc.OrderGrpcServiceI
                     "Paiement bancaire autorisé via SOAP payment-service (" + order.getTotalAmount() + " EUR)";
             case OrderSagaService.STATUS_CONFIRMED ->
                     "Commande confirmée et événement OrderPaid publié sur RabbitMQ";
+            case OrderSagaService.STATUS_PENDING_PAYMENT_RETRY ->
+                    "Mode dégradé Resilience4j : paiement différé en attente de reprise de payment-service";
             case OrderSagaService.STATUS_PAYMENT_FAILED ->
                     "Échec du paiement bancaire SOAP détecté par l'orchestrateur SAGA";
             case OrderSagaService.STATUS_COMPENSATED ->
