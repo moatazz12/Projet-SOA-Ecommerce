@@ -158,6 +158,8 @@ services:
       PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD:-changeme_product}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
+      ZIPKIN_URL: http://zipkin:9411
+      LOGGING_PATTERN_LEVEL: "%5p [$${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
     depends_on:
       product-db:
         condition: service_healthy
@@ -189,6 +191,8 @@ services:
       PRODUCT_GRPC_HOST: product-service
       PRODUCT_GRPC_PORT: 9091
       ORDER_STREAM_INTERVAL_MS: ${ORDER_STREAM_INTERVAL_MS:-400}
+      ZIPKIN_URL: http://zipkin:9411
+      LOGGING_PATTERN_LEVEL: "%5p [$${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
     depends_on:
       order-db:
         condition: service_healthy
@@ -215,6 +219,8 @@ services:
       PAYMENT_DB_NAME: ${PAYMENT_DB_NAME:-payments_db}
       PAYMENT_DB_USER: ${PAYMENT_DB_USER:-root}
       PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:-changeme_payment}
+      ZIPKIN_URL: http://zipkin:9411
+      LOGGING_PATTERN_LEVEL: "%5p [$${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
     depends_on:
       payment-db:
         condition: service_healthy
@@ -236,6 +242,8 @@ services:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USER: ${RABBITMQ_USER:-guest}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      ZIPKIN_URL: http://zipkin:9411
+      LOGGING_PATTERN_LEVEL: "%5p [$${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
     depends_on:
       notification-db:
         condition: service_healthy
@@ -257,6 +265,8 @@ services:
       ORDER_SERVICE_URL: http://order-service:8084
       PAYMENT_SERVICE_URL: http://payment-service:8082
       NOTIFICATION_SERVICE_URL: http://notification-service:8083
+      ZIPKIN_URL: http://zipkin:9411
+      LOGGING_PATTERN_LEVEL: "%5p [$${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
     depends_on:
       - product-service
       - order-service
