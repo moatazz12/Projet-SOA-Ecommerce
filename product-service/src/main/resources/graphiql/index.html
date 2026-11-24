@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>GraphiQL — Product Service (SOA E-Commerce)</title>
+    <style>
+        body {
+            height: 100%;
+            margin: 0;
+            width: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        #graphiql {
+            height: 100vh;
+        }
+        .offline-wrap {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 16px;
+            box-sizing: border-box;
+            gap: 12px;
+        }
+        .offline-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .offline-btn {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .offline-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            flex: 1;
+            min-height: 0;
+        }
+        .offline-area, .offline-out {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            resize: none;
+            overflow: auto;
+            margin: 0;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/graphiql@3.7.0/graphiql.min.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/graphiql@3.7.0/graphiql.min.css" crossorigin="anonymous" />
+    <script src="https://cdn.jsdelivr.net/npm/@graphiql/plugin-explorer@3.2.4/dist/index.umd.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@graphiql/plugin-explorer@3.2.4/dist/style.css" crossorigin="anonymous" />
+</head>
+<body>
+<div id="graphiql">Loading GraphiQL...</div>
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const path = params.get("path") || "/graphql";
+    const url = `${location.protocol}//${location.host}${path}`;
+    const wsPath = params.get("wsPath") || "/graphql";
+    const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const subscriptionUrl = `${wsProtocol}//${location.host}${wsPath}`;
+
+    const defaultQuery = `# Exemple anti over-fetching — Product Service\nquery {\n  allProducts {\n    id\n    name\n    price\n    stock\n    category\n  }\n}\n`;
+
+    if (typeof GraphiQL !== 'undefined' && typeof React !== 'undefined' && typeof ReactDOM !== 'undefined') {
+        const gqlFetcher = GraphiQL.createFetcher({ url, subscriptionUrl });
+        const plugins = [];
+        if (typeof GraphiQLPluginExplorer !== 'undefined' && GraphiQLPluginExplorer.explorerPlugin) {
+            plugins.push(GraphiQLPluginExplorer.explorerPlugin());
+        }
+        const xsrfToken = document.cookie.match(new RegExp('(?:^| )XSRF-TOKEN=([^;]+)'));
+        const headers = xsrfToken ? `{ "X-XSRF-TOKEN" : "${xsrfToken[1]}" }` : `{}`;
+
+        ReactDOM.render(
+            React.createElement(GraphiQL, {
+                fetcher: gqlFetcher,
+                defaultQuery: defaultQuery,
+                defaultVariableEditorOpen: false,
+                headerEditorEnabled: true,
+                shouldPersistHeaders: true,
+                headers: headers,
+                plugins: plugins
+            }),
+            document.getElementById('graphiql')
+        );
+    } else {
+        // Fallback local 100 % autonome (si le réseau/CDN est indisponible en classe)
+        const root = document.getElementById('graphiql');
+        root.innerHTML = `
+            <div class="offline-wrap">
+                <div class="offline-bar">
+                    <strong>GraphiQL Local Fallback — ${url}</strong>
+                    <button id="runGqlBtn" class="offline-btn">▶ Exécuter la requête</button>
+                </div>
+                <div class="offline-grid">
+                    <textarea id="gqlInput" class="offline-area">${defaultQuery}</textarea>
+                    <pre id="gqlOutput" class="offline-out">Cliquez sur "Exécuter la requête" pour interroger ${url}</pre>
+                </div>
+            </div>`;
+        document.getElementById('runGqlBtn').addEventListener('click', async () => {
+            const out = document.getElementById('gqlOutput');
+            out.textContent = 'Exécution...';
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: document.getElementById('gqlInput').value })
+                });
+                const json = await res.json();
+                out.textContent = JSON.stringify(json, null, 2);
+            } catch (err) {
+                out.textContent = 'Erreur : ' + err.message;
+            }
+        });
+    }
+</script>
+</body>
+</html>
