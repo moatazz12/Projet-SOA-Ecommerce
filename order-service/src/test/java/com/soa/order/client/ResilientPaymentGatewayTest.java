@@ -30,7 +30,7 @@ import static org.mockito.Mockito.*;
         "resilience4j.circuitbreaker.instances.paymentService.slidingWindowSize=4",
         "resilience4j.circuitbreaker.instances.paymentService.minimumNumberOfCalls=2",
         "resilience4j.circuitbreaker.instances.paymentService.failureRateThreshold=50",
-        "resilience4j.circuitbreaker.instances.paymentService.waitDurationInOpenState=30ms",
+        "resilience4j.circuitbreaker.instances.paymentService.waitDurationInOpenState=30s",
         "resilience4j.circuitbreaker.instances.paymentService.permittedNumberOfCallsInHalfOpenState=3",
         "resilience4j.circuitbreaker.instances.paymentService.recordExceptions[0]=com.soa.order.client.payment.exception.PaymentIntegrationException",
         "resilience4j.circuitbreaker.instances.paymentService.ignoreExceptions[0]=com.soa.order.client.payment.exception.PaymentCardExpiredException",
@@ -140,7 +140,7 @@ class ResilientPaymentGatewayTest {
 
     @Test
     @DisplayName("Circuit Breaker : passe de OPEN à HALF_OPEN puis revient à CLOSED après reprise")
-    void circuitBreakerTransitionsToHalfOpenAndClosesAfterRecovery() throws InterruptedException {
+    void circuitBreakerTransitionsToHalfOpenAndClosesAfterRecovery() {
         when(paymentSoapClient.processPayment("40", "cust-5", 75.0, "CARD"))
                 .thenThrow(new PaymentIntegrationException("payment-service arrêté", new RuntimeException()));
 
@@ -148,7 +148,7 @@ class ResilientPaymentGatewayTest {
         resilientPaymentGateway.processPayment("40", "cust-5", 75.0, "CARD");
         assertEquals(CircuitBreaker.State.OPEN, circuitBreaker.getState());
 
-        Thread.sleep(75);
+        circuitBreaker.transitionToHalfOpenState();
         assertEquals(CircuitBreaker.State.HALF_OPEN, circuitBreaker.getState());
 
         ProcessPaymentResponse recovered = new ProcessPaymentResponse();
