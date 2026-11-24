@@ -47,5 +47,14 @@ public class WebServiceConfig {
     public XsdSchema paymentSchema() {
         return new SimpleXsdSchema(new ClassPathResource("xsd/payment.xsd"));
     }
+
+    /**
+     * Résolveur prioritaire qui peuple le {@code <detail>} typé déclaré dans {@code payment.xsd}
+     * ({@code processPaymentFault} / {@code refundPaymentFault}) tout en conservant {@code @SoapFault}.
+     */
+    @Bean
+    public PaymentSoapFaultExceptionResolver paymentSoapFaultExceptionResolver() {
+        return new PaymentSoapFaultExceptionResolver();
+    }
 }
 
