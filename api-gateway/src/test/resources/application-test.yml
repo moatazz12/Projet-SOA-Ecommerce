@@ -1,0 +1,4 @@
+jwt:
+  enabled: true
+  secret: test-jwt-secret-key-for-ci-cd-minimum-32-characters-long
+  expiration-ms: 3600000

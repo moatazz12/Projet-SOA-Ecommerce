@@ -265,6 +265,9 @@ services:
       ORDER_SERVICE_URL: http://order-service:8084
       PAYMENT_SERVICE_URL: http://payment-service:8082
       NOTIFICATION_SERVICE_URL: http://notification-service:8083
+      JWT_ENABLED: ${JWT_ENABLED:-true}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       ZIPKIN_URL: http://zipkin:9411
       LOGGING_PATTERN_LEVEL: "%5p [$${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
     depends_on:

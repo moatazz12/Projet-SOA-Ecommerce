@@ -12,6 +12,11 @@
       7. Streaming gRPC Server-Side (StreamOrderStatus) sur commande CONFIRMED et commande COMPENSATED
 #>
 
+param(
+    [string]$AuthUsername = $(if ($env:E2E_AUTH_USER) { $env:E2E_AUTH_USER } else { "admin" }),
+    [string]$AuthPassword = $(if ($env:AUTH_ADMIN_PASSWORD) { $env:AUTH_ADMIN_PASSWORD } else { "admin123" })
+)
+
 $ErrorActionPreference = "Stop"
 $GatewayUrl = "http://localhost:8080"
 
@@ -37,6 +42,17 @@ foreach ($ep in $healthEndpoints) {
     Assert-Condition ($res.status -eq "UP") "$($ep.Name) est UP"
 }
 
+Write-Host "`n=== 1b. Authentification JWT via API Gateway (:8080/api/v1/auth/login) ===" -ForegroundColor Cyan
+$loginPayload = @{
+    username = $AuthUsername
+    password = $AuthPassword
+} | ConvertTo-Json
+$loginRes = Invoke-RestMethod -Uri "$GatewayUrl/api/v1/auth/login" `
+    -Method Post -ContentType "application/json" -Body $loginPayload
+$jwtToken = $loginRes.token
+Assert-Condition (-not [string]::IsNullOrWhiteSpace($jwtToken)) "Token JWT obtenu pour $AuthUsername (role=$($loginRes.role))"
+$authHeaders = @{ Authorization = "Bearer $jwtToken" }
+
 Write-Host "`n=== 2. Creation d'un produit REST via API Gateway (:8080/api/v1/products) ===" -ForegroundColor Cyan
 $uniqueTag = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 $productPayload = @{
@@ -48,7 +64,7 @@ $productPayload = @{
 } | ConvertTo-Json
 
 $createdProduct = Invoke-RestMethod -Uri "$GatewayUrl/api/v1/products" `
-    -Method Post -ContentType "application/json" -Body $productPayload
+    -Method Post -ContentType "application/json" -Headers $authHeaders -Body $productPayload
 $productId = $createdProduct.id
 Assert-Condition ($createdProduct.stock -eq 10) "Produit #$productId cree avec stock initial = 10 (prix unitaire = 500.00 EUR)"
 
@@ -72,7 +88,7 @@ $orderOkPayload = @{
 } | ConvertTo-Json
 
 $orderOk = Invoke-RestMethod -Uri "$GatewayUrl/api/v1/orders" `
-    -Method Post -ContentType "application/json" -Body $orderOkPayload
+    -Method Post -ContentType "application/json" -Headers $authHeaders -Body $orderOkPayload
 
 Write-Host "`n[Etape 1/4 - gRPC ReserveStock] Order Service -> Product Service (:9091)" -ForegroundColor Yellow
 $productAfterOk = Invoke-RestMethod -Uri "$GatewayUrl/api/v1/products/$productId" -Method Get
@@ -105,7 +121,7 @@ Assert-Condition ($soapPaymentId -match "^PAY-" -and $soapStatus -eq "COMPLETED"
 Write-Host "`n[Etape 4/4 - Evenement RabbitMQ & Confirmation Finale] Order Service -> RabbitMQ (order.paid) -> Notification Service (MongoDB)" -ForegroundColor Yellow
 Assert-Condition ($orderOk.status -eq "CONFIRMED") "Statut final commande #$($orderOk.id) = $($orderOk.status)"
 Start-Sleep -Seconds 2
-$notifications = @(Invoke-RestMethod -Uri "$GatewayUrl/api/v1/notifications/customer/$customerOk" -Method Get)
+$notifications = @(Invoke-RestMethod -Uri "$GatewayUrl/api/v1/notifications/customer/$customerOk" -Method Get -Headers $authHeaders)
 foreach ($notif in $notifications) {
     Write-Host "  -> Notification MongoDB : type=$($notif.type) | message=$($notif.message)" -ForegroundColor Gray
 }
@@ -125,7 +141,7 @@ $failStatusCode = 0
 $failBody = $null
 try {
     Invoke-RestMethod -Uri "$GatewayUrl/api/v1/orders" `
-        -Method Post -ContentType "application/json" -Body $orderFailPayload | Out-Null
+        -Method Post -ContentType "application/json" -Headers $authHeaders -Body $orderFailPayload | Out-Null
 } catch {
     $failStatusCode = [int]$_.Exception.Response.StatusCode
     $reader = New-Object System.IO.StreamReader($_.Exception.Response.GetResponseStream())

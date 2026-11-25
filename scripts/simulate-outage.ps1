@@ -13,6 +13,11 @@
       7. Envoi de 3 commandes nominales -> HTTP 201 CONFIRMED et retour a l'etat CLOSED
 #>
 
+param(
+    [string]$AuthUsername = $(if ($env:E2E_AUTH_USER) { $env:E2E_AUTH_USER } else { "admin" }),
+    [string]$AuthPassword = $(if ($env:AUTH_ADMIN_PASSWORD) { $env:AUTH_ADMIN_PASSWORD } else { "admin123" })
+)
+
 $ErrorActionPreference = "Stop"
 $GatewayUrl = "http://localhost:8080"
 $OrderActuatorUrl = "http://localhost:8084/actuator/health"
@@ -28,7 +33,7 @@ function Assert-Step {
 }
 
 function Invoke-OrderRequest {
-    param([string]$CustomerId, [long]$ProductId)
+    param([string]$CustomerId, [long]$ProductId, [hashtable]$Headers)
     $payload = @{
         customerId    = $CustomerId
         productId     = "$ProductId"
@@ -42,7 +47,7 @@ function Invoke-OrderRequest {
     $bodyObj = $null
     try {
         $resp = Invoke-WebRequest -Uri "$GatewayUrl/api/v1/orders" `
-            -Method Post -ContentType "application/json" -Body $payload -UseBasicParsing
+            -Method Post -ContentType "application/json" -Headers $Headers -Body $payload -UseBasicParsing
         $statusCode = [int]$resp.StatusCode
         $bodyObj = $resp.Content | ConvertFrom-Json
     } catch {
@@ -68,8 +73,19 @@ function Invoke-OrderRequest {
 $paymentStopped = $false
 
 try {
-    Write-Host "=== 1. Etat initial du Circuit Breaker paymentService ===" -ForegroundColor Cyan
-    $resStatus = Invoke-RestMethod -Uri "$GatewayUrl/api/v1/orders/resilience/status" -Method Get
+    Write-Host "=== 0. Authentification JWT via API Gateway (:8080/api/v1/auth/login) ===" -ForegroundColor Cyan
+    $loginPayload = @{
+        username = $AuthUsername
+        password = $AuthPassword
+    } | ConvertTo-Json
+    $loginRes = Invoke-RestMethod -Uri "$GatewayUrl/api/v1/auth/login" `
+        -Method Post -ContentType "application/json" -Body $loginPayload
+    $jwtToken = $loginRes.token
+    Assert-Step (-not [string]::IsNullOrWhiteSpace($jwtToken)) "Token JWT obtenu pour $AuthUsername (role=$($loginRes.role))"
+    $authHeaders = @{ Authorization = "Bearer $jwtToken" }
+
+    Write-Host "`n=== 1. Etat initial du Circuit Breaker paymentService ===" -ForegroundColor Cyan
+    $resStatus = Invoke-RestMethod -Uri "$GatewayUrl/api/v1/orders/resilience/status" -Method Get -Headers $authHeaders
     $actuatorHealth = Invoke-RestMethod -Uri $OrderActuatorUrl -Method Get
     $cbActuatorState = $actuatorHealth.components.circuitBreakers.details.paymentService.details.state
     Write-Host "  /api/v1/orders/resilience/status : state=$($resStatus.circuitBreaker.state)" -ForegroundColor Gray
@@ -86,7 +102,7 @@ try {
         category = "Electronics"
     } | ConvertTo-Json
     $product = Invoke-RestMethod -Uri "$GatewayUrl/api/v1/products" `
-        -Method Post -ContentType "application/json" -Body $productBody
+        -Method Post -ContentType "application/json" -Headers $authHeaders -Body $productBody
     $productId = [long]$product.id
     Assert-Step ($product.stock -eq 20) "Produit #$productId cree avec stock = 20"
 
@@ -97,20 +113,20 @@ try {
 
     Write-Host "`n=== 4. Envoi de 4 commandes pendant la panne (Retry + Fallback HTTP 202) ===" -ForegroundColor Cyan
     for ($i = 1; $i -le 4; $i++) {
-        $r = Invoke-OrderRequest -CustomerId "cust-outage-$tag-$i" -ProductId $productId
+        $r = Invoke-OrderRequest -CustomerId "cust-outage-$tag-$i" -ProductId $productId -Headers $authHeaders
         Write-Host ("  Appel #{0} : HTTP {1} | statut={2} | duree={3} ms" -f $i, $r.StatusCode, $r.Body.status, $r.ElapsedMs) -ForegroundColor Gray
         Assert-Step ($r.StatusCode -eq 202 -and $r.Body.status -eq "PENDING_PAYMENT_RETRY") "Commande #$i acceptee en mode degrade (HTTP 202 PENDING_PAYMENT_RETRY)"
     }
 
     Write-Host "`n=== 5. Verification Circuit Breaker OPEN + court-circuit sur 5e appel ===" -ForegroundColor Cyan
-    $resOpen = Invoke-RestMethod -Uri "$GatewayUrl/api/v1/orders/resilience/status" -Method Get
+    $resOpen = Invoke-RestMethod -Uri "$GatewayUrl/api/v1/orders/resilience/status" -Method Get -Headers $authHeaders
     $healthOpen = Invoke-RestMethod -Uri $OrderActuatorUrl -Method Get
     $actuatorOpenState = $healthOpen.components.circuitBreakers.details.paymentService.details.state
     Write-Host "  /api/v1/orders/resilience/status : state=$($resOpen.circuitBreaker.state) | failedCalls=$($resOpen.circuitBreaker.failedCalls)" -ForegroundColor Gray
     Write-Host "  /actuator/health (paymentService) : state=$actuatorOpenState" -ForegroundColor Gray
     Assert-Step ($resOpen.circuitBreaker.state -eq "OPEN" -and $actuatorOpenState -eq "OPEN") "Circuit Breaker bascule automatiquement a OPEN"
 
-    $r5 = Invoke-OrderRequest -CustomerId "cust-open-$tag-5" -ProductId $productId
+    $r5 = Invoke-OrderRequest -CustomerId "cust-open-$tag-5" -ProductId $productId -Headers $authHeaders
     Write-Host ("  5e appel (OPEN) : HTTP {0} | statut={1} | duree={2} ms (court-circuit sans Retry)" -f $r5.StatusCode, $r5.Body.status, $r5.ElapsedMs) -ForegroundColor Gray
     Assert-Step ($r5.StatusCode -eq 202 -and $r5.Body.status -eq "PENDING_PAYMENT_RETRY") "5e commande court-circuitee sur Fallback (HTTP 202 PENDING_PAYMENT_RETRY)"
 
@@ -135,7 +151,7 @@ try {
 
     $halfOpenReached = $false
     for ($i = 0; $i -lt 20; $i++) {
-        $st = (Invoke-RestMethod -Uri "$GatewayUrl/api/v1/orders/resilience/status" -Method Get).circuitBreaker.state
+        $st = (Invoke-RestMethod -Uri "$GatewayUrl/api/v1/orders/resilience/status" -Method Get -Headers $authHeaders).circuitBreaker.state
         if ($st -eq "HALF_OPEN") {
             $halfOpenReached = $true
             break
@@ -146,12 +162,12 @@ try {
 
     Write-Host "`n=== 7. Envoi de 3 appels de sonde en HALF_OPEN -> retour a CLOSED ===" -ForegroundColor Cyan
     for ($i = 1; $i -le 3; $i++) {
-        $rec = Invoke-OrderRequest -CustomerId "cust-recover-$tag-$i" -ProductId $productId
+        $rec = Invoke-OrderRequest -CustomerId "cust-recover-$tag-$i" -ProductId $productId -Headers $authHeaders
         Write-Host ("  Sonde #{0} : HTTP {1} | statut={2} | duree={3} ms" -f $i, $rec.StatusCode, $rec.Body.status, $rec.ElapsedMs) -ForegroundColor Gray
         Assert-Step ($rec.StatusCode -eq 201 -and $rec.Body.status -eq "CONFIRMED") "Commande de sonde #$i confirmee (HTTP 201 CONFIRMED)"
     }
 
-    $resClosed = Invoke-RestMethod -Uri "$GatewayUrl/api/v1/orders/resilience/status" -Method Get
+    $resClosed = Invoke-RestMethod -Uri "$GatewayUrl/api/v1/orders/resilience/status" -Method Get -Headers $authHeaders
     $healthClosed = Invoke-RestMethod -Uri $OrderActuatorUrl -Method Get
     $actuatorClosedState = $healthClosed.components.circuitBreakers.details.paymentService.details.state
     Write-Host "  /api/v1/orders/resilience/status : state=$($resClosed.circuitBreaker.state)" -ForegroundColor Gray
