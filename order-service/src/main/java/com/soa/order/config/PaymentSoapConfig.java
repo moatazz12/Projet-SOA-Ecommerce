@@ -1,5 +1,11 @@
 package com.soa.order.config;
 
+import com.soa.order.client.payment.wsdl.ProcessPaymentFault;
+import com.soa.order.client.payment.wsdl.ProcessPaymentRequest;
+import com.soa.order.client.payment.wsdl.ProcessPaymentResponse;
+import com.soa.order.client.payment.wsdl.RefundPaymentFault;
+import com.soa.order.client.payment.wsdl.RefundPaymentRequest;
+import com.soa.order.client.payment.wsdl.RefundPaymentResponse;
 import io.micrometer.tracing.Span;
 import io.micrometer.tracing.Tracer;
 import io.micrometer.tracing.propagation.Propagator;
@@ -27,7 +33,14 @@ public class PaymentSoapConfig {
     @Bean
     public Jaxb2Marshaller paymentMarshaller() {
         Jaxb2Marshaller marshaller = new Jaxb2Marshaller();
-        marshaller.setContextPath("com.soa.order.client.payment.wsdl");
+        marshaller.setClassesToBeBound(
+                ProcessPaymentRequest.class,
+                ProcessPaymentResponse.class,
+                ProcessPaymentFault.class,
+                RefundPaymentRequest.class,
+                RefundPaymentResponse.class,
+                RefundPaymentFault.class
+        );
         return marshaller;
     }
 
