@@ -17,7 +17,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(
         classes = GatewayApplication.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "spring.main.web-application-type=reactive")
+        properties = {
+                "spring.main.web-application-type=reactive",
+                "jwt.secret=test-jwt-secret-key-for-ci-cd-minimum-32-characters-long"
+        })
 class GatewayRoutesIntegrationTest {
 
     @Autowired
