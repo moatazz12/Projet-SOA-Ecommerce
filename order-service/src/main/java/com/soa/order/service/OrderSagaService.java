@@ -1,7 +1,7 @@
 package com.soa.order.service;
 
-import com.soa.order.client.PaymentSoapClient;
 import com.soa.order.client.ProductStockGrpcClient;
+import com.soa.order.client.ResilientPaymentGateway;
 import com.soa.order.client.payment.exception.PaymentClientException;
 import com.soa.order.client.payment.exception.PaymentGeneralBankingException;
 import com.soa.order.client.payment.wsdl.ProcessPaymentResponse;
@@ -24,9 +24,10 @@ import java.math.BigDecimal;
  * <ol>
  *   <li>Réservation synchrone du stock via gRPC ({@code product-service:9091})</li>
  *   <li>Persistance locale {@code STOCK_RESERVED} et publication {@code OrderCreatedEvent}</li>
- *   <li>Autorisation bancaire synchrone via SOAP ({@code payment-service:8082/ws})</li>
+ *   <li>Autorisation bancaire synchrone via SOAP protégée par Resilience4j ({@code CircuitBreaker} + {@code Retry})</li>
  *   <li>En cas de succès : transition {@code PAID} ➔ publication {@code OrderPaidEvent} (RabbitMQ) ➔ {@code CONFIRMED}</li>
- *   <li>En cas d'échec SOAP : compensation automatique via gRPC {@code ReleaseStock} ➔ statut {@code COMPENSATED}</li>
+ *   <li>En cas d'indisponibilité {@code payment-service} (Fallback Resilience4j) : mode dégradé {@code PENDING_PAYMENT_RETRY}</li>
+ *   <li>En cas de SOAP Fault métier : compensation automatique via gRPC {@code ReleaseStock} ➔ statut {@code COMPENSATED}</li>
  * </ol>
  */
 @Service
@@ -36,6 +37,7 @@ public class OrderSagaService {
     public static final String STATUS_STOCK_RESERVED = "STOCK_RESERVED";
     public static final String STATUS_PAID = "PAID";
     public static final String STATUS_CONFIRMED = "CONFIRMED";
+    public static final String STATUS_PENDING_PAYMENT_RETRY = ResilientPaymentGateway.STATUS_PENDING_PAYMENT_RETRY;
     public static final String STATUS_PAYMENT_FAILED = "PAYMENT_FAILED";
     public static final String STATUS_COMPENSATED = "COMPENSATED";
     public static final String STATUS_COMPENSATION_FAILED = "COMPENSATION_FAILED";
@@ -45,16 +47,16 @@ public class OrderSagaService {
 
     private final OrderRepository orderRepository;
     private final ProductStockGrpcClient productStockGrpcClient;
-    private final PaymentSoapClient paymentSoapClient;
+    private final ResilientPaymentGateway resilientPaymentGateway;
     private final OrderEventPublisher orderEventPublisher;
 
     public OrderSagaService(OrderRepository orderRepository,
                             ProductStockGrpcClient productStockGrpcClient,
-                            PaymentSoapClient paymentSoapClient,
+                            ResilientPaymentGateway resilientPaymentGateway,
                             OrderEventPublisher orderEventPublisher) {
         this.orderRepository = orderRepository;
         this.productStockGrpcClient = productStockGrpcClient;
-        this.paymentSoapClient = paymentSoapClient;
+        this.resilientPaymentGateway = resilientPaymentGateway;
         this.orderEventPublisher = orderEventPublisher;
     }
 
@@ -85,18 +87,28 @@ public class OrderSagaService {
         Order saved = orderRepository.save(order);
         publishOrderCreatedSafely(saved);
 
-        // Étape 3 : Appel synchrone SOAP vers payment-service
+        // Étape 3 : Appel synchrone SOAP vers payment-service protégé par Resilience4j
         String effectivePaymentMethod = (paymentMethod == null || paymentMethod.isBlank())
                 ? DEFAULT_PAYMENT_METHOD
                 : paymentMethod.trim();
 
+        ProcessPaymentResponse paymentResponse;
         try {
-            ProcessPaymentResponse paymentResponse = paymentSoapClient.processPayment(
+            paymentResponse = resilientPaymentGateway.processPayment(
                     String.valueOf(saved.getId()),
                     customerId,
                     totalAmount.doubleValue(),
                     effectivePaymentMethod
             );
+            if (paymentResponse != null
+                    && STATUS_PENDING_PAYMENT_RETRY.equalsIgnoreCase(paymentResponse.getStatus())) {
+                // Mode dégradé maîtrisé (Fallback Resilience4j : payment-service temporairement indisponible)
+                saved.setStatus(STATUS_PENDING_PAYMENT_RETRY);
+                Order deferred = orderRepository.save(saved);
+                log.warn("Mode dégradé Resilience4j activé pour la commande #{} : statut {} ({})",
+                        deferred.getId(), deferred.getStatus(), paymentResponse.getMessage());
+                return deferred;
+            }
             if (paymentResponse == null || !"COMPLETED".equalsIgnoreCase(paymentResponse.getStatus())) {
                 String status = paymentResponse != null ? paymentResponse.getStatus() : "EMPTY_RESPONSE";
                 String reason = (paymentResponse != null && paymentResponse.getMessage() != null

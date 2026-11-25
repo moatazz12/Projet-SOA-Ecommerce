@@ -39,7 +39,50 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,circuitbreakers,circuitbreakerevents,retries,retryevents
   endpoint:
     health:
       show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+
+resilience4j:
+  circuitbreaker:
+    circuitBreakerAspectOrder: 1
+    instances:
+      paymentService:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 4
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        recordExceptions:
+          - com.soa.order.client.payment.exception.PaymentIntegrationException
+        ignoreExceptions:
+          - com.soa.order.client.payment.exception.PaymentCardExpiredException
+          - com.soa.order.client.payment.exception.PaymentInsufficientFundsException
+          - com.soa.order.client.payment.exception.PaymentInvalidAmountException
+          - com.soa.order.client.payment.exception.PaymentNotFoundException
+          - com.soa.order.client.payment.exception.PaymentAlreadyRefundedException
+          - com.soa.order.client.payment.exception.PaymentGeneralBankingException
+  retry:
+    retryAspectOrder: 2
+    instances:
+      paymentService:
+        maxAttempts: 3
+        waitDuration: 500ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        retryExceptions:
+          - com.soa.order.client.payment.exception.PaymentIntegrationException
+        ignoreExceptions:
+          - com.soa.order.client.payment.exception.PaymentCardExpiredException
+          - com.soa.order.client.payment.exception.PaymentInsufficientFundsException
+          - com.soa.order.client.payment.exception.PaymentInvalidAmountException
+          - com.soa.order.client.payment.exception.PaymentNotFoundException
+          - com.soa.order.client.payment.exception.PaymentAlreadyRefundedException
+          - com.soa.order.client.payment.exception.PaymentGeneralBankingException
