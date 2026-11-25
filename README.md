@@ -127,6 +127,29 @@ docker compose up -d
 docker compose ps
 ```
 
+### 3. Vérification de l'Observabilité (Zipkin) & Dead Letter Queue (RabbitMQ)
+
+```bash
+# 1. Déclencher un appel via l'API Gateway (génère un traceId W3C distribué)
+curl -i http://localhost:8080/api/v1/products
+
+# 2. Vérifier les traces et services collectés dans Zipkin (UI : http://localhost:9411)
+curl -s http://localhost:9411/api/v2/services
+curl -s "http://localhost:9411/api/v2/traces?limit=5"
+
+# 3. Vérifier la propagation du traceId W3C dans les logs Docker ([service,traceId,spanId])
+docker compose logs --tail=30 api-gateway product-service order-service payment-service notification-service
+
+# 4. Tester la Dead Letter Queue RabbitMQ (UI : http://localhost:15672 — guest/guest)
+# Publier un message invalide (sans customerId) sur order.exchange (routing key: order.paid)
+curl -u guest:guest -H "content-type:application/json" -X POST \
+  http://localhost:15672/api/exchanges/%2F/order.exchange/publish \
+  -d '{"properties":{"content_type":"application/json"},"routing_key":"order.paid","payload":"{\"orderId\":\"999\",\"customerId\":\"\",\"totalAmount\":10.0}","payload_encoding":"string"}'
+
+# Après 3 tentatives de retry (1s puis 2s), vérifier que le message est routé dans order.dlq
+curl -s -u guest:guest http://localhost:15672/api/queues/%2F/order.dlq
+```
+
 ---
 
 ## 📝 Conventions Git & Branches

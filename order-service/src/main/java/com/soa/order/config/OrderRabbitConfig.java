@@ -40,6 +40,7 @@ public class OrderRabbitConfig {
                                          MessageConverter jsonMessageConverter) {
         RabbitTemplate template = new RabbitTemplate(connectionFactory);
         template.setMessageConverter(jsonMessageConverter);
+        template.setObservationEnabled(true);
         return template;
     }
 }
