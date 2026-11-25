@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
+import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
 import org.springframework.amqp.core.TopicExchange;
@@ -24,14 +25,36 @@ public class RabbitConfig {
     public static final String NOTIFICATION_ORDER_QUEUE = "notification.order.queue";
     public static final String ROUTING_KEY_ORDER_PAID = "order.paid";
 
+    public static final String DLX_EXCHANGE = "dlx.exchange";
+    public static final String ORDER_DLQ = "order.dlq";
+    public static final String ROUTING_KEY_ORDER_DLQ = "order.dlq";
+
     @Bean
     public TopicExchange orderExchange() {
         return new TopicExchange(ORDER_EXCHANGE, true, false);
     }
 
     @Bean
+    public DirectExchange dlxExchange() {
+        return new DirectExchange(DLX_EXCHANGE, true, false);
+    }
+
+    @Bean
+    public Queue orderDlq() {
+        return QueueBuilder.durable(ORDER_DLQ).build();
+    }
+
+    @Bean
+    public Binding orderDlqBinding(Queue orderDlq, DirectExchange dlxExchange) {
+        return BindingBuilder.bind(orderDlq).to(dlxExchange).with(ROUTING_KEY_ORDER_DLQ);
+    }
+
+    @Bean
     public Queue notificationOrderQueue() {
-        return QueueBuilder.durable(NOTIFICATION_ORDER_QUEUE).build();
+        return QueueBuilder.durable(NOTIFICATION_ORDER_QUEUE)
+                .deadLetterExchange(DLX_EXCHANGE)
+                .deadLetterRoutingKey(ROUTING_KEY_ORDER_DLQ)
+                .build();
     }
 
     @Bean

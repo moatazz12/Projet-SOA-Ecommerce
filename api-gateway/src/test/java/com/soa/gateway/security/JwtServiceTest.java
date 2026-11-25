@@ -59,9 +59,9 @@ class JwtServiceTest {
     void tamperedToken_shouldBeRejected() {
         String token = jwtService.generateToken("seller", "ROLE_SELLER");
         String[] parts = token.split("\\.");
-        char lastChar = parts[2].charAt(parts[2].length() - 1);
-        char flipped = (lastChar == 'a') ? 'b' : 'a';
-        String tamperedToken = parts[0] + "." + parts[1] + "." + parts[2].substring(0, parts[2].length() - 1) + flipped;
+        char firstChar = parts[2].charAt(0);
+        char flipped = (firstChar == 'A') ? 'B' : 'A';
+        String tamperedToken = parts[0] + "." + parts[1] + "." + flipped + parts[2].substring(1);
 
         assertFalse(jwtService.isTokenValid(tamperedToken));
         assertThrows(SignatureException.class, () -> jwtService.validateAndParseClaims(tamperedToken));

@@ -185,6 +185,23 @@ class OrderGrpcServiceImplTest {
     }
 
     @Test
+    void streamOrderStatusEmitsDegradedLifecycleWhenPendingPaymentRetry() {
+        long orderId = 89L;
+        Order order = createPersistedOrder(orderId, OrderSagaService.STATUS_PENDING_PAYMENT_RETRY);
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+        RecordingObserver<OrderStatusEvent> observer = new RecordingObserver<>();
+
+        service.streamOrderStatus(StreamOrderStatusRequest.newBuilder()
+                .setOrderId(Long.toString(orderId))
+                .build(), observer);
+
+        assertEquals(List.of("PENDING", "STOCK_RESERVED", "PENDING_PAYMENT_RETRY"),
+                observer.values.stream().map(OrderStatusEvent::getStatus).toList());
+        assertTrue(observer.values.get(2).getDetails().contains("Resilience4j"));
+        assertTrue(observer.completed);
+    }
+
+    @Test
     void getOrderRejectsMalformedId() {
         RecordingObserver<GetOrderResponse> observer = new RecordingObserver<>();
 

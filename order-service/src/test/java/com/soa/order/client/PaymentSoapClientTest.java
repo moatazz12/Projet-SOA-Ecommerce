@@ -8,10 +8,16 @@ import com.soa.order.client.payment.exception.PaymentInsufficientFundsException;
 import com.soa.order.client.payment.exception.PaymentIntegrationException;
 import com.soa.order.client.payment.exception.PaymentInvalidAmountException;
 import com.soa.order.client.payment.exception.PaymentNotFoundException;
+import com.soa.order.client.payment.wsdl.ProcessPaymentErrorCode;
+import com.soa.order.client.payment.wsdl.ProcessPaymentFault;
 import com.soa.order.client.payment.wsdl.ProcessPaymentRequest;
 import com.soa.order.client.payment.wsdl.ProcessPaymentResponse;
+import com.soa.order.client.payment.wsdl.RefundPaymentErrorCode;
+import com.soa.order.client.payment.wsdl.RefundPaymentFault;
 import com.soa.order.client.payment.wsdl.RefundPaymentRequest;
 import com.soa.order.client.payment.wsdl.RefundPaymentResponse;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.Marshaller;
 import jakarta.xml.soap.MessageFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +30,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ws.client.WebServiceIOException;
 import org.springframework.ws.client.core.WebServiceTemplate;
+import org.springframework.ws.soap.SoapFault;
 import org.springframework.ws.soap.client.SoapFaultClientException;
 import org.springframework.ws.soap.saaj.SaajSoapMessage;
 import org.springframework.ws.soap.saaj.SaajSoapMessageFactory;
@@ -83,6 +90,34 @@ class PaymentSoapClientTest {
         SaajSoapMessage message = factory.createWebServiceMessage();
         message.getSoapBody().addClientOrSenderFault(faultString, Locale.ENGLISH);
         return new SoapFaultClientException(message);
+    }
+
+    /** Construit une SoapFaultClientException avec un {@code <detail>} JAXB conforme à payment.xsd. */
+    private static SoapFaultClientException typedClientFault(String faultString, Object detailPayload) throws Exception {
+        SaajSoapMessageFactory factory = new SaajSoapMessageFactory(MessageFactory.newInstance());
+        factory.afterPropertiesSet();
+        SaajSoapMessage message = factory.createWebServiceMessage();
+        SoapFault fault = message.getSoapBody().addClientOrSenderFault(faultString, Locale.ENGLISH);
+        JAXBContext ctx = JAXBContext.newInstance(ProcessPaymentFault.class, RefundPaymentFault.class);
+        Marshaller marshaller = ctx.createMarshaller();
+        marshaller.setProperty(Marshaller.JAXB_FRAGMENT, Boolean.TRUE);
+        marshaller.marshal(detailPayload, fault.addFaultDetail().getResult());
+        return new SoapFaultClientException(message);
+    }
+
+    static Stream<Arguments> typedProcessFaults() {
+        return Stream.of(
+                Arguments.of(ProcessPaymentErrorCode.CARD_EXPIRED, PaymentCardExpiredException.class),
+                Arguments.of(ProcessPaymentErrorCode.INSUFFICIENT_FUNDS, PaymentInsufficientFundsException.class),
+                Arguments.of(ProcessPaymentErrorCode.INVALID_PAYMENT_AMOUNT, PaymentInvalidAmountException.class)
+        );
+    }
+
+    static Stream<Arguments> typedRefundFaults() {
+        return Stream.of(
+                Arguments.of(RefundPaymentErrorCode.PAYMENT_NOT_FOUND, PaymentNotFoundException.class),
+                Arguments.of(RefundPaymentErrorCode.PAYMENT_ALREADY_REFUNDED, PaymentAlreadyRefundedException.class)
+        );
     }
 
     private static ProcessPaymentRequest paymentRequest() {
@@ -221,5 +256,39 @@ class PaymentSoapClientTest {
                 () -> client.refundPayment("PAY-1", "Annulation"));
 
         assertInstanceOf(PaymentIntegrationException.class, thrown);
+    }
+
+    // ------------------------------------------------------------------
+    // Traduction prioritaire par <detail> typé WSDL (errorCode)
+    // ------------------------------------------------------------------
+
+    @ParameterizedTest
+    @MethodSource("typedProcessFaults")
+    void processPayment_shouldTranslateFromTypedWsdlFaultDetailEvenWithGenericFaultString(
+            ProcessPaymentErrorCode code, Class<? extends PaymentClientException> expectedType) throws Exception {
+        ProcessPaymentFault detail = new ProcessPaymentFault();
+        detail.setErrorCode(code);
+        detail.setMessage("Détail bancaire " + code);
+
+        when(webServiceTemplate.marshalSendAndReceive(any(ProcessPaymentRequest.class)))
+                .thenThrow(typedClientFault("SOAP-FAULT: Refus generique", detail));
+
+        PaymentClientException thrown = assertThrows(expectedType, () -> client.processPayment(paymentRequest()));
+        assertEquals("SOAP-FAULT: Refus generique", thrown.getMessage());
+    }
+
+    @ParameterizedTest
+    @MethodSource("typedRefundFaults")
+    void refundPayment_shouldTranslateFromTypedWsdlFaultDetailEvenWithGenericFaultString(
+            RefundPaymentErrorCode code, Class<? extends PaymentClientException> expectedType) throws Exception {
+        RefundPaymentFault detail = new RefundPaymentFault();
+        detail.setErrorCode(code);
+        detail.setMessage("Détail remboursement " + code);
+
+        when(webServiceTemplate.marshalSendAndReceive(any(RefundPaymentRequest.class)))
+                .thenThrow(typedClientFault("SOAP-FAULT: Refus generique", detail));
+
+        PaymentClientException thrown = assertThrows(expectedType, () -> client.refundPayment("PAY-1", "Annulation"));
+        assertEquals("SOAP-FAULT: Refus generique", thrown.getMessage());
     }
 }

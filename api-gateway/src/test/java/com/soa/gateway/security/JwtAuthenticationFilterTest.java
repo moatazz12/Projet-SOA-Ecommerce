@@ -12,9 +12,11 @@ import org.springframework.mock.web.server.MockServerWebExchange;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -165,6 +167,49 @@ class JwtAuthenticationFilterTest {
 
             assertNotNull(forwarded.get(), "Route publique devrait passer : " + path);
         }
+    }
+
+    @Test
+    void protectedRoute_withForgedAuthHeaders_shouldOverwriteInsteadOfAppend() {
+        String validToken = jwtService.generateToken("client", "ROLE_CLIENT");
+
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.post("/api/v1/orders")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + validToken)
+                        .header(JwtAuthenticationFilter.HEADER_AUTH_USER, "spoofed-admin")
+                        .header(JwtAuthenticationFilter.HEADER_AUTH_ROLE, "ROLE_ADMIN")
+                        .build());
+        AtomicReference<ServerWebExchange> forwarded = new AtomicReference<>();
+
+        filter.filter(exchange, ex -> {
+            forwarded.set(ex);
+            return Mono.empty();
+        }).block();
+
+        assertNotNull(forwarded.get());
+        HttpHeaders forwardedHeaders = forwarded.get().getRequest().getHeaders();
+        assertEquals(List.of("client"), forwardedHeaders.get(JwtAuthenticationFilter.HEADER_AUTH_USER));
+        assertEquals(List.of("ROLE_CLIENT"), forwardedHeaders.get(JwtAuthenticationFilter.HEADER_AUTH_ROLE));
+    }
+
+    @Test
+    void publicRoute_withForgedAuthHeaders_shouldStripIncomingAuthHeaders() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/api/v1/products/123")
+                        .header(JwtAuthenticationFilter.HEADER_AUTH_USER, "spoofed-admin")
+                        .header(JwtAuthenticationFilter.HEADER_AUTH_ROLE, "ROLE_ADMIN")
+                        .build());
+        AtomicReference<ServerWebExchange> forwarded = new AtomicReference<>();
+
+        filter.filter(exchange, ex -> {
+            forwarded.set(ex);
+            return Mono.empty();
+        }).block();
+
+        assertNotNull(forwarded.get());
+        HttpHeaders forwardedHeaders = forwarded.get().getRequest().getHeaders();
+        assertFalse(forwardedHeaders.containsKey(JwtAuthenticationFilter.HEADER_AUTH_USER));
+        assertFalse(forwardedHeaders.containsKey(JwtAuthenticationFilter.HEADER_AUTH_ROLE));
     }
 
     @Test

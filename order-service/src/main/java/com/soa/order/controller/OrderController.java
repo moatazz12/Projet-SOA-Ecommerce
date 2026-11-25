@@ -2,6 +2,7 @@ package com.soa.order.controller;
 
 import com.soa.order.dto.OrderRequestDTO;
 import com.soa.order.dto.OrderResponseDTO;
+import com.soa.order.service.OrderSagaService;
 import com.soa.order.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -23,7 +24,10 @@ public class OrderController {
     @PostMapping
     public ResponseEntity<OrderResponseDTO> createOrder(@Valid @RequestBody OrderRequestDTO request) {
         OrderResponseDTO created = orderService.createOrder(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        HttpStatus httpStatus = OrderSagaService.STATUS_PENDING_PAYMENT_RETRY.equals(created.getStatus())
+                ? HttpStatus.ACCEPTED
+                : HttpStatus.CREATED;
+        return ResponseEntity.status(httpStatus).body(created);
     }
 
     @GetMapping

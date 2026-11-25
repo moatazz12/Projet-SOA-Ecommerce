@@ -80,7 +80,13 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
         HttpMethod method = request.getMethod();
 
         if (isPublicRoute(path, method) || !isProtectedRoute(path, method)) {
-            return chain.filter(exchange);
+            ServerHttpRequest sanitizedRequest = request.mutate()
+                    .headers(headers -> {
+                        headers.remove(HEADER_AUTH_USER);
+                        headers.remove(HEADER_AUTH_ROLE);
+                    })
+                    .build();
+            return chain.filter(exchange.mutate().request(sanitizedRequest).build());
         }
 
         String authHeader = request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
@@ -106,8 +112,10 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
         String role = claims.get("role", String.class);
 
         ServerHttpRequest mutatedRequest = request.mutate()
-                .header(HEADER_AUTH_USER, username != null ? username : "")
-                .header(HEADER_AUTH_ROLE, role != null ? role : "")
+                .headers(headers -> {
+                    headers.set(HEADER_AUTH_USER, username != null ? username : "");
+                    headers.set(HEADER_AUTH_ROLE, role != null ? role : "");
+                })
                 .build();
 
         return chain.filter(exchange.mutate().request(mutatedRequest).build());
