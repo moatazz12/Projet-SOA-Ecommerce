@@ -8,6 +8,8 @@ import org.springframework.ws.soap.server.endpoint.annotation.SoapFault;
  */
 @SoapFault(faultCode = FaultCode.CLIENT, faultStringOrReason = "SOAP-FAULT: Carte bancaire expiree")
 public class CardExpiredException extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
     public CardExpiredException(String message) {
         super(message);
     }

@@ -5,6 +5,8 @@ package com.soa.order.client.payment.exception;
  */
 public class PaymentAlreadyRefundedException extends PaymentClientException {
 
+    private static final long serialVersionUID = 1L;
+
     public PaymentAlreadyRefundedException(String message, Throwable cause) {
         super(message, cause);
     }

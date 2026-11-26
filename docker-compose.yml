@@ -1,5 +1,3 @@
-version: '3.9'
-
 # ============================================
 # Projet SOA E-Commerce Multi-Vendeurs
 # Lancement : docker compose up -d

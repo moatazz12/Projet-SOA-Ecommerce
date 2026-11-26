@@ -8,6 +8,8 @@ import org.springframework.ws.soap.server.endpoint.annotation.SoapFault;
  */
 @SoapFault(faultCode = FaultCode.CLIENT, faultStringOrReason = "SOAP-FAULT: Montant de paiement invalide")
 public class InvalidPaymentAmountException extends IllegalArgumentException {
+    private static final long serialVersionUID = 1L;
+
     public InvalidPaymentAmountException(String message) {
         super(message);
     }
