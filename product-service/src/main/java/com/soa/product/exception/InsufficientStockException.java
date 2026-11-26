@@ -2,6 +2,8 @@ package com.soa.product.exception;
 
 public class InsufficientStockException extends RuntimeException {
 
+    private static final long serialVersionUID = 1L;
+
     private final Long productId;
     private final int requestedQuantity;
     private final int availableStock;

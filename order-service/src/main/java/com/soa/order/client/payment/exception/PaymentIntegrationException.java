@@ -5,6 +5,8 @@ package com.soa.order.client.payment.exception;
  */
 public class PaymentIntegrationException extends PaymentClientException {
 
+    private static final long serialVersionUID = 1L;
+
     public PaymentIntegrationException(String message) {
         super(message);
     }

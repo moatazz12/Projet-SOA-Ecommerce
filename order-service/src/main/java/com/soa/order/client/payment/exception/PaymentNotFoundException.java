@@ -5,6 +5,8 @@ package com.soa.order.client.payment.exception;
  */
 public class PaymentNotFoundException extends PaymentClientException {
 
+    private static final long serialVersionUID = 1L;
+
     public PaymentNotFoundException(String message, Throwable cause) {
         super(message, cause);
     }

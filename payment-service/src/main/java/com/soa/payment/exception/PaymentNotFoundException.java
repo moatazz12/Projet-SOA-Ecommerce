@@ -8,6 +8,8 @@ import org.springframework.ws.soap.server.endpoint.annotation.SoapFault;
  */
 @SoapFault(faultCode = FaultCode.CLIENT, faultStringOrReason = "SOAP-FAULT: Transaction de paiement introuvable")
 public class PaymentNotFoundException extends IllegalArgumentException {
+    private static final long serialVersionUID = 1L;
+
     public PaymentNotFoundException(String message) {
         super(message);
     }

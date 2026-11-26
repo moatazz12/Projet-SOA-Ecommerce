@@ -6,6 +6,8 @@ package com.soa.order.exception;
  */
 public class OrderSagaPaymentException extends RuntimeException {
 
+    private static final long serialVersionUID = 1L;
+
     private final Long orderId;
     private final String orderStatus;
     private final boolean stockCompensated;
