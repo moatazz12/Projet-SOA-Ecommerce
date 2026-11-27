@@ -8,6 +8,7 @@ import type {
   OrderRequest,
   Product,
   ProductPayload,
+  RegisterPayload,
   ResilienceStatus,
 } from '../types/soa';
 
@@ -152,11 +153,30 @@ export const soaApi = {
       token: string;
       tokenType: string;
       username: string;
+      fullName?: string;
+      email?: string;
       role: string;
       expiresInMs: number;
     }>('/api/v1/auth/login', {
       method: 'POST',
       body: { username, password },
+      baseUrl,
+      skipAuth: true,
+    });
+  },
+
+  register(payload: RegisterPayload, baseUrl: string) {
+    return apiRequest<{
+      token: string;
+      tokenType: string;
+      username: string;
+      fullName?: string;
+      email?: string;
+      role: string;
+      expiresInMs: number;
+    }>('/api/v1/auth/register', {
+      method: 'POST',
+      body: payload,
       baseUrl,
       skipAuth: true,
     });

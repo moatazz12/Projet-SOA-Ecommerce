@@ -6,6 +6,7 @@ import type { Product, ProductPayload } from '../types/soa';
 interface ProductFormModalProps {
   open: boolean;
   editingProduct: Product | null;
+  defaultSellerId: string;
   submitting: boolean;
   onClose: () => void;
   onSubmit: (payload: ProductPayload, editId?: number | string) => Promise<void>;
@@ -17,14 +18,15 @@ const SUGGESTED_SELLERS = ['seller-novatech', 'seller-nordic', 'seller-kinetix',
 export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   open,
   editingProduct,
+  defaultSellerId,
   submitting,
   onClose,
   onSubmit,
 }) => {
   const [name, setName] = useState('');
-  const [price, setPrice] = useState('499.99');
-  const [stock, setStock] = useState('25');
-  const [sellerId, setSellerId] = useState('seller-novatech');
+  const [price, setPrice] = useState('349.00');
+  const [stock, setStock] = useState('20');
+  const [sellerId, setSellerId] = useState(defaultSellerId);
   const [category, setCategory] = useState('Informatique');
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -33,24 +35,24 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       setName(editingProduct.name ?? '');
       setPrice(String(editingProduct.price ?? 0));
       setStock(String(editingProduct.stock ?? 0));
-      setSellerId(editingProduct.sellerId ?? 'seller-novatech');
+      setSellerId(editingProduct.sellerId ?? defaultSellerId);
       setCategory(editingProduct.category ?? 'Informatique');
     } else {
       setName('');
       setPrice('349.00');
       setStock('20');
-      setSellerId('seller-novatech');
+      setSellerId(defaultSellerId);
       setCategory('Informatique');
     }
     setLocalError(null);
-  }, [editingProduct, open]);
+  }, [editingProduct, defaultSellerId, open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const numPrice = Number(price);
     const numStock = Number(stock);
     if (!name.trim() || !sellerId.trim() || !category.trim()) {
-      setLocalError('Tous les champs texte sont obligatoires (@NotBlank).');
+      setLocalError('Veuillez remplir le nom, la boutique et la catégorie.');
       return;
     }
     if (Number.isNaN(numPrice) || numPrice < 0) {
@@ -101,14 +103,11 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 <div>
                   <h3 className="font-display text-lg font-bold text-slate-900">
                     {editingProduct
-                      ? `Modifier Produit #${editingProduct.id}`
-                      : 'Nouveau Produit Multi-Vendeur'}
+                      ? `Modifier l’article #${editingProduct.id}`
+                      : 'Publier un nouvel article'}
                   </h3>
-                  <p className="font-mono text-[11px] text-slate-500">
-                    {editingProduct
-                      ? `PUT /api/v1/products/${editingProduct.id}`
-                      : 'POST /api/v1/products'}{' '}
-                    · Cache Redis synchronisé
+                  <p className="text-xs text-slate-500">
+                    Enregistré durablement dans votre catalogue en ligne
                   </p>
                 </div>
               </div>
@@ -169,14 +168,14 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
               <div className="grid grid-cols-2 gap-3.5">
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                    Identifiant Boutique
+                    Nom / ID Boutique
                   </label>
                   <input
                     type="text"
                     value={sellerId}
                     onChange={(e) => setSellerId(e.target.value)}
                     required
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
                   />
                 </div>
                 <div>
@@ -216,7 +215,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                       key={s}
                       type="button"
                       onClick={() => setSellerId(s)}
-                      className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] transition ${
+                      className={`rounded-full border px-2.5 py-0.5 text-[10px] transition ${
                         sellerId === s
                           ? 'border-sky-500 bg-sky-50 font-semibold text-sky-700'
                           : 'border-slate-200 bg-white text-slate-500 hover:text-slate-900'
@@ -252,7 +251,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                   ) : (
                     <Save className="h-4 w-4" />
                   )}
-                  <span>{editingProduct ? 'Mettre à jour' : 'Publier'}</span>
+                  <span>{editingProduct ? 'Enregistrer' : 'Publier l’article'}</span>
                 </button>
               </div>
             </form>

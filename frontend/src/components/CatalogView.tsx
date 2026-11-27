@@ -91,6 +91,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   const [showTechPanel, setShowTechPanel] = useState(role === 'ADMIN');
   const [showRawPayloads, setShowRawPayloads] = useState(false);
 
+  const isAdmin = role === 'ADMIN';
   const canManageCatalog = role === 'ADMIN' || role === 'SELLER';
 
   const categories = useMemo(() => {
@@ -147,47 +148,51 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header Bar + Optional Technical REST/GraphQL Toggle */}
+      {/* Header Bar */}
       <div className="surface-card rounded-3xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <h2 className="font-display text-xl font-bold text-slate-900">
-                Catalogue Multi-Vendeurs
+                {isAdmin ? 'Catalogue & Comparateur REST / GraphQL' : 'Nos Articles Disponibles'}
               </h2>
-              <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600">
-                {filteredProducts.length} / {products.length} articles
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+                {filteredProducts.length} article(s)
               </span>
-              {showTechPanel && <ProtocolBadge protocol={mode === 'REST' ? 'REST' : 'GraphQL'} pulse />}
+              {isAdmin && showTechPanel && (
+                <ProtocolBadge protocol={mode === 'REST' ? 'REST' : 'GraphQL'} pulse />
+              )}
             </div>
             <p className="mt-1 text-xs text-slate-500">
-              {role === 'CLIENT'
-                ? 'Produits authentifiés issus de nos boutiques partenaires, mis à jour en temps réel.'
-                : 'Basculez entre REST (/api/v1/products) et GraphQL (/graphql) ou gérez le catalogue multi-vendeurs.'}
+              {isAdmin
+                ? 'Basculez entre REST (/api/v1/products) et GraphQL (/graphql) ou gérez le catalogue.'
+                : 'Parcourez toutes nos boutiques partenaires et ajoutez vos articles favoris en un clic.'}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => setShowTechPanel((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                showTechPanel
-                  ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700'
-              }`}
-              title="Afficher le comparateur technique REST vs GraphQL"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>{showTechPanel ? 'Masquer Mode REST / GraphQL' : 'Mode Technique REST ↔ GraphQL'}</span>
-            </button>
+            {isAdmin && (
+              <button
+                onClick={() => setShowTechPanel((v) => !v)}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                  showTechPanel
+                    ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700'
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>{showTechPanel ? 'Masquer REST / GraphQL' : 'Mode REST ↔ GraphQL'}</span>
+              </button>
+            )}
 
             <button
               onClick={onRefresh}
               disabled={loading}
-              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
-              title="Rafraîchir le catalogue"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
+              title="Actualiser les produits"
             >
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin text-indigo-600' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin text-indigo-600' : ''}`} />
+              <span className="hidden sm:inline">Actualiser</span>
             </button>
 
             {canManageCatalog && (
@@ -202,9 +207,9 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           </div>
         </div>
 
-        {/* Collapsible Technical REST <-> GraphQL Anti Over-Fetching Inspector */}
+        {/* Technical REST <-> GraphQL Anti Over-Fetching Inspector (ADMIN ONLY) */}
         <AnimatePresence>
-          {showTechPanel && (
+          {isAdmin && showTechPanel && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
@@ -433,7 +438,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       {/* Multi-Vendor Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
-          <div className="relative min-w-[230px] flex-1 sm:max-w-xs">
+          <div className="relative min-w-[230px] flex-1 sm:max-w-sm">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
@@ -490,7 +495,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         </div>
       </div>
 
-      {/* Product Grid */}
+      {/* Full-Width Responsive Grid (up to 5 cols on ultra-wide) */}
       {loading && products.length === 0 ? (
         <div className="surface-card flex flex-col items-center justify-center rounded-3xl py-20">
           <Loader2 className="mb-3 h-8 w-8 animate-spin text-indigo-600" />
@@ -499,9 +504,9 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       ) : filteredProducts.length === 0 ? (
         <div className="surface-card flex flex-col items-center justify-center rounded-3xl py-16 text-center">
           <Package className="mb-3 h-10 w-10 text-slate-300" />
-          <p className="font-display text-base font-bold text-slate-900">Aucun produit trouvé</p>
+          <p className="font-display text-base font-bold text-slate-900">Aucun article trouvé</p>
           <p className="mt-1 max-w-md text-xs text-slate-500">
-            Ajustez vos filtres de recherche ou publiez un nouvel article dans la boutique.
+            Ajustez vos critères de recherche ou explorez une autre catégorie.
           </p>
           {canManageCatalog && (
             <button
@@ -514,7 +519,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           )}
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {filteredProducts.map((product, idx) => {
             const stockVal = product.stock;
             const stockKnown = typeof stockVal === 'number';
@@ -531,7 +536,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 key={String(product.id)}
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.32, delay: Math.min(idx * 0.035, 0.25) }}
+                transition={{ duration: 0.3, delay: Math.min(idx * 0.03, 0.25) }}
               >
                 <Tilt3DCard maxTilt={6} glowColor="rgba(79, 70, 229, 0.14)">
                   <div className="surface-card group flex h-full flex-col justify-between rounded-2xl p-4 transition-shadow duration-300 hover:shadow-card-hover">
@@ -544,13 +549,13 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                           {product.category ?? 'Général'}
                         </span>
                         <span
-                          className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold ${stockBadge}`}
+                          className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${stockBadge}`}
                         >
                           {stockKnown
                             ? stockVal > 0
-                              ? `${stockVal} en stock`
+                              ? `${stockVal} disponibles`
                               : 'Rupture'
-                            : 'stock omis'}
+                            : 'Non affiché'}
                         </span>
                       </div>
 
@@ -561,7 +566,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                       <div className="mt-1.5 flex items-center justify-between text-xs text-slate-500">
                         <span className="flex items-center gap-1.5 font-medium text-slate-600">
                           <Store className="h-3.5 w-3.5 text-sky-600" />
-                          {product.sellerId ? formatVendorName(product.sellerId) : 'Vendeur omis'}
+                          {product.sellerId ? formatVendorName(product.sellerId) : 'Boutique partenaire'}
                         </span>
                       </div>
                     </div>
@@ -597,26 +602,24 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                             </button>
                             <button
                               onClick={() =>
-                                role === 'ADMIN' ? onOrderProduct(product) : onAddToCart(product)
+                                isAdmin ? onOrderProduct(product) : onAddToCart(product)
                               }
                               disabled={stockKnown && stockVal <= 0}
                               className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <ShoppingBag className="h-3.5 w-3.5" />
-                              <span>{role === 'ADMIN' ? 'Tester' : 'Panier'}</span>
+                              <span>{isAdmin ? 'Tester' : 'Panier'}</span>
                             </button>
                           </div>
                         ) : (
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              onClick={() => onAddToCart(product)}
-                              disabled={stockKnown && stockVal <= 0}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                              <ShoppingCart className="h-3.5 w-3.5" />
-                              <span>Ajouter</span>
-                            </button>
-                          </div>
+                          <button
+                            onClick={() => onAddToCart(product)}
+                            disabled={stockKnown && stockVal <= 0}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <ShoppingCart className="h-3.5 w-3.5" />
+                            <span>Ajouter</span>
+                          </button>
                         )}
                       </div>
                     </div>

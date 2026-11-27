@@ -28,25 +28,24 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
   const badgeText =
     role === 'CLIENT'
-      ? 'Boutique Officielle Multi-Vendeurs · Livraison & Paiement Sécurisé'
+      ? 'VELORA Sélection · Boutiques officielles & livraison suivie'
       : role === 'SELLER'
-      ? 'Vitrine Marketplace · Synchronisation Stocks gRPC & Cache Redis'
-      : 'Pilotage Catalogue · Comparateur REST vs GraphQL & E-Commerce';
+      ? 'Vitrine Marketplace · Vos articles en ligne en direct'
+      : 'Administration Catalogue · Protocoles REST & GraphQL';
 
   return (
-    <section className="surface-card relative mb-8 overflow-hidden rounded-3xl p-6 sm:p-8">
+    <section className="surface-card relative mb-8 overflow-hidden rounded-3xl p-6 sm:p-8 lg:p-10">
       <div className="grid-backdrop-light pointer-events-none absolute inset-0 opacity-70" />
       <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-indigo-500/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 right-12 h-72 w-72 rounded-full bg-sky-500/10 blur-3xl" />
 
       <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
-        {/* Left Editorial Copy */}
         <div className="lg:col-span-7">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-xs font-semibold text-indigo-700"
+            className="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/90 px-3.5 py-1 text-xs font-semibold text-indigo-700"
           >
             <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
             <span>{badgeText}</span>
@@ -56,15 +55,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.05 }}
-            className="font-display text-3xl font-bold leading-[1.1] tracking-tight text-slate-900 sm:text-4xl lg:text-[42px]"
+            className="font-display text-3xl font-bold leading-[1.08] tracking-tight text-slate-900 sm:text-4xl xl:text-[46px]"
           >
-            {role === 'CLIENT' ? (
+            {role === 'ADMIN' ? (
               <>
-                Sélection <span className="text-gradient-brand">Design & Tech</span> des Meilleurs Vendeurs
+                Vitrine <span className="text-gradient-brand">Multi-Vendeurs</span> & Pilotage Catalogue
               </>
             ) : (
               <>
-                Vitrine <span className="text-gradient-brand">Multi-Vendeurs</span> & Architecture Polyglotte
+                Sélection <span className="text-gradient-brand">Design & Tech</span> des Meilleures Boutiques
               </>
             )}
           </motion.h1>
@@ -75,12 +74,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             transition={{ duration: 0.45, delay: 0.1 }}
             className="mt-3.5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-[15px]"
           >
-            {role === 'CLIENT'
-              ? 'Explorez nos créations vérifiées, ajoutez vos articles au panier et profitez d’un tunnel de commande transactionnel avec garantie automatique en cas d’incident bancaire.'
-              : 'Administrez le catalogue multi-boutiques, comparez en direct les payloads REST et GraphQL (anti over-fetching), et lancez des commandes SAGA sur l’architecture microservices.'}
+            {role === 'ADMIN'
+              ? 'Supervisez les articles multi-vendeurs, comparez les requêtes REST et GraphQL en direct et testez les commandes distribuées.'
+              : 'Explorez des produits soigneusement sélectionnés auprès de nos vendeurs partenaires, ajoutez vos coups de cœur au panier et suivez vos achats en temps réel.'}
           </motion.p>
 
-          {role !== 'CLIENT' && (
+          {role === 'ADMIN' && (
             <div className="mt-4 flex flex-wrap items-center gap-1.5">
               <ProtocolBadge protocol="REST" />
               <ProtocolBadge protocol="GraphQL" />
@@ -91,7 +90,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </div>
           )}
 
-          {/* Action Buttons & Live KPIs */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -113,7 +111,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700"
                 >
                   <Store className="h-4 w-4 text-emerald-600" />
-                  <span>Suivre mes Commandes</span>
+                  <span>Mes Commandes</span>
                 </button>
               </>
             ) : (
@@ -131,42 +129,47 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700"
                   >
                     <Workflow className="h-4 w-4 text-indigo-600" />
-                    <span>Ouvrir Tunnel SAGA</span>
+                    <span>Tunnel SAGA</span>
                   </button>
                 )}
               </>
             )}
 
-            <div className="ml-auto hidden items-center gap-5 border-l border-slate-200 pl-5 xl:flex">
+            <div className="ml-auto hidden items-center gap-6 border-l border-slate-200 pl-6 xl:flex">
               <div>
-                <p className="font-mono text-[10px] uppercase text-slate-400">Articles</p>
-                <p className="font-display text-lg font-bold text-slate-900">{productsCount}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  Articles
+                </p>
+                <p className="font-display text-xl font-bold text-slate-900">{productsCount}</p>
               </div>
               <div>
-                <p className="font-mono text-[10px] uppercase text-slate-400">Boutiques</p>
-                <p className="font-display text-lg font-bold text-indigo-600">{sellersCount}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  Boutiques
+                </p>
+                <p className="font-display text-xl font-bold text-indigo-600">{sellersCount}</p>
               </div>
               <div>
-                <p className="font-mono text-[10px] uppercase text-slate-400">Commandes</p>
-                <p className="font-display text-lg font-bold text-emerald-600">{ordersCount}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  Commandes
+                </p>
+                <p className="font-display text-xl font-bold text-emerald-600">{ordersCount}</p>
               </div>
             </div>
           </motion.div>
         </div>
 
-        {/* Right 3D Light-Mode Studio Showcase */}
         <div className="lg:col-span-5">
-          <Tilt3DCard maxTilt={7} glowColor="rgba(79, 70, 229, 0.16)">
+          <Tilt3DCard maxTilt={6} glowColor="rgba(79, 70, 229, 0.16)">
             <div className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC] shadow-card">
               {!heroImgError ? (
                 <img
                   src="/assets/3d/hero-light-3d.jpg"
-                  alt="Collection 3D AETHERIA"
+                  alt="Vitrine 3D VELORA"
                   onError={() => setHeroImgError(true)}
-                  className="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  className="aspect-[16/9.5] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
               ) : (
-                <div className="flex aspect-[16/10] w-full items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-sky-50">
+                <div className="flex aspect-[16/9.5] w-full items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-sky-50">
                   <Layers className="h-14 w-14 text-indigo-400" />
                 </div>
               )}
@@ -177,10 +180,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                   </span>
                   <span className="text-xs font-semibold text-slate-700">
-                    Stocks synchronisés en temps réel
+                    Disponibilité et prix en direct
                   </span>
                 </div>
-                <span className="font-mono text-[10px] font-bold text-indigo-600">LIVE</span>
+                <span className="text-[11px] font-bold text-indigo-600">VELORA</span>
               </div>
             </div>
           </Tilt3DCard>

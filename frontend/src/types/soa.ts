@@ -13,9 +13,19 @@ export interface AuthSession {
   token: string;
   tokenType: string;
   username: string;
+  fullName?: string;
+  email?: string;
   role: string;
   expiresInMs: number;
   issuedAt: number;
+}
+
+export interface RegisterPayload {
+  username: string;
+  fullName: string;
+  email: string;
+  password: string;
+  role: 'ROLE_CLIENT' | 'ROLE_SELLER';
 }
 
 export interface DecodedJwt {

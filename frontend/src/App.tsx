@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { LoginPage } from './components/LoginPage';
 import { Navbar } from './components/Navbar';
@@ -78,24 +78,63 @@ export const App: React.FC = () => {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [refreshingDashboard, setRefreshingDashboard] = useState(false);
   const [preselectedProductId, setPreselectedProductId] = useState<string | null>(null);
+
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const toastTimersRef = useRef<Map<string, number>>(new Map());
 
   const userRole = extractUserRole(session?.role);
+
+  const defaultSellerId = useMemo(() => {
+    if (!session) return 'seller-novatech';
+    if (session.username === 'seller' || session.username === 'admin') return 'seller-novatech';
+    return `seller-${session.username}`;
+  }, [session]);
+
+  const dismissToast = useCallback((id: string) => {
+    const timer = toastTimersRef.current.get(id);
+    if (timer) {
+      window.clearTimeout(timer);
+      toastTimersRef.current.delete(id);
+    }
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const scheduleToastDismiss = useCallback(
+    (id: string, delayMs = 6500) => {
+      const existing = toastTimersRef.current.get(id);
+      if (existing) window.clearTimeout(existing);
+      const timer = window.setTimeout(() => {
+        toastTimersRef.current.delete(id);
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, delayMs);
+      toastTimersRef.current.set(id, timer);
+    },
+    []
+  );
+
+  const pauseToast = useCallback(
+    (id: string, paused: boolean) => {
+      if (paused) {
+        const timer = toastTimersRef.current.get(id);
+        if (timer) {
+          window.clearTimeout(timer);
+          toastTimersRef.current.delete(id);
+        }
+      } else {
+        scheduleToastDismiss(id, 3000);
+      }
+    },
+    [scheduleToastDismiss]
+  );
 
   const pushToast = useCallback(
     (tone: ToastItem['tone'], title: string, description?: string) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       setToasts((prev) => [...prev.slice(-3), { id, tone, title, description }]);
-      window.setTimeout(() => {
-        setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 4500);
+      scheduleToastDismiss(id, 6500);
     },
-    []
+    [scheduleToastDismiss]
   );
-
-  const dismissToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  }, []);
 
   const fetchProducts = useCallback(
     async (modeOverride?: CatalogProtocolMode, fieldsOverride?: GraphQLProductField[]) => {
@@ -197,24 +236,31 @@ export const App: React.FC = () => {
     setStoredApiBaseUrl(url);
     pushToast(
       'info',
-      'Cible API Gateway mise à jour',
-      url ? `Appels directs vers ${url}` : 'Reverse proxy Nginx relatif (/api/*) activé'
+      'Configuration API mise à jour',
+      url ? `Appels dirigés vers ${url}` : 'Proxy Nginx relatif activé'
     );
   };
 
-  const applyAuthenticatedSession = (newSession: AuthSession, redirectByRole: boolean) => {
+  const applyAuthenticatedSession = (
+    newSession: AuthSession,
+    redirectByRole: boolean,
+    isNewAccount = false
+  ) => {
     setSession(newSession);
     setStoredSession(newSession);
     const nextRole = extractUserRole(newSession.role);
     if (redirectByRole) {
       setActiveTab(getDefaultTabForRole(nextRole));
     }
+    const label = newSession.fullName || newSession.username;
     pushToast(
       'success',
-      `Bienvenue ${newSession.username}`,
-      `Redirigé vers votre espace ${
-        nextRole === 'ADMIN' ? 'Administrateur' : nextRole === 'SELLER' ? 'Vendeur' : 'Boutique Client'
-      }.`
+      isNewAccount ? `Compte créé — Bienvenue ${label} !` : `Bienvenue ${label}`,
+      nextRole === 'ADMIN'
+        ? 'Accès administrateur activé.'
+        : nextRole === 'SELLER'
+        ? 'Votre espace boutique est prêt.'
+        : 'Bon shopping sur VELORA Market !'
     );
   };
 
@@ -223,7 +269,7 @@ export const App: React.FC = () => {
     if (res.ok && res.data?.token) {
       applyAuthenticatedSession({ ...res.data, issuedAt: Date.now() }, true);
     } else {
-      pushToast('error', 'Impossible de changer de compte', `HTTP ${res.status}`);
+      pushToast('error', 'Impossible de changer de compte', 'Veuillez réessayer.');
     }
   };
 
@@ -235,7 +281,7 @@ export const App: React.FC = () => {
     setResilienceStatus(null);
     setCart([]);
     setCartDrawerOpen(false);
-    pushToast('info', 'Déconnexion réussie', 'Votre session JWT a été fermée proprement.');
+    pushToast('info', 'Déconnexion réussie', 'À très bientôt sur VELORA Market.');
   };
 
   const handleAddToCart = (product: Product) => {
@@ -250,7 +296,11 @@ export const App: React.FC = () => {
       }
       return [...prev, { product, quantity: 1 }];
     });
-    pushToast('success', 'Ajouté au panier', `${product.name ?? `Produit #${product.id}`}`);
+    pushToast(
+      'success',
+      'Article ajouté au panier',
+      `${product.name ?? `Article #${product.id}`} vous attend dans votre panier.`
+    );
   };
 
   const handleUpdateCartQty = (productId: number | string, delta: number) => {
@@ -292,15 +342,15 @@ export const App: React.FC = () => {
       setProductModalOpen(false);
       pushToast(
         'success',
-        editId !== undefined ? `Produit #${editId} mis à jour` : 'Produit publié avec succès',
-        `Cache Redis synchronisé (${res.elapsedMs} ms).`
+        editId !== undefined ? `Article « ${payload.name} » mis à jour` : `Article « ${payload.name} » créé et publié !`,
+        'Modification sauvegardée en base de données.'
       );
       await fetchProducts();
     } else {
       pushToast(
         'error',
-        `Erreur HTTP ${res.status}`,
-        String(res.errorBody?.message ?? 'Échec lors de la sauvegarde.')
+        'Impossible d’enregistrer l’article',
+        String(res.errorBody?.message ?? 'Veuillez vérifier les informations saisies.')
       );
     }
   };
@@ -309,12 +359,16 @@ export const App: React.FC = () => {
     if (!session) return;
     const res = await soaApi.deleteProduct(product.id, apiBaseUrl, session.token);
     if (res.ok) {
-      pushToast('success', `Produit #${product.id} supprimé`, 'Catalogue mis à jour.');
+      pushToast(
+        'success',
+        `Article « ${product.name ?? `#${product.id}`} » supprimé`,
+        'Le catalogue a été mis à jour en base de données.'
+      );
       await fetchProducts();
     } else {
       pushToast(
         'error',
-        `Suppression refusée (HTTP ${res.status})`,
+        'Suppression impossible',
         String(res.errorBody?.message ?? 'Erreur lors de la suppression.')
       );
     }
@@ -328,17 +382,21 @@ export const App: React.FC = () => {
         name: product.name ?? `Produit #${product.id}`,
         price: product.price ?? 0,
         stock: (product.stock ?? 0) + addQty,
-        sellerId: product.sellerId ?? 'seller-novatech',
+        sellerId: product.sellerId ?? defaultSellerId,
         category: product.category ?? 'Informatique',
       },
       apiBaseUrl,
       session.token
     );
     if (res.ok) {
-      pushToast('success', `+${addQty} unités ajoutées`, `${product.name} réapprovisionné.`);
+      pushToast(
+        'success',
+        `+${addQty} unités ajoutées au stock`,
+        `${product.name} passe à ${(product.stock ?? 0) + addQty} unités disponibles.`
+      );
       await fetchProducts();
     } else {
-      pushToast('error', `Erreur réapprovisionnement (HTTP ${res.status})`);
+      pushToast('error', 'Erreur lors du réapprovisionnement');
     }
   };
 
@@ -358,7 +416,7 @@ export const App: React.FC = () => {
     pushToast(
       'success',
       'Catalogue complété',
-      added > 0 ? `${added} nouveau(x) produit(s) multi-vendeurs ajoutés.` : 'Catalogue déjà complet.'
+      added > 0 ? `${added} nouveau(x) article(s) ajoutés en base.` : 'Tous les articles vitrine sont déjà présents.'
     );
   };
 
@@ -401,17 +459,15 @@ export const App: React.FC = () => {
     [cart]
   );
 
-  // Auth Gate: Mandatory Login Screen on first entry
+  // Auth Gate
   if (!session) {
     return (
       <>
         <LoginPage
           apiBaseUrl={apiBaseUrl}
-          gatewayOnline={gatewayOnline}
-          onApiBaseUrlChange={handleApiBaseUrlChange}
-          onAuthenticated={(s) => applyAuthenticatedSession(s, true)}
+          onAuthenticated={(s, isNew) => applyAuthenticatedSession(s, true, isNew)}
         />
-        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} onPause={pauseToast} />
       </>
     );
   }
@@ -431,7 +487,8 @@ export const App: React.FC = () => {
         onLogout={handleLogout}
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      {/* Full-Width Edge-to-Edge Main Container */}
+      <main className="w-full px-4 py-6 sm:px-6 lg:px-10 xl:px-12">
         {activeTab === 'store' && (
           <HeroBanner
             role={userRole}
@@ -476,6 +533,7 @@ export const App: React.FC = () => {
             {activeTab === 'seller-studio' && (
               <SellerStudioView
                 products={products}
+                defaultSellerId={defaultSellerId}
                 onCreateClick={handleOpenCreateProduct}
                 onEditClick={handleOpenEditProduct}
                 onDeleteClick={(p) => void handleDeleteProduct(p)}
@@ -486,6 +544,8 @@ export const App: React.FC = () => {
             {(activeTab === 'orders' || activeTab === 'notifications') && (
               <ClientOrdersView
                 section={activeTab}
+                role={userRole}
+                username={session.username}
                 orders={orders}
                 notifications={notifications}
                 products={products}
@@ -536,13 +596,15 @@ export const App: React.FC = () => {
         </AnimatePresence>
       </main>
 
-      <footer className="mt-14 border-t border-slate-200 bg-white/70 py-6">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:px-6 lg:px-8">
-          <span className="font-medium">
-            AETHERIA Market · Plateforme E-Commerce Multi-Vendeurs
+      <footer className="mt-14 border-t border-slate-200 bg-white/80 py-6">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:px-6 lg:px-10 xl:px-12">
+          <span className="font-semibold text-slate-700">
+            © 2026 VELORA — Marketplace Multi-Vendeurs
           </span>
-          <span className="font-mono text-[11px] text-slate-400">
-            Spring Boot 3.3 · React 18 + Vite · REST · GraphQL · gRPC · SOAP · RabbitMQ · JWT
+          <span className="text-slate-500">
+            {userRole === 'ADMIN'
+              ? 'Administration · Spring Boot 3.3 · REST · GraphQL · gRPC · SOAP · RabbitMQ · JWT'
+              : 'Paiement sécurisé · Boutiques partenaires vérifiées · Livraison suivie'}
           </span>
         </div>
       </footer>
@@ -563,12 +625,13 @@ export const App: React.FC = () => {
       <ProductFormModal
         open={productModalOpen}
         editingProduct={editingProduct}
+        defaultSellerId={defaultSellerId}
         submitting={savingProduct}
         onClose={() => setProductModalOpen(false)}
         onSubmit={handleSaveProduct}
       />
 
-      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} onPause={pauseToast} />
     </div>
   );
 };

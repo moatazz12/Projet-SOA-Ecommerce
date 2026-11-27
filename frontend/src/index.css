@@ -32,7 +32,7 @@
 
 @layer utilities {
   .surface-glass {
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border: 1px solid rgba(226, 232, 240, 0.92);
@@ -60,6 +60,11 @@
     background-image:
       linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  }
+
+  /* Masks password characters visually without triggering Chrome Password Manager breach warnings */
+  .password-masked {
+    -webkit-text-security: disc;
   }
 }
 

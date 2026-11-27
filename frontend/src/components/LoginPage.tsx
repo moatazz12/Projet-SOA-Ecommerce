@@ -2,51 +2,61 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  CheckCircle2,
+  Eye,
+  EyeOff,
   KeyRound,
-  Layers,
   Loader2,
   Lock,
-  Settings2,
-  ShieldAlert,
+  Mail,
   ShieldCheck,
   Sparkles,
   Store,
+  Truck,
   User,
+  UserPlus,
 } from 'lucide-react';
 import { Tilt3DCard } from './ui/Tilt3DCard';
-import { ProtocolBadge } from './ui/ProtocolBadge';
+import { BrandLogo } from './ui/BrandLogo';
 import { soaApi } from '../lib/api';
 import { DEMO_ACCOUNTS } from '../lib/roles';
-import type { ApiCallResult, AuthSession } from '../types/soa';
+import type { AuthSession } from '../types/soa';
 
 interface LoginPageProps {
   apiBaseUrl: string;
-  gatewayOnline: boolean | null;
-  onApiBaseUrlChange: (url: string) => void;
-  onAuthenticated: (session: AuthSession) => void;
+  onAuthenticated: (session: AuthSession, isNewAccount?: boolean) => void;
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({
   apiBaseUrl,
-  gatewayOnline,
-  onApiBaseUrlChange,
   onAuthenticated,
 }) => {
-  const [username, setUsername] = useState('client');
-  const [password, setPassword] = useState('client123');
-  const [loadingUser, setLoadingUser] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [showGatewayConfig, setShowGatewayConfig] = useState(false);
-  const [draftBaseUrl, setDraftBaseUrl] = useState(apiBaseUrl);
-  const [testing401, setTesting401] = useState(false);
-  const [result401, setResult401] = useState<ApiCallResult<unknown> | null>(null);
+  const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
 
-  const performLogin = async (u: string, p: string, tag?: string) => {
-    setLoadingUser(tag ?? 'form');
+  // Login state
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
+
+  // Registration state
+  const [regFullName, setRegFullName] = useState('');
+  const [regUsername, setRegUsername] = useState('');
+  const [regEmail, setRegEmail] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [regRole, setRegRole] = useState<'ROLE_CLIENT' | 'ROLE_SELLER'>('ROLE_CLIENT');
+  const [showRegPass, setShowRegPass] = useState(false);
+
+  const [loadingTag, setLoadingTag] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const performLogin = async (u: string, p: string, tag: string) => {
+    if (!u.trim() || !p) {
+      setErrorMsg('Veuillez saisir votre identifiant et votre mot de passe.');
+      return;
+    }
+    setLoadingTag(tag);
     setErrorMsg(null);
-    const res = await soaApi.login(u, p, apiBaseUrl);
-    setLoadingUser(null);
+    const res = await soaApi.login(u.trim(), p, apiBaseUrl);
+    setLoadingTag(null);
 
     if (res.ok && res.data?.token) {
       onAuthenticated({
@@ -59,195 +69,121 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     const msg =
       (res.errorBody && typeof res.errorBody.message === 'string' && res.errorBody.message) ||
       (res.status === 0
-        ? 'API Gateway injoignable. Vérifiez que Docker Compose est démarré.'
-        : `Identifiants invalides (HTTP ${res.status})`);
+        ? 'Service temporairement inaccessible. Vérifiez que la plateforme est démarrée.'
+        : 'Identifiant ou mot de passe incorrect.');
     setErrorMsg(msg);
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    void performLogin(username, password, 'form');
-  };
+  const performRegister = async () => {
+    if (regUsername.trim().length < 3) {
+      setErrorMsg("L'identifiant doit contenir au moins 3 caractères.");
+      return;
+    }
+    if (regPassword.length < 6) {
+      setErrorMsg('Le mot de passe doit contenir au moins 6 caractères.');
+      return;
+    }
 
-  const handleVerify401 = async () => {
-    setTesting401(true);
-    const res = await soaApi.testUnauthorized401(apiBaseUrl);
-    setTesting401(false);
-    setResult401(res);
+    setLoadingTag('register');
+    setErrorMsg(null);
+    const res = await soaApi.register(
+      {
+        username: regUsername.trim(),
+        fullName: regFullName.trim() || regUsername.trim(),
+        email: regEmail.trim(),
+        password: regPassword,
+        role: regRole,
+      },
+      apiBaseUrl
+    );
+    setLoadingTag(null);
+
+    if (res.ok && res.data?.token) {
+      onAuthenticated(
+        {
+          ...res.data,
+          issuedAt: Date.now(),
+        },
+        true
+      );
+      return;
+    }
+
+    const msg =
+      (res.errorBody && typeof res.errorBody.message === 'string' && res.errorBody.message) ||
+      'Impossible de créer le compte pour le moment.';
+    setErrorMsg(msg);
   };
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#F8FAFC] text-slate-900">
       <div className="grid-backdrop-light pointer-events-none absolute inset-0 opacity-75" />
 
-      {/* Minimal Top Bar */}
-      <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white shadow-brand">
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2L20.5 7V17L12 22L3.5 17V7L12 2Z" stroke="currentColor" strokeWidth="2" />
-              <circle cx="12" cy="12" r="3" fill="currentColor" />
-            </svg>
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-display text-lg font-bold tracking-tight text-slate-900">
-                AETHERIA
-              </span>
-              <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-indigo-700">
-                Market
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500">Plateforme E-Commerce Multi-Vendeurs</p>
-          </div>
-        </div>
+      {/* Full-Width Top Bar */}
+      <header className="relative z-20 flex w-full items-center justify-between px-4 py-5 sm:px-6 lg:px-10 xl:px-12">
+        <BrandLogo subtitle="Marketplace Multi-Vendeurs" />
 
-        <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs shadow-sm">
-            <span className="relative flex h-2 w-2">
-              {gatewayOnline && (
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              )}
-              <span
-                className={`relative inline-flex h-2 w-2 rounded-full ${
-                  gatewayOnline === true
-                    ? 'bg-emerald-500'
-                    : gatewayOnline === false
-                    ? 'bg-rose-500'
-                    : 'bg-amber-400'
-                }`}
-              />
-            </span>
-            <span className="font-medium text-slate-700">
-              {gatewayOnline === true
-                ? 'Passerelle API En Ligne'
-                : gatewayOnline === false
-                ? 'Passerelle Hors Ligne'
-                : 'Vérification API...'}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowGatewayConfig((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700"
-            title="Configurer l'URL API Gateway"
-          >
-            <Settings2 className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Réseau</span>
-          </button>
+        <div className="hidden items-center gap-6 text-xs font-medium text-slate-600 md:flex">
+          <span className="flex items-center gap-1.5">
+            <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            Paiements protégés
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Store className="h-4 w-4 text-indigo-600" />
+            Boutiques certifiées
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Truck className="h-4 w-4 text-sky-600" />
+            Suivi en temps réel
+          </span>
         </div>
       </header>
 
-      {showGatewayConfig && (
-        <div className="relative z-30 mx-auto max-w-7xl px-4 pb-2 sm:px-6 lg:px-8">
-          <div className="ml-auto flex max-w-md flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-card">
-            <input
-              type="text"
-              value={draftBaseUrl}
-              onChange={(e) => setDraftBaseUrl(e.target.value)}
-              placeholder="Vide = Proxy Nginx (/api/*) ou http://localhost:8080"
-              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                onApiBaseUrlChange(draftBaseUrl.trim().replace(/\/+$/, ''));
-                setShowGatewayConfig(false);
-              }}
-              className="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
-            >
-              Appliquer
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Main Split Production Auth Layout */}
-      <main className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-4 pb-12 pt-4 sm:px-6 lg:grid-cols-12 lg:px-8 lg:pt-8">
-        {/* Left Editorial 3D Showcase */}
+      {/* Main Edge-to-Edge Split Layout */}
+      <main className="relative z-10 grid w-full items-center gap-10 px-4 pb-12 pt-2 sm:px-6 lg:grid-cols-12 lg:px-10 xl:px-12">
+        {/* Left Showcase */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
           className="space-y-6 lg:col-span-7"
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/90 px-3.5 py-1.5 text-xs font-semibold text-indigo-700">
             <Sparkles className="h-3.5 w-3.5" />
-            <span>Marketplace Multi-Vendeurs · Authentification Unifiée JWT</span>
+            <span>Votre destination shopping & boutiques créateurs</span>
           </div>
 
-          <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl">
-            Achetez, vendez et pilotez votre <span className="text-gradient-brand">plateforme e-commerce</span> en toute sécurité.
+          <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl xl:text-[54px]">
+            Découvrez, achetez et vendez sur <span className="text-gradient-brand">VELORA Market</span>.
           </h1>
 
           <p className="max-w-2xl text-base leading-relaxed text-slate-600">
-            Connectez-vous pour accéder à votre espace personnalisé selon votre rôle : expérience shopping fluide pour les clients, studio inventaire pour les vendeurs, ou cockpit distribué complet pour l’administrateur.
+            Créez votre compte personnel ou connectez-vous pour retrouver votre espace dédié : catalogue multi-vendeurs, panier instantané, gestion de boutique et suivi de commandes sauvegardés durablement.
           </p>
 
-          {/* 3D Studio Hero Preview */}
           <Tilt3DCard maxTilt={5} glowColor="rgba(79, 70, 229, 0.16)">
             <div className="group relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-2.5 shadow-elevated">
               <div className="overflow-hidden rounded-2xl bg-[#F8FAFC]">
                 <img
                   src="/assets/3d/hero-light-3d.jpg"
-                  alt="Vitrine 3D AETHERIA Market"
-                  className="aspect-[16/9] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  alt="Collection Studio VELORA"
+                  className="aspect-[16/8.5] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 />
               </div>
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-2 pb-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <ProtocolBadge protocol="JWT" />
-                  <ProtocolBadge protocol="REST" />
-                  <ProtocolBadge protocol="GraphQL" />
-                  <ProtocolBadge protocol="gRPC" />
-                  <ProtocolBadge protocol="SOAP" />
-                  <ProtocolBadge protocol="RabbitMQ" />
-                </div>
-                <span className="font-mono text-[11px] font-medium text-slate-500">
-                  Accès protégé HMAC-SHA256
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-2 pb-1 text-xs text-slate-600">
+                <span className="font-semibold text-slate-800">
+                  Nouvelles collections Tech, Audio, Horlogerie, Maison & Mode
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Stocks synchronisés
                 </span>
               </div>
             </div>
           </Tilt3DCard>
-
-          {/* 3 Production Trust Pillars */}
-          <div className="grid gap-3 sm:grid-cols-3">
-            {[
-              {
-                icon: Store,
-                title: 'Boutiques Vérifiées',
-                desc: 'Catalogue unifié multi-vendeurs avec stock temps réel.',
-              },
-              {
-                icon: Layers,
-                title: 'Transactions Garanties',
-                desc: 'Paiement sécurisé et compensation automatique SAGA.',
-              },
-              {
-                icon: ShieldCheck,
-                title: 'Accès Par Rôle',
-                desc: 'Redirection directe Client, Vendeur ou Administrateur.',
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="rounded-2xl border border-slate-200/90 bg-white/90 p-3.5 shadow-sm"
-                >
-                  <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <p className="font-display text-sm font-bold text-slate-900">{item.title}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{item.desc}</p>
-                </div>
-              );
-            })}
-          </div>
         </motion.div>
 
-        {/* Right Login Card */}
+        {/* Right Login / Registration Card */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -255,94 +191,296 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           className="lg:col-span-5"
         >
           <div className="surface-card rounded-3xl p-6 shadow-elevated sm:p-8">
-            <div className="mb-6">
-              <h2 className="font-display text-2xl font-bold text-slate-900">
-                Connexion à votre espace
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Authentification réelle via <code className="text-indigo-600">POST /api/v1/auth/login</code>
-              </p>
+            {/* Switch Se connecter / Créer un compte */}
+            <div className="mb-6 grid grid-cols-2 rounded-2xl border border-slate-200 bg-slate-100/80 p-1">
+              {[
+                { id: 'login' as const, label: 'Se connecter', icon: KeyRound },
+                { id: 'register' as const, label: 'Créer un compte', icon: UserPlus },
+              ].map((t) => {
+                const Icon = t.icon;
+                const active = authTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      setAuthTab(t.id);
+                      setErrorMsg(null);
+                    }}
+                    className={`relative flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition ${
+                      active ? 'text-white' : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="authTabPill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 shadow-brand"
+                      />
+                    )}
+                    <Icon className="relative z-10 h-3.5 w-3.5" />
+                    <span className="relative z-10">{t.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            <form onSubmit={handleFormSubmit} className="space-y-4">
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Identifiant
-                </label>
-                <div className="relative">
-                  <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    required
-                    placeholder="client, seller ou admin"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Mot de passe
-                </label>
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    placeholder="••••••••"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
-                  />
-                </div>
-              </div>
-
-              {errorMsg && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
-                  {errorMsg}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={loadingUser !== null}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 py-3 text-sm font-semibold text-white shadow-brand transition hover:brightness-105 disabled:opacity-60"
+            {authTab === 'login' ? (
+              <div
+                className="space-y-4"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    void performLogin(username, password, 'form');
+                  }
+                }}
               >
-                {loadingUser === 'form' ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <KeyRound className="h-4 w-4" />
-                )}
-                <span>{loadingUser === 'form' ? 'Vérification JWT...' : 'Se connecter'}</span>
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </form>
+                <div>
+                  <h2 className="font-display text-xl font-bold text-slate-900">
+                    Ravi de vous revoir
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Entrez vos identifiants pour accéder à votre espace personnel.
+                  </p>
+                </div>
 
-            {/* Quick Role Redirection Profiles */}
-            <div className="mt-7 border-t border-slate-200/90 pt-5">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Accès Rapide par Rôle
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                    Nom d’utilisateur
+                  </label>
+                  <div className="relative">
+                    <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      name="velora_account_id"
+                      autoComplete="off"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="Votre identifiant"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                    Mot de passe
+                  </label>
+                  <div className="relative">
+                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      name="velora_access_secret"
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className={`w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-10 text-sm text-slate-900 placeholder-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/15 ${
+                        showPass ? '' : 'password-masked'
+                      }`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPass((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                      tabIndex={-1}
+                    >
+                      {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                {errorMsg && (
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+                    {errorMsg}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  disabled={loadingTag !== null}
+                  onClick={() => void performLogin(username, password, 'form')}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 py-3 text-sm font-semibold text-white shadow-brand transition hover:brightness-105 disabled:opacity-60"
+                >
+                  {loadingTag === 'form' ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <KeyRound className="h-4 w-4" />
+                  )}
+                  <span>{loadingTag === 'form' ? 'Connexion...' : 'Se connecter'}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <div
+                className="space-y-3.5"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    void performRegister();
+                  }
+                }}
+              >
+                <div>
+                  <h2 className="font-display text-xl font-bold text-slate-900">
+                    Créer votre compte VELORA
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Votre profil est enregistré durablement sur la plateforme.
+                  </p>
+                </div>
+
+                {/* Role choice */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[
+                    {
+                      role: 'ROLE_CLIENT' as const,
+                      title: 'Client Acheteur',
+                      sub: 'Acheter & suivre',
+                    },
+                    {
+                      role: 'ROLE_SELLER' as const,
+                      title: 'Vendeur Boutique',
+                      sub: 'Vendre & gérer',
+                    },
+                  ].map((opt) => {
+                    const selected = regRole === opt.role;
+                    return (
+                      <button
+                        key={opt.role}
+                        type="button"
+                        onClick={() => setRegRole(opt.role)}
+                        className={`rounded-xl border p-2.5 text-left transition ${
+                          selected
+                            ? 'border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500/25'
+                            : 'border-slate-200 bg-slate-50/60 hover:border-slate-300'
+                        }`}
+                      >
+                        <p className="text-xs font-bold text-slate-900">{opt.title}</p>
+                        <p className="text-[11px] text-slate-500">{opt.sub}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Nom complet
+                    </label>
+                    <input
+                      type="text"
+                      autoComplete="off"
+                      value={regFullName}
+                      onChange={(e) => setRegFullName(e.target.value)}
+                      placeholder="Ex: Sarah Ben Ali"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Identifiant *
+                    </label>
+                    <input
+                      type="text"
+                      autoComplete="off"
+                      value={regUsername}
+                      onChange={(e) => setRegUsername(e.target.value)}
+                      placeholder="sarah.b"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Adresse e-mail
+                  </label>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="email"
+                      autoComplete="off"
+                      value={regEmail}
+                      onChange={(e) => setRegEmail(e.target.value)}
+                      placeholder="sarah@exemple.com"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-10 pr-3 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Mot de passe (min. 6 caractères) *
+                  </label>
+                  <div className="relative">
+                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={regPassword}
+                      onChange={(e) => setRegPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className={`w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-10 pr-10 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none ${
+                        showRegPass ? '' : 'password-masked'
+                      }`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowRegPass((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                      tabIndex={-1}
+                    >
+                      {showRegPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                {errorMsg && (
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700">
+                    {errorMsg}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  disabled={loadingTag !== null}
+                  onClick={() => void performRegister()}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 py-3 text-sm font-semibold text-white shadow-brand transition hover:brightness-105 disabled:opacity-60"
+                >
+                  {loadingTag === 'register' ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <UserPlus className="h-4 w-4" />
+                  )}
+                  <span>
+                    {loadingTag === 'register' ? 'Création du compte...' : 'Créer mon compte et entrer'}
+                  </span>
+                </button>
+              </div>
+            )}
+
+            {/* Quick Access Profiles */}
+            <div className="mt-6 border-t border-slate-200/90 pt-5">
+              <div className="mb-2.5 flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Accès Rapide par Profil
                 </span>
-                <span className="font-mono text-[10px] text-slate-400">Redirection auto</span>
+                <span className="text-[11px] text-slate-400">1 clic</span>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {DEMO_ACCOUNTS.map((acc) => {
-                  const busy = loadingUser === acc.username;
+                  const busy = loadingTag === acc.username;
                   return (
                     <button
                       key={acc.username}
                       type="button"
-                      disabled={loadingUser !== null}
-                      onClick={() => {
-                        setUsername(acc.username);
-                        setPassword(acc.password);
-                        void performLogin(acc.username, acc.password, acc.username);
-                      }}
-                      className={`group flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5 text-left transition ${acc.ringClass}`}
+                      disabled={loadingTag !== null}
+                      onClick={() => void performLogin(acc.username, acc.password, acc.username)}
+                      className={`group flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-3 text-left transition ${acc.ringClass}`}
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -350,15 +488,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                             {acc.label}
                           </span>
                           <span
-                            className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${acc.badgeClass}`}
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${acc.badgeClass}`}
                           >
-                            {acc.shortRole}
-                          </span>
-                          <span className="text-[11px] font-medium text-slate-500">
-                            ➔ {acc.spaceLabel}
+                            {acc.spaceLabel}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-slate-500">{acc.desc}</p>
+                        <p className="mt-0.5 text-xs text-slate-500">{acc.desc}</p>
                       </div>
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition group-hover:border-indigo-300 group-hover:text-indigo-600">
                         {busy ? (
@@ -371,37 +506,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   );
                 })}
               </div>
-            </div>
-
-            {/* Subtle 401 verification tool */}
-            <div className="mt-5 border-t border-slate-200/80 pt-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-slate-500">
-                  Preuve sécurité sans token :
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void handleVerify401()}
-                  disabled={testing401}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-100"
-                >
-                  {testing401 ? (
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                  ) : (
-                    <ShieldAlert className="h-3 w-3" />
-                  )}
-                  <span>Tester HTTP 401</span>
-                </button>
-              </div>
-              {result401 && (
-                <div className="mt-2.5 flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2 font-mono text-[11px] text-rose-800">
-                  <span className="flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-rose-600" />
-                    GET /api/v1/orders sans JWT ➔ HTTP {result401.status}
-                  </span>
-                  <span>{result401.elapsedMs}ms</span>
-                </div>
-              )}
             </div>
           </div>
         </motion.div>

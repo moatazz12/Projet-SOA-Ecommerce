@@ -17,6 +17,7 @@ import type { Product } from '../types/soa';
 
 interface SellerStudioViewProps {
   products: Product[];
+  defaultSellerId: string;
   onCreateClick: () => void;
   onEditClick: (product: Product) => void;
   onDeleteClick: (product: Product) => void;
@@ -25,6 +26,7 @@ interface SellerStudioViewProps {
 
 export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
   products,
+  defaultSellerId,
   onCreateClick,
   onEditClick,
   onDeleteClick,
@@ -50,7 +52,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
         return (
           (p.name ?? '').toLowerCase().includes(q) ||
           (p.category ?? '').toLowerCase().includes(q) ||
-          (p.sellerId ?? '').toLowerCase().includes(q)
+          formatVendorName(p.sellerId).toLowerCase().includes(q)
         );
       }
       return true;
@@ -72,18 +74,17 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Studio Banner */}
       <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
         <div>
-          <div className="mb-1 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
+          <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
             <Store className="h-3.5 w-3.5" />
-            <span>Portail Vendeur Multi-Boutiques</span>
+            <span>Portail Vendeur VELORA · {formatVendorName(defaultSellerId)}</span>
           </div>
           <h1 className="font-display text-2xl font-bold text-slate-900">
-            Gestion d’Inventaire & Publications Produits
+            Gestion de votre Boutique & Stocks
           </h1>
           <p className="mt-1 text-xs text-slate-500">
-            Publiez de nouveaux articles, ajustez les tarifs et réapprovisionnez vos stocks en 1 clic (cache Redis invalidé en direct).
+            Publiez vos nouveautés, ajustez vos tarifs et réapprovisionnez vos articles en un clic. Toutes vos modifications sont immédiatement enregistrées.
           </p>
         </div>
 
@@ -102,31 +103,31 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
           {
             label: 'Articles en ligne',
             value: filtered.length,
-            sub: `${vendors.length - 1} boutique(s) actives`,
+            sub: `${Math.max(vendors.length - 1, 1)} boutique(s) actives`,
             icon: PackageCheck,
             color: 'text-indigo-600',
             bg: 'bg-indigo-50',
           },
           {
-            label: 'Unités en stock',
+            label: 'Unités disponibles',
             value: totalUnits,
-            sub: 'Synchronisé gRPC temps réel',
+            sub: 'Quantité totale en rayon',
             icon: Boxes,
             color: 'text-sky-600',
             bg: 'bg-sky-50',
           },
           {
-            label: 'Valeur inventaire',
+            label: 'Valeur du stock',
             value: `${inventoryValue.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €`,
-            sub: 'Valorisation catalogue active',
+            sub: 'Estimation inventaire actif',
             icon: TrendingUp,
             color: 'text-emerald-600',
             bg: 'bg-emerald-50',
           },
           {
-            label: 'Alertes stock bas (≤ 5)',
+            label: 'Alertes stock faible (≤ 5)',
             value: lowStockCount,
-            sub: lowStockCount === 0 ? 'Tous les stocks sont sains' : 'Réapprovisionnement conseillé',
+            sub: lowStockCount === 0 ? 'Tous vos stocks sont confortables' : 'Réapprovisionnement conseillé',
             icon: AlertTriangle,
             color: lowStockCount > 0 ? 'text-amber-600' : 'text-slate-500',
             bg: lowStockCount > 0 ? 'bg-amber-50' : 'bg-slate-100',
@@ -157,7 +158,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filtrer vos produits..."
+              placeholder="Rechercher dans vos articles..."
               className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-3 text-xs text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
             />
           </div>
@@ -182,13 +183,13 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 font-mono text-[10px] uppercase text-slate-500">
-                <th className="py-3 pr-4">Produit</th>
+              <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th className="py-3 pr-4">Article</th>
                 <th className="py-3 pr-4">Boutique</th>
                 <th className="py-3 pr-4">Catégorie</th>
                 <th className="py-3 pr-4">Prix</th>
-                <th className="py-3 pr-4">Stock</th>
-                <th className="py-3 text-right">Actions Vendeur</th>
+                <th className="py-3 pr-4">Disponibilité</th>
+                <th className="py-3 text-right">Gestion</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -203,7 +204,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
                         </div>
                         <div>
                           <p className="font-display text-sm font-bold text-slate-900">{p.name}</p>
-                          <p className="font-mono text-[10px] text-slate-400">Réf. #{p.id}</p>
+                          <p className="text-[11px] text-slate-400">Réf. #{p.id}</p>
                         </div>
                       </div>
                     </td>
@@ -220,7 +221,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
                     </td>
                     <td className="py-3 pr-4">
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold ${
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
                           stockVal === 0
                             ? 'border-rose-200 bg-rose-50 text-rose-700'
                             : stockVal <= 5
@@ -228,7 +229,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
                             : 'border-emerald-200 bg-emerald-50 text-emerald-700'
                         }`}
                       >
-                        {stockVal} u.
+                        {stockVal} en stock
                       </span>
                     </td>
                     <td className="py-3 text-right">
@@ -237,7 +238,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
                           onClick={() => void handleRestock(p)}
                           disabled={restockingId === p.id}
                           className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
-                          title="Ajouter +5 unités en base"
+                          title="Ajouter +5 unités en stock"
                         >
                           <Sparkles className="h-3 w-3" />
                           <span>{restockingId === p.id ? '...' : '+5 Stock'}</span>

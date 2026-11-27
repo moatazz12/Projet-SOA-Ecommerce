@@ -8,10 +8,12 @@ import {
   RotateCcw,
   ShoppingBag,
 } from 'lucide-react';
-import type { NotificationItem, Order, Product } from '../types/soa';
+import type { NotificationItem, Order, Product, UserRole } from '../types/soa';
 
 interface ClientOrdersViewProps {
   section: 'orders' | 'notifications';
+  role: UserRole;
+  username: string;
   orders: Order[];
   notifications: NotificationItem[];
   products: Product[];
@@ -22,6 +24,8 @@ interface ClientOrdersViewProps {
 
 export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
   section,
+  role,
+  username,
   orders,
   notifications,
   products,
@@ -30,6 +34,7 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
   onGoToStore,
 }) => {
   const [filter, setFilter] = useState<'ALL' | 'CONFIRMED' | 'COMPENSATED' | 'PENDING_PAYMENT_RETRY'>('ALL');
+  const [scopeMine, setScopeMine] = useState(role === 'CLIENT');
 
   const productMap = useMemo(() => {
     const map = new Map<string, Product>();
@@ -37,7 +42,23 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
     return map;
   }, [products]);
 
-  const filteredOrders = orders.filter((o) => filter === 'ALL' || o.status === filter);
+  const belongsToCurrentUser = (customerId: string) =>
+    customerId === `client-${username}` || customerId === username;
+
+  const scopedOrders = useMemo(
+    () => (scopeMine ? orders.filter((o) => belongsToCurrentUser(o.customerId)) : orders),
+    [orders, scopeMine, username]
+  );
+
+  const scopedNotifications = useMemo(
+    () =>
+      scopeMine
+        ? notifications.filter((n) => belongsToCurrentUser(n.customerId))
+        : notifications,
+    [notifications, scopeMine, username]
+  );
+
+  const filteredOrders = scopedOrders.filter((o) => filter === 'ALL' || o.status === filter);
 
   const badgeForStatus = (status: string) => {
     switch (status) {
@@ -49,13 +70,13 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
         };
       case 'COMPENSATED':
         return {
-          label: 'Annulée · Stock Restitué',
+          label: 'Annulée · Remboursée',
           cls: 'border-rose-200 bg-rose-50 text-rose-700',
           icon: RotateCcw,
         };
       case 'PENDING_PAYMENT_RETRY':
         return {
-          label: 'Paiement en attente',
+          label: 'Validation en cours',
           cls: 'border-amber-200 bg-amber-50 text-amber-700',
           icon: Clock,
         };
@@ -74,27 +95,41 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
         <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
           <div>
             <h1 className="font-display text-2xl font-bold text-slate-900">
-              Centre de Notifications
+              Mes Notifications
             </h1>
             <p className="mt-1 text-xs text-slate-500">
-              Confirmations de paiement et alertes commandes transmises en temps réel via RabbitMQ & MongoDB.
+              Confirmations de paiement et suivi en temps réel de vos achats.
             </p>
           </div>
-          <button
-            onClick={onRefresh}
-            disabled={refreshing}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:border-indigo-300"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-indigo-600' : ''}`} />
-            <span>Actualiser</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {role === 'CLIENT' && (
+              <button
+                onClick={() => setScopeMine((v) => !v)}
+                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                  scopeMine
+                    ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                    : 'border-slate-200 bg-white text-slate-600'
+                }`}
+              >
+                {scopeMine ? 'Mes notifications uniquement' : 'Toutes les notifications'}
+              </button>
+            )}
+            <button
+              onClick={onRefresh}
+              disabled={refreshing}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:border-indigo-300"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-indigo-600' : ''}`} />
+              <span>Actualiser</span>
+            </button>
+          </div>
         </div>
 
-        {notifications.length === 0 ? (
+        {scopedNotifications.length === 0 ? (
           <div className="surface-card flex flex-col items-center justify-center rounded-3xl py-16 text-center">
             <Bell className="mb-3 h-10 w-10 text-slate-300" />
             <p className="font-display text-base font-bold text-slate-800">
-              Aucune notification pour le moment
+              Aucune notification pour votre compte
             </p>
             <p className="mt-1 max-w-sm text-xs text-slate-500">
               Passez une commande dans la boutique pour recevoir votre confirmation instantanée.
@@ -109,7 +144,7 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
           </div>
         ) : (
           <div className="grid gap-3.5">
-            {notifications.map((n) => {
+            {scopedNotifications.map((n) => {
               const p = productMap.get(String(n.productId));
               return (
                 <div
@@ -125,13 +160,13 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
                         <span className="font-display text-sm font-bold text-slate-900">
                           Commande #{n.orderId}
                         </span>
-                        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-700">
-                          {n.type}
+                        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                          Paiement validé
                         </span>
                       </div>
                       <p className="mt-1 text-xs text-slate-700">{n.message}</p>
-                      <p className="mt-1 font-mono text-[11px] text-slate-500">
-                        {p?.name ?? `Produit #${n.productId}`} · Qté : {n.quantity} · Client : {n.customerId}
+                      <p className="mt-1 text-[11px] text-slate-500">
+                        {p?.name ?? `Article #${n.productId}`} · Quantité : {n.quantity}
                       </p>
                     </div>
                   </div>
@@ -139,7 +174,7 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
                     <p className="font-display text-base font-bold text-slate-900">
                       {typeof n.totalAmount === 'number' ? `${n.totalAmount.toFixed(2)} €` : '—'}
                     </p>
-                    <p className="font-mono text-[11px] text-slate-400">
+                    <p className="text-[11px] text-slate-400">
                       {n.createdAt ? new Date(n.createdAt).toLocaleString('fr-FR') : '—'}
                     </p>
                   </div>
@@ -156,13 +191,28 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
     <div className="space-y-6">
       <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
         <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900">Suivi des Commandes</h1>
+          <h1 className="font-display text-2xl font-bold text-slate-900">
+            {role === 'SELLER' ? 'Ventes & Suivi Commandes' : 'Mes Commandes'}
+          </h1>
           <p className="mt-1 text-xs text-slate-500">
-            Historique complet de vos achats et état transactionnel en temps réel.
+            Retrouvez l’historique complet de vos commandes et leur statut de paiement.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {role === 'CLIENT' && (
+            <button
+              onClick={() => setScopeMine((v) => !v)}
+              className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                scopeMine
+                  ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                  : 'border-slate-200 bg-white text-slate-600'
+              }`}
+            >
+              {scopeMine ? 'Mes achats' : 'Tous les achats'}
+            </button>
+          )}
+
           {(['ALL', 'CONFIRMED', 'COMPENSATED', 'PENDING_PAYMENT_RETRY'] as const).map((st) => (
             <button
               key={st}
@@ -174,11 +224,11 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
               }`}
             >
               {st === 'ALL'
-                ? `Toutes (${orders.length})`
+                ? `Toutes (${scopedOrders.length})`
                 : st === 'CONFIRMED'
                 ? 'Confirmées'
                 : st === 'COMPENSATED'
-                ? 'Compensées'
+                ? 'Remboursées'
                 : 'En attente'}
             </button>
           ))}
@@ -198,7 +248,7 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
           <Package className="mb-3 h-10 w-10 text-slate-300" />
           <p className="font-display text-base font-bold text-slate-800">Aucune commande trouvée</p>
           <p className="mt-1 text-xs text-slate-500">
-            Ajoutez des articles au panier dans la boutique pour créer votre première commande.
+            Ajoutez des articles au panier dans la boutique pour passer votre première commande.
           </p>
           <button
             onClick={onGoToStore}
@@ -236,17 +286,16 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
                     </div>
                     <p className="mt-1 text-xs font-medium text-slate-700">
                       {p?.name ?? `Article #${ord.productId}`} · Quantité :{' '}
-                      <strong>{ord.quantity}</strong> · Client :{' '}
-                      <span className="font-mono text-slate-500">{ord.customerId}</span>
+                      <strong>{ord.quantity}</strong>
                     </p>
-                    <p className="mt-1 font-mono text-[11px] text-slate-400">
+                    <p className="mt-1 text-[11px] text-slate-400">
                       Passée le {ord.createdAt ? new Date(ord.createdAt).toLocaleString('fr-FR') : '—'}
                     </p>
                   </div>
                 </div>
 
                 <div className="text-right">
-                  <p className="text-[11px] font-medium text-slate-400">Montant réglé</p>
+                  <p className="text-[11px] font-medium text-slate-400">Montant</p>
                   <p className="font-display text-xl font-bold text-slate-900">
                     {typeof ord.totalAmount === 'number' ? `${ord.totalAmount.toFixed(2)} €` : '—'}
                   </p>

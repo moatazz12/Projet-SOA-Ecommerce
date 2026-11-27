@@ -15,6 +15,7 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
+import { BrandLogo } from './ui/BrandLogo';
 import type { ActiveTab, AuthSession, UserRole } from '../types/soa';
 import { decodeJwt, formatRemainingTime } from '../lib/jwt';
 import { DEMO_ACCOUNTS, extractUserRole } from '../lib/roles';
@@ -42,9 +43,9 @@ const ROLE_NAV_ITEMS: Record<
     { id: 'notifications', label: 'Notifications', icon: Bell },
   ],
   SELLER: [
-    { id: 'seller-studio', label: 'Espace Vendeur', icon: ShoppingBag },
-    { id: 'store', label: 'Vitrine Boutique', icon: Store },
-    { id: 'orders', label: 'Commandes & Suivi', icon: PackageCheck },
+    { id: 'seller-studio', label: 'Ma Boutique', icon: ShoppingBag },
+    { id: 'store', label: 'Catalogue Global', icon: Store },
+    { id: 'orders', label: 'Ventes & Suivi', icon: PackageCheck },
   ],
   ADMIN: [
     { id: 'observability', label: 'Supervision', icon: Activity },
@@ -52,6 +53,12 @@ const ROLE_NAV_ITEMS: Record<
     { id: 'saga', label: 'Tunnel SAGA', icon: Workflow },
     { id: 'security', label: 'Sécurité JWT', icon: ShieldCheck },
   ],
+};
+
+const ROLE_FRIENDLY_LABELS: Record<UserRole, string> = {
+  CLIENT: 'Client',
+  SELLER: 'Vendeur',
+  ADMIN: 'Admin',
 };
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -73,12 +80,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const userRole = extractUserRole(session.role);
   const navItems = ROLE_NAV_ITEMS[userRole];
+  const displayName = session.fullName || session.username;
 
   useEffect(() => {
     setDraftBaseUrl(apiBaseUrl);
   }, [apiBaseUrl]);
 
   useEffect(() => {
+    if (userRole !== 'ADMIN') return;
     const decoded = decodeJwt(session.token);
     const update = () => {
       const rem = formatRemainingTime(decoded?.payload.exp);
@@ -87,7 +96,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     update();
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
-  }, [session]);
+  }, [session, userRole]);
 
   const roleBadgeClass =
     userRole === 'ADMIN'
@@ -104,40 +113,19 @@ export const Navbar: React.FC<NavbarProps> = ({
       : 'from-emerald-600 to-teal-600';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/90 backdrop-blur-xl">
+      <div className="flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10 xl:px-12">
         {/* Brand */}
-        <button
-          onClick={() => onTabChange(navItems[0].id)}
-          className="group flex items-center gap-3 text-left"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white shadow-brand">
-            <svg
-              className="h-5 w-5 transition-transform duration-500 group-hover:rotate-90"
-              viewBox="0 0 24 24"
-              fill="none"
-            >
-              <path d="M12 2L20.5 7V17L12 22L3.5 17V7L12 2Z" stroke="currentColor" strokeWidth="2" />
-              <circle cx="12" cy="12" r="3" fill="currentColor" />
-            </svg>
-          </div>
-          <div className="hidden sm:block">
-            <div className="flex items-center gap-2">
-              <span className="font-display text-base font-bold tracking-tight text-slate-900">
-                AETHERIA
-              </span>
-              <span className="rounded-md border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700">
-                Market
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500">
-              {userRole === 'ADMIN'
+        <button onClick={() => onTabChange(navItems[0].id)}>
+          <BrandLogo
+            subtitle={
+              userRole === 'ADMIN'
                 ? 'Administration Plateforme'
                 : userRole === 'SELLER'
-                ? 'Portail Vendeur Multi-Boutiques'
-                : 'Marketplace Multi-Vendeurs'}
-            </p>
-          </div>
+                ? 'Portail Vendeur'
+                : 'Marketplace Multi-Vendeurs'
+            }
+          />
         </button>
 
         {/* Center Navigation Pills */}
@@ -149,7 +137,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={item.id}
                 onClick={() => onTabChange(item.id)}
-                className={`relative flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-[13px] ${
+                className={`relative flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors sm:text-[13px] ${
                   active ? 'text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -168,13 +156,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2">
-          {/* Shopping Cart Button (Client & Store shopping) */}
+        <div className="flex items-center gap-2.5">
+          {/* Shopping Cart Button */}
           {(userRole === 'CLIENT' || activeTab === 'store') && (
             <button
               onClick={onOpenCart}
               className="relative flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700"
-              title="Ouvrir le panier"
+              title="Ouvrir mon panier"
             >
               <ShoppingCart className="h-4 w-4 text-indigo-600" />
               <span className="hidden sm:inline">Panier</span>
@@ -186,88 +174,90 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
-          {/* Gateway status + target popover */}
-          <div className="relative">
-            <button
-              onClick={() => {
-                setSettingsOpen((prev) => !prev);
-                setRoleMenuOpen(false);
-              }}
-              className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-slate-900"
-              title="État et cible API Gateway"
-            >
-              <span className="relative flex h-2 w-2">
-                {gatewayOnline && (
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                )}
-                <span
-                  className={`relative inline-flex h-2 w-2 rounded-full ${
-                    gatewayOnline === true
-                      ? 'bg-emerald-500'
-                      : gatewayOnline === false
-                      ? 'bg-rose-500'
-                      : 'bg-amber-400'
-                  }`}
-                />
-              </span>
-              <span className="hidden font-mono text-[11px] xl:inline">
-                {apiBaseUrl ? apiBaseUrl.replace(/^https?:\/\//, '') : 'API Live'}
-              </span>
-              <Settings2 className="h-3.5 w-3.5 text-slate-400" />
-            </button>
+          {/* Gateway Target Settings (ADMIN ONLY) */}
+          {userRole === 'ADMIN' && (
+            <div className="relative">
+              <button
+                onClick={() => {
+                  setSettingsOpen((prev) => !prev);
+                  setRoleMenuOpen(false);
+                }}
+                className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-slate-900"
+                title="Configurer l'API Gateway"
+              >
+                <span className="relative flex h-2 w-2">
+                  {gatewayOnline && (
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  )}
+                  <span
+                    className={`relative inline-flex h-2 w-2 rounded-full ${
+                      gatewayOnline === true
+                        ? 'bg-emerald-500'
+                        : gatewayOnline === false
+                        ? 'bg-rose-500'
+                        : 'bg-amber-400'
+                    }`}
+                  />
+                </span>
+                <span className="hidden font-mono text-[11px] xl:inline">
+                  {apiBaseUrl ? apiBaseUrl.replace(/^https?:\/\//, '') : 'Gateway'}
+                </span>
+                <Settings2 className="h-3.5 w-3.5 text-slate-400" />
+              </button>
 
-            {settingsOpen && (
-              <div className="surface-card absolute right-0 mt-2.5 w-80 rounded-2xl p-4 shadow-elevated">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="font-display text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Cible API Gateway
-                  </span>
+              {settingsOpen && (
+                <div className="surface-card absolute right-0 mt-2.5 w-80 rounded-2xl p-4 shadow-elevated">
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="font-display text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Cible API Gateway
+                    </span>
+                    <button
+                      onClick={() => setSettingsOpen(false)}
+                      className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <p className="mb-3 text-xs leading-relaxed text-slate-500">
+                    Laissez vide pour le reverse proxy Nginx (<code className="text-indigo-600">/api/*</code>), ou indiquez une URL directe avec CORS.
+                  </p>
+                  <input
+                    type="text"
+                    value={draftBaseUrl}
+                    onChange={(e) => setDraftBaseUrl(e.target.value)}
+                    placeholder="Vide = Proxy Nginx"
+                    className="mb-2.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
+                  />
+                  <div className="mb-3 flex flex-wrap gap-1.5">
+                    {[
+                      { label: 'Proxy (Relatif)', value: '' },
+                      { label: ':8080 Direct', value: 'http://localhost:8080' },
+                      { label: ':8088 Direct', value: 'http://localhost:8088' },
+                    ].map((preset) => (
+                      <button
+                        key={preset.label}
+                        onClick={() => setDraftBaseUrl(preset.value)}
+                        className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[10px] text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
                   <button
-                    onClick={() => setSettingsOpen(false)}
-                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    onClick={() => {
+                      onApiBaseUrlChange(draftBaseUrl.trim().replace(/\/+$/, ''));
+                      setSettingsOpen(false);
+                    }}
+                    className="w-full rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 py-2 text-xs font-semibold text-white transition hover:brightness-105"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    Appliquer la cible
                   </button>
                 </div>
-                <p className="mb-3 text-xs leading-relaxed text-slate-500">
-                  Laissez vide pour le reverse proxy Nginx (<code className="text-indigo-600">/api/*</code>), ou indiquez une URL directe avec CORS.
-                </p>
-                <input
-                  type="text"
-                  value={draftBaseUrl}
-                  onChange={(e) => setDraftBaseUrl(e.target.value)}
-                  placeholder="Vide = Proxy Nginx"
-                  className="mb-2.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
-                />
-                <div className="mb-3 flex flex-wrap gap-1.5">
-                  {[
-                    { label: 'Proxy (Relatif)', value: '' },
-                    { label: ':8080 Direct', value: 'http://localhost:8080' },
-                    { label: ':8088 Direct', value: 'http://localhost:8088' },
-                  ].map((preset) => (
-                    <button
-                      key={preset.label}
-                      onClick={() => setDraftBaseUrl(preset.value)}
-                      className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[10px] text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  onClick={() => {
-                    onApiBaseUrlChange(draftBaseUrl.trim().replace(/\/+$/, ''));
-                    setSettingsOpen(false);
-                  }}
-                  className="w-full rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 py-2 text-xs font-semibold text-white transition hover:brightness-105"
-                >
-                  Appliquer la cible
-                </button>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
 
-          {/* User Profile & Role Switcher Pill */}
+          {/* User Profile Pill */}
           <div className="relative">
             <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white py-1 pl-1.5 pr-1.5 shadow-sm">
               <button
@@ -276,20 +266,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setSettingsOpen(false);
                 }}
                 className="flex items-center gap-2 rounded-full pr-1.5 text-left transition hover:opacity-85"
-                title="Profil & changement de rôle"
+                title="Profil du compte"
               >
                 <span
                   className={`flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br ${avatarGradient} text-xs font-bold uppercase text-white`}
                 >
-                  {session.username.slice(0, 1)}
+                  {displayName.slice(0, 1)}
                 </span>
-                <span className="hidden text-xs font-bold text-slate-900 sm:inline">
-                  {session.username}
+                <span className="hidden max-w-[130px] truncate text-xs font-bold text-slate-900 sm:inline">
+                  {displayName}
                 </span>
                 <span
-                  className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${roleBadgeClass}`}
+                  className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${roleBadgeClass}`}
                 >
-                  {userRole}
+                  {ROLE_FRIENDLY_LABELS[userRole]}
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
               </button>
@@ -306,20 +296,21 @@ export const Navbar: React.FC<NavbarProps> = ({
             {roleMenuOpen && (
               <div className="surface-card absolute right-0 mt-2.5 w-72 rounded-2xl p-3.5 shadow-elevated">
                 <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5">
-                  <div>
-                    <p className="text-xs font-bold text-slate-900">Session : {session.username}</p>
-                    <p className="font-mono text-[10px] text-slate-500">
-                      JWT valide : {countdown || 'actif'}
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold text-slate-900">{displayName}</p>
+                    <p className="truncate text-[11px] text-slate-500">
+                      @{session.username}
+                      {userRole === 'ADMIN' && countdown ? ` · ${countdown}` : ''}
                     </p>
                   </div>
-                  <span className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${roleBadgeClass}`}>
-                    {userRole}
+                  <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${roleBadgeClass}`}>
+                    {ROLE_FRIENDLY_LABELS[userRole]}
                   </span>
                 </div>
 
                 <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                   <ArrowLeftRight className="h-3 w-3 text-indigo-600" />
-                  Basculer d’espace (1 clic) :
+                  Changer d’espace démo :
                 </p>
                 <div className="space-y-1.5">
                   {DEMO_ACCOUNTS.map((acc) => {
@@ -341,8 +332,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <span>
                           {acc.label} <span className="text-slate-400">➔ {acc.spaceLabel}</span>
                         </span>
-                        <span className="font-mono text-[10px] text-slate-500">
-                          {isCurrent ? 'Actif' : acc.shortRole}
+                        <span className="text-[10px] font-semibold text-slate-500">
+                          {isCurrent ? 'Actif' : ROLE_FRIENDLY_LABELS[acc.shortRole]}
                         </span>
                       </button>
                     );
@@ -357,7 +348,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  <span>Déconnexion complète</span>
+                  <span>Se déconnecter</span>
                 </button>
               </div>
             )}
