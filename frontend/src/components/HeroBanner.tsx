@@ -28,7 +28,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
   const badgeText =
     role === 'CLIENT'
-      ? 'VELORA Sélection · Boutiques officielles & livraison suivie'
+      ? 'MOSAIK Sélection · Boutiques officielles & livraison suivie'
       : role === 'SELLER'
       ? 'Vitrine Marketplace · Vos articles en ligne en direct'
       : 'Administration Catalogue · Protocoles REST & GraphQL';
@@ -164,9 +164,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               {!heroImgError ? (
                 <img
                   src="/assets/3d/hero-light-3d.jpg"
-                  alt="Vitrine 3D VELORA"
+                  alt="Vitrine 3D MOSAIK"
                   onError={() => setHeroImgError(true)}
-                  className="aspect-[16/9.5] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  className="animate-hero-3d aspect-[16/9.5] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
               ) : (
                 <div className="flex aspect-[16/9.5] w-full items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-sky-50">
@@ -183,7 +183,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                     Disponibilité et prix en direct
                   </span>
                 </div>
-                <span className="text-[11px] font-bold text-indigo-600">VELORA</span>
+                <span className="text-[11px] font-bold text-indigo-600">MOSAIK</span>
               </div>
             </div>
           </Tilt3DCard>

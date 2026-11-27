@@ -541,7 +541,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 <Tilt3DCard maxTilt={6} glowColor="rgba(79, 70, 229, 0.14)">
                   <div className="surface-card group flex h-full flex-col justify-between rounded-2xl p-4 transition-shadow duration-300 hover:shadow-card-hover">
                     <div>
-                      <ProductArtwork3D category={product.category} name={product.name} />
+                      <ProductArtwork3D category={product.category} name={product.name} animIndex={idx} />
 
                       <div className="mt-3.5 flex items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">

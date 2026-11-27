@@ -56,9 +56,9 @@ public class UserAccountStore {
 
         loadFromDisk();
         boolean seeded = false;
-        seeded |= seedDefaultIfAbsent("admin", "Administrateur Plateforme", "admin@velora-market.com", adminPassword, "ROLE_ADMIN");
-        seeded |= seedDefaultIfAbsent("client", "Client Démo", "client@velora-market.com", clientPassword, "ROLE_CLIENT");
-        seeded |= seedDefaultIfAbsent("seller", "Vendeur Boutique", "seller@velora-market.com", sellerPassword, "ROLE_SELLER");
+        seeded |= seedDefaultIfAbsent("admin", "Administrateur Plateforme", "admin@mosaik-market.com", adminPassword, "ROLE_ADMIN");
+        seeded |= seedDefaultIfAbsent("client", "Client Démo", "client@mosaik-market.com", clientPassword, "ROLE_CLIENT");
+        seeded |= seedDefaultIfAbsent("seller", "Vendeur Boutique", "seller@mosaik-market.com", sellerPassword, "ROLE_SELLER");
         if (seeded) {
             saveToDisk();
         }
@@ -104,7 +104,7 @@ public class UserAccountStore {
         }
 
         String fullName = (rawFullName != null && !rawFullName.isBlank()) ? rawFullName.trim() : key;
-        String email = (rawEmail != null && !rawEmail.isBlank()) ? rawEmail.trim() : key + "@velora-market.com";
+        String email = (rawEmail != null && !rawEmail.isBlank()) ? rawEmail.trim() : key + "@mosaik-market.com";
 
         String salt = generateSalt();
         String hash = hashPassword(rawPassword, salt);

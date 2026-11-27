@@ -148,10 +148,10 @@ export const SecurityLabView: React.FC<SecurityLabViewProps> = ({
               <button
                 onClick={() => void handleQuickLogin(acc.username, acc.password)}
                 disabled={isBusy}
-                className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-2 text-xs font-semibold transition ${
+                className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition ${
                   isActive
                     ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : 'bg-slate-900 text-white hover:bg-indigo-600'
+                    : acc.btnClass
                 }`}
               >
                 {isBusy ? (
@@ -161,7 +161,7 @@ export const SecurityLabView: React.FC<SecurityLabViewProps> = ({
                 ) : (
                   <Zap className="h-3.5 w-3.5" />
                 )}
-                <span>{isActive ? 'Session Active' : `Basculer vers ${acc.username}`}</span>
+                <span>{isActive ? 'Session Active' : `Passer sur ${acc.label}`}</span>
               </button>
             </motion.div>
           );

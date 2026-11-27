@@ -154,7 +154,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </div>
 
           <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl xl:text-[54px]">
-            Découvrez, achetez et vendez sur <span className="text-gradient-brand">VELORA Market</span>.
+            Découvrez, achetez et vendez sur <span className="text-gradient-brand">MOSAIK Market</span>.
           </h1>
 
           <p className="max-w-2xl text-base leading-relaxed text-slate-600">
@@ -166,8 +166,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <div className="overflow-hidden rounded-2xl bg-[#F8FAFC]">
                 <img
                   src="/assets/3d/hero-light-3d.jpg"
-                  alt="Collection Studio VELORA"
-                  className="aspect-[16/8.5] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  alt="Collection Studio MOSAIK"
+                  className="animate-hero-3d aspect-[16/8.5] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 />
               </div>
               <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-2 pb-1 text-xs text-slate-600">
@@ -252,7 +252,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
-                      name="velora_account_id"
+                      name="mosaik_account_id"
                       autoComplete="off"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
@@ -270,7 +270,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
-                      name="velora_access_secret"
+                      name="mosaik_access_secret"
                       autoComplete="off"
                       spellCheck={false}
                       value={password}
@@ -324,7 +324,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               >
                 <div>
                   <h2 className="font-display text-xl font-bold text-slate-900">
-                    Créer votre compte VELORA
+                    Créer votre compte MOSAIK
                   </h2>
                   <p className="mt-0.5 text-xs text-slate-500">
                     Votre profil est enregistré durablement sur la plateforme.

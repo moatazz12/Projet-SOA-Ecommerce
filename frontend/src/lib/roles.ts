@@ -10,6 +10,7 @@ export interface DemoAccountProfile {
   desc: string;
   badgeClass: string;
   ringClass: string;
+  btnClass: string;
 }
 
 export const DEMO_ACCOUNTS: DemoAccountProfile[] = [
@@ -20,9 +21,10 @@ export const DEMO_ACCOUNTS: DemoAccountProfile[] = [
     shortRole: 'CLIENT',
     label: 'Client Acheteur',
     spaceLabel: 'Boutique & Panier',
-    desc: 'Parcourir le catalogue 3D, remplir votre panier, commander et suivre vos livraisons.',
+    desc: 'Parcourir le catalogue 3D, remplir votre panier, commander et suivre vos achats.',
     badgeClass: 'border-emerald-200 bg-emerald-50 text-emerald-700',
     ringClass: 'hover:border-emerald-300 hover:bg-emerald-50/40',
+    btnClass: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-emeraldSoft hover:brightness-105',
   },
   {
     username: 'seller',
@@ -30,10 +32,11 @@ export const DEMO_ACCOUNTS: DemoAccountProfile[] = [
     role: 'ROLE_SELLER',
     shortRole: 'SELLER',
     label: 'Vendeur Boutique',
-    spaceLabel: 'Espace Vendeur',
-    desc: 'Publier vos produits, ajuster les prix, réapprovisionner le stock et suivre les ventes.',
+    spaceLabel: 'Ma Boutique',
+    desc: 'Publier vos produits, ajuster les prix, réapprovisionner le stock et suivre vos ventes.',
     badgeClass: 'border-sky-200 bg-sky-50 text-sky-700',
     ringClass: 'hover:border-sky-300 hover:bg-sky-50/40',
+    btnClass: 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sm hover:brightness-105',
   },
   {
     username: 'admin',
@@ -41,10 +44,11 @@ export const DEMO_ACCOUNTS: DemoAccountProfile[] = [
     role: 'ROLE_ADMIN',
     shortRole: 'ADMIN',
     label: 'Administrateur',
-    spaceLabel: 'Cockpit Plateforme',
+    spaceLabel: 'Supervision',
     desc: 'Supervision temps réel, catalogue complet, Lab SAGA/Resilience4j et Sécurité JWT.',
     badgeClass: 'border-indigo-200 bg-indigo-50 text-indigo-700',
     ringClass: 'hover:border-indigo-300 hover:bg-indigo-50/40',
+    btnClass: 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-brand hover:brightness-105',
   },
 ];
 
@@ -72,10 +76,11 @@ const VENDOR_DISPLAY_NAMES: Record<string, string> = {
   'seller-nordic': 'Nordic Acoustics',
   'seller-kinetix': 'Kinetix Lab',
   'seller-lumiere': 'Maison Lumière',
+  'seller-atelier': 'Atelier Nord',
 };
 
 export function formatVendorName(sellerId?: string): string {
-  if (!sellerId) return 'Vendeur Vérifié';
+  if (!sellerId) return 'Boutique Partenaire';
   if (VENDOR_DISPLAY_NAMES[sellerId]) return VENDOR_DISPLAY_NAMES[sellerId];
   return sellerId
     .replace(/^seller[-_]?/i, '')
@@ -94,6 +99,27 @@ export const INITIAL_SEED_PRODUCTS = [
     category: 'Informatique',
   },
   {
+    name: 'Asus ZenBook Pro Dual Screen',
+    price: 1899.0,
+    stock: 12,
+    sellerId: 'seller-novatech',
+    category: 'Informatique',
+  },
+  {
+    name: 'iPad Mini Starlight Studio',
+    price: 649.0,
+    stock: 24,
+    sellerId: 'seller-novatech',
+    category: 'Informatique',
+  },
+  {
+    name: 'Smartphone Nova 15 Pro Titanium',
+    price: 1099.0,
+    stock: 21,
+    sellerId: 'seller-atelier',
+    category: 'Smartphones',
+  },
+  {
     name: 'Casque Studio Aura Pearl ANC',
     price: 389.0,
     stock: 26,
@@ -101,17 +127,66 @@ export const INITIAL_SEED_PRODUCTS = [
     category: 'Audio',
   },
   {
-    name: 'Montre Connectée Titanium Ultra',
+    name: 'Casque AirPods Max Silver',
+    price: 579.0,
+    stock: 14,
+    sellerId: 'seller-nordic',
+    category: 'Audio',
+  },
+  {
+    name: 'Ecouteurs Sans-Fil Crystal Pods',
+    price: 199.0,
+    stock: 40,
+    sellerId: 'seller-nordic',
+    category: 'Audio',
+  },
+  {
+    name: 'Montre Connectee Titanium Ultra',
     price: 479.0,
     stock: 22,
     sellerId: 'seller-kinetix',
     category: 'Accessoires',
   },
   {
-    name: 'Enceinte Sculpturale Lumina Oak',
+    name: 'Montre Automatique Acier Prestige',
+    price: 689.0,
+    stock: 10,
+    sellerId: 'seller-atelier',
+    category: 'Accessoires',
+  },
+  {
+    name: 'Station Charge Sans-Fil AirPower',
+    price: 129.0,
+    stock: 35,
+    sellerId: 'seller-novatech',
+    category: 'Accessoires',
+  },
+  {
+    name: 'Enceinte Sculpturale Lumina',
     price: 299.0,
     stock: 15,
     sellerId: 'seller-lumiere',
+    category: 'Maison',
+  },
+  {
+    name: 'Enceinte Connectee Echo Studio',
+    price: 249.0,
+    stock: 19,
+    sellerId: 'seller-lumiere',
+    category: 'Maison',
+  },
+  {
+    name: 'Lampe Ambiance Verre Givre Halo',
+    price: 149.0,
+    stock: 20,
+    sellerId: 'seller-lumiere',
+    category: 'Maison',
+  },
+  {
+    name: 'Vase Design Botanique Nordique',
+    price: 89.0,
+    stock: 28,
+    sellerId: 'seller-atelier',
     category: 'Maison',
   },
   {
@@ -122,24 +197,10 @@ export const INITIAL_SEED_PRODUCTS = [
     category: 'Mode',
   },
   {
-    name: 'Clavier Mécanique Aluminium Pro',
-    price: 169.0,
-    stock: 28,
-    sellerId: 'seller-novatech',
-    category: 'Informatique',
-  },
-  {
-    name: 'Écouteurs Sans-Fil Crystal Pods',
-    price: 199.0,
-    stock: 40,
-    sellerId: 'seller-nordic',
-    category: 'Audio',
-  },
-  {
-    name: 'Lampe Ambiance Verre Givré Halo',
-    price: 149.0,
-    stock: 20,
-    sellerId: 'seller-lumiere',
-    category: 'Maison',
+    name: 'Sneaker Heritage Edition Limitee',
+    price: 269.0,
+    stock: 18,
+    sellerId: 'seller-kinetix',
+    category: 'Mode',
   },
 ];

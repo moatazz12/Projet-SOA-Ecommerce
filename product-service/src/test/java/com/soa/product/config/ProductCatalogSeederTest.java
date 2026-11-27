@@ -19,7 +19,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-@DisplayName("ProductCatalogSeeder - initialisation du catalogue multi-vendeurs")
+@DisplayName("ProductCatalogSeeder - initialisation du catalogue multi-vendeurs MOSAIK")
 class ProductCatalogSeederTest {
 
     @Mock
@@ -29,7 +29,7 @@ class ProductCatalogSeederTest {
     private ProductCatalogSeeder seeder;
 
     @Test
-    @DisplayName("Insère 8 produits multi-vendeurs lorsque la base est vide")
+    @DisplayName("Insère 16 produits multi-vendeurs lorsque la base est vide")
     @SuppressWarnings("unchecked")
     void shouldSeedCatalogWhenRepositoryIsEmpty() {
         when(productRepository.count()).thenReturn(0L);
@@ -39,10 +39,16 @@ class ProductCatalogSeederTest {
         ArgumentCaptor<List<Product>> captor = ArgumentCaptor.forClass(List.class);
         verify(productRepository).saveAll(captor.capture());
         List<Product> seeded = captor.getValue();
-        assertThat(seeded).hasSize(8);
+        assertThat(seeded).hasSize(16);
         assertThat(seeded)
                 .extracting(Product::getSellerId)
-                .contains("seller-novatech", "seller-nordic", "seller-kinetix", "seller-lumiere");
+                .contains(
+                        "seller-novatech",
+                        "seller-nordic",
+                        "seller-kinetix",
+                        "seller-lumiere",
+                        "seller-atelier"
+                );
     }
 
     @Test

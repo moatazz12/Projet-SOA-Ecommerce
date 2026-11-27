@@ -12,8 +12,8 @@ import type {
   ResilienceStatus,
 } from '../types/soa';
 
-const STORAGE_BASE_URL_KEY = 'aetheria_soa_api_base';
-const STORAGE_SESSION_KEY = 'aetheria_soa_jwt_session';
+const STORAGE_BASE_URL_KEY = 'mosaik_soa_api_base';
+const STORAGE_SESSION_KEY = 'mosaik_soa_jwt_session';
 
 export function getStoredApiBaseUrl(): string {
   try {

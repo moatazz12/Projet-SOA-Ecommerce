@@ -153,7 +153,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {products.length < 8 && (
+          {products.length < 16 && (
             <button
               onClick={() => void onSeedCatalog()}
               disabled={seedingCatalog}
@@ -164,7 +164,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               ) : (
                 <Sparkles className="h-3.5 w-3.5" />
               )}
-              <span>Compléter Catalogue (8 produits)</span>
+              <span>Compléter Catalogue (16 articles)</span>
             </button>
           )}
 

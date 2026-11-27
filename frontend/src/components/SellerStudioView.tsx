@@ -78,7 +78,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
         <div>
           <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
             <Store className="h-3.5 w-3.5" />
-            <span>Portail Vendeur VELORA · {formatVendorName(defaultSellerId)}</span>
+            <span>Portail Vendeur MOSAIK · {formatVendorName(defaultSellerId)}</span>
           </div>
           <h1 className="font-display text-2xl font-bold text-slate-900">
             Gestion de votre Boutique & Stocks

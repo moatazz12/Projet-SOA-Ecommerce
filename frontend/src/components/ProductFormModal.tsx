@@ -12,8 +12,8 @@ interface ProductFormModalProps {
   onSubmit: (payload: ProductPayload, editId?: number | string) => Promise<void>;
 }
 
-const SUGGESTED_CATEGORIES = ['Informatique', 'Audio', 'Accessoires', 'Maison', 'Mode'];
-const SUGGESTED_SELLERS = ['seller-novatech', 'seller-nordic', 'seller-kinetix', 'seller-lumiere'];
+const SUGGESTED_CATEGORIES = ['Informatique', 'Smartphones', 'Audio', 'Accessoires', 'Maison', 'Mode'];
+const SUGGESTED_SELLERS = ['seller-novatech', 'seller-nordic', 'seller-kinetix', 'seller-lumiere', 'seller-atelier'];
 
 export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   open,

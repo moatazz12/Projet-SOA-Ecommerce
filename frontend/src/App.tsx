@@ -260,7 +260,7 @@ export const App: React.FC = () => {
         ? 'Accès administrateur activé.'
         : nextRole === 'SELLER'
         ? 'Votre espace boutique est prêt.'
-        : 'Bon shopping sur VELORA Market !'
+        : 'Bon shopping sur MOSAIK Market !'
     );
   };
 
@@ -281,7 +281,7 @@ export const App: React.FC = () => {
     setResilienceStatus(null);
     setCart([]);
     setCartDrawerOpen(false);
-    pushToast('info', 'Déconnexion réussie', 'À très bientôt sur VELORA Market.');
+    pushToast('info', 'Déconnexion réussie', 'À très bientôt sur MOSAIK Market.');
   };
 
   const handleAddToCart = (product: Product) => {
@@ -599,7 +599,7 @@ export const App: React.FC = () => {
       <footer className="mt-14 border-t border-slate-200 bg-white/80 py-6">
         <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:px-6 lg:px-10 xl:px-12">
           <span className="font-semibold text-slate-700">
-            © 2026 VELORA — Marketplace Multi-Vendeurs
+            © 2026 MOSAIK Market — Conçu par Moataz, Yassine, Mahdi, Ons R., Slim, Ons Y. & Melek
           </span>
           <span className="text-slate-500">
             {userRole === 'ADMIN'
