@@ -11,27 +11,27 @@ interface ToastContainerProps {
 const TONE_MAP = {
   success: {
     icon: CheckCircle2,
-    border: 'border-emerald-500/35',
-    iconColor: 'text-emerald-400',
-    glow: 'from-emerald-500/15',
+    border: 'border-emerald-200',
+    iconColor: 'text-emerald-600',
+    bar: 'bg-emerald-500',
   },
   error: {
     icon: XCircle,
-    border: 'border-rose-500/35',
-    iconColor: 'text-rose-400',
-    glow: 'from-rose-500/15',
+    border: 'border-rose-200',
+    iconColor: 'text-rose-600',
+    bar: 'bg-rose-500',
   },
   warning: {
     icon: AlertTriangle,
-    border: 'border-amber-500/35',
-    iconColor: 'text-amber-400',
-    glow: 'from-amber-500/15',
+    border: 'border-amber-200',
+    iconColor: 'text-amber-600',
+    bar: 'bg-amber-500',
   },
   info: {
     icon: Info,
-    border: 'border-cyan-500/35',
-    iconColor: 'text-cyan-400',
-    glow: 'from-cyan-500/15',
+    border: 'border-indigo-200',
+    iconColor: 'text-indigo-600',
+    bar: 'bg-indigo-500',
   },
 };
 
@@ -50,20 +50,20 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onDismis
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.95 }}
               transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-              className={`pointer-events-auto relative overflow-hidden rounded-xl border ${t.border} bg-[#0D1322]/95 p-3.5 shadow-2xl backdrop-blur-xl`}
+              className={`pointer-events-auto relative overflow-hidden rounded-2xl border ${t.border} bg-white/95 p-3.5 shadow-elevated backdrop-blur-xl`}
             >
-              <div className={`pointer-events-none absolute inset-0 bg-gradient-to-r ${t.glow} to-transparent opacity-60`} />
-              <div className="relative flex items-start gap-3">
+              <div className={`absolute inset-y-0 left-0 w-1 ${t.bar}`} />
+              <div className="flex items-start gap-3 pl-1.5">
                 <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${t.iconColor}`} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-white">{toast.title}</p>
+                  <p className="text-sm font-semibold text-slate-900">{toast.title}</p>
                   {toast.description && (
-                    <p className="mt-0.5 text-xs leading-relaxed text-slate-300">{toast.description}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{toast.description}</p>
                   )}
                 </div>
                 <button
                   onClick={() => onDismiss(toast.id)}
-                  className="rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                  className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                   aria-label="Fermer"
                 >
                   <X className="h-4 w-4" />

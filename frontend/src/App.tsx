@@ -1,9 +1,12 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { LoginPage } from './components/LoginPage';
 import { Navbar } from './components/Navbar';
 import { HeroBanner } from './components/HeroBanner';
-import { AuthModal } from './components/AuthModal';
 import { CatalogView, type CatalogProtocolMode } from './components/CatalogView';
+import { SellerStudioView } from './components/SellerStudioView';
+import { ClientOrdersView } from './components/ClientOrdersView';
+import { CartDrawer } from './components/CartDrawer';
 import { ProductFormModal } from './components/ProductFormModal';
 import { SagaCheckoutView } from './components/SagaCheckoutView';
 import { DashboardView } from './components/DashboardView';
@@ -16,10 +19,16 @@ import {
   setStoredSession,
   soaApi,
 } from './lib/api';
+import {
+  extractUserRole,
+  getDefaultTabForRole,
+  INITIAL_SEED_PRODUCTS,
+} from './lib/roles';
 import type {
   ActiveTab,
   ApiCallResult,
   AuthSession,
+  CartItem,
   GatewayHealth,
   GraphQLProductField,
   NotificationItem,
@@ -31,14 +40,19 @@ import type {
 } from './types/soa';
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('catalog');
   const [apiBaseUrl, setApiBaseUrl] = useState<string>(() => getStoredApiBaseUrl());
   const [session, setSession] = useState<AuthSession | null>(() => getStoredSession());
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() =>
+    session ? getDefaultTabForRole(extractUserRole(session.role)) : 'store'
+  );
 
-  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+
   const [productModalOpen, setProductModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [savingProduct, setSavingProduct] = useState(false);
+  const [seedingCatalog, setSeedingCatalog] = useState(false);
 
   const [catalogMode, setCatalogMode] = useState<CatalogProtocolMode>('REST');
   const [gqlFields, setGqlFields] = useState<GraphQLProductField[]>([
@@ -66,13 +80,15 @@ export const App: React.FC = () => {
   const [preselectedProductId, setPreselectedProductId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
+  const userRole = extractUserRole(session?.role);
+
   const pushToast = useCallback(
     (tone: ToastItem['tone'], title: string, description?: string) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       setToasts((prev) => [...prev.slice(-3), { id, tone, title, description }]);
       window.setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 4600);
+      }, 4500);
     },
     []
   );
@@ -127,7 +143,7 @@ export const App: React.FC = () => {
       pushToast(
         'info',
         'Benchmark REST vs GraphQL mesuré',
-        `REST: ${restRes.bytes} B (${restRes.elapsedMs}ms) vs GraphQL: ${gqlRes.bytes} B (${gqlRes.elapsedMs}ms)${
+        `REST : ${restRes.bytes} B (${restRes.elapsedMs}ms) vs GraphQL : ${gqlRes.bytes} B (${gqlRes.elapsedMs}ms)${
           diff > 0 ? ` — ${diff} B économisés` : ''
         }.`
       );
@@ -161,20 +177,20 @@ export const App: React.FC = () => {
     setRefreshingDashboard(false);
   }, [apiBaseUrl, session?.token]);
 
-  // Initial load & reload on baseUrl/session changes
   useEffect(() => {
-    void fetchProducts();
     void fetchObservabilityData();
-  }, [fetchProducts, fetchObservabilityData]);
+    if (session?.token) {
+      void fetchProducts();
+    }
+  }, [fetchObservabilityData, fetchProducts, session?.token]);
 
-  // Real-time auto-polling for observability
   useEffect(() => {
-    if (!autoRefresh) return;
+    if (!autoRefresh || !session?.token) return;
     const id = window.setInterval(() => {
       void fetchObservabilityData();
     }, 5000);
     return () => window.clearInterval(id);
-  }, [autoRefresh, fetchObservabilityData]);
+  }, [autoRefresh, fetchObservabilityData, session?.token]);
 
   const handleApiBaseUrlChange = (url: string) => {
     setApiBaseUrl(url);
@@ -186,9 +202,29 @@ export const App: React.FC = () => {
     );
   };
 
-  const handleAuthenticated = (newSession: AuthSession) => {
+  const applyAuthenticatedSession = (newSession: AuthSession, redirectByRole: boolean) => {
     setSession(newSession);
     setStoredSession(newSession);
+    const nextRole = extractUserRole(newSession.role);
+    if (redirectByRole) {
+      setActiveTab(getDefaultTabForRole(nextRole));
+    }
+    pushToast(
+      'success',
+      `Bienvenue ${newSession.username}`,
+      `Redirigé vers votre espace ${
+        nextRole === 'ADMIN' ? 'Administrateur' : nextRole === 'SELLER' ? 'Vendeur' : 'Boutique Client'
+      }.`
+    );
+  };
+
+  const handleSwitchAccount = async (username: string, password: string) => {
+    const res = await soaApi.login(username, password, apiBaseUrl);
+    if (res.ok && res.data?.token) {
+      applyAuthenticatedSession({ ...res.data, issuedAt: Date.now() }, true);
+    } else {
+      pushToast('error', 'Impossible de changer de compte', `HTTP ${res.status}`);
+    }
   };
 
   const handleLogout = () => {
@@ -197,25 +233,48 @@ export const App: React.FC = () => {
     setOrders([]);
     setNotifications([]);
     setResilienceStatus(null);
-    pushToast('info', 'Session JWT révoquée', 'Les routes protégées renverront désormais HTTP 401.');
+    setCart([]);
+    setCartDrawerOpen(false);
+    pushToast('info', 'Déconnexion réussie', 'Votre session JWT a été fermée proprement.');
+  };
+
+  const handleAddToCart = (product: Product) => {
+    setCart((prev) => {
+      const existing = prev.find((i) => String(i.product.id) === String(product.id));
+      if (existing) {
+        return prev.map((i) =>
+          String(i.product.id) === String(product.id)
+            ? { ...i, product, quantity: i.quantity + 1 }
+            : i
+        );
+      }
+      return [...prev, { product, quantity: 1 }];
+    });
+    pushToast('success', 'Ajouté au panier', `${product.name ?? `Produit #${product.id}`}`);
+  };
+
+  const handleUpdateCartQty = (productId: number | string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((item) =>
+          String(item.product.id) === String(productId)
+            ? { ...item, quantity: item.quantity + delta }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  const handleRemoveCartItem = (productId: number | string) => {
+    setCart((prev) => prev.filter((item) => String(item.product.id) !== String(productId)));
   };
 
   const handleOpenCreateProduct = () => {
-    if (!session) {
-      pushToast('warning', 'Connexion JWT requise', 'POST /api/v1/products est protégé par la Gateway.');
-      setAuthModalOpen(true);
-      return;
-    }
     setEditingProduct(null);
     setProductModalOpen(true);
   };
 
   const handleOpenEditProduct = (product: Product) => {
-    if (!session) {
-      pushToast('warning', 'Connexion JWT requise', 'PUT /api/v1/products/{id} exige un Bearer token.');
-      setAuthModalOpen(true);
-      return;
-    }
     setEditingProduct(product);
     setProductModalOpen(true);
   };
@@ -233,28 +292,24 @@ export const App: React.FC = () => {
       setProductModalOpen(false);
       pushToast(
         'success',
-        editId !== undefined ? `Produit #${editId} mis à jour` : 'Produit créé avec succès',
-        `Cache Redis invalidé automatiquement (${res.elapsedMs} ms).`
+        editId !== undefined ? `Produit #${editId} mis à jour` : 'Produit publié avec succès',
+        `Cache Redis synchronisé (${res.elapsedMs} ms).`
       );
       await fetchProducts();
     } else {
       pushToast(
         'error',
         `Erreur HTTP ${res.status}`,
-        String(res.errorBody?.message ?? 'Échec lors de la sauvegarde du produit.')
+        String(res.errorBody?.message ?? 'Échec lors de la sauvegarde.')
       );
     }
   };
 
   const handleDeleteProduct = async (product: Product) => {
-    if (!session) {
-      pushToast('warning', 'Connexion JWT requise', 'DELETE /api/v1/products/{id} exige un Bearer token.');
-      setAuthModalOpen(true);
-      return;
-    }
+    if (!session) return;
     const res = await soaApi.deleteProduct(product.id, apiBaseUrl, session.token);
     if (res.ok) {
-      pushToast('success', `Produit #${product.id} supprimé`, 'Catalogue et cache Redis synchronisés.');
+      pushToast('success', `Produit #${product.id} supprimé`, 'Catalogue mis à jour.');
       await fetchProducts();
     } else {
       pushToast(
@@ -263,6 +318,48 @@ export const App: React.FC = () => {
         String(res.errorBody?.message ?? 'Erreur lors de la suppression.')
       );
     }
+  };
+
+  const handleQuickRestock = async (product: Product, addQty: number) => {
+    if (!session) return;
+    const res = await soaApi.updateProduct(
+      product.id,
+      {
+        name: product.name ?? `Produit #${product.id}`,
+        price: product.price ?? 0,
+        stock: (product.stock ?? 0) + addQty,
+        sellerId: product.sellerId ?? 'seller-novatech',
+        category: product.category ?? 'Informatique',
+      },
+      apiBaseUrl,
+      session.token
+    );
+    if (res.ok) {
+      pushToast('success', `+${addQty} unités ajoutées`, `${product.name} réapprovisionné.`);
+      await fetchProducts();
+    } else {
+      pushToast('error', `Erreur réapprovisionnement (HTTP ${res.status})`);
+    }
+  };
+
+  const handleSeedCatalog = async () => {
+    if (!session) return;
+    setSeedingCatalog(true);
+    const existingNames = new Set(products.map((p) => (p.name ?? '').toLowerCase()));
+    let added = 0;
+    for (const item of INITIAL_SEED_PRODUCTS) {
+      if (!existingNames.has(item.name.toLowerCase())) {
+        const res = await soaApi.createProduct(item, apiBaseUrl, session.token);
+        if (res.ok) added++;
+      }
+    }
+    setSeedingCatalog(false);
+    await fetchProducts();
+    pushToast(
+      'success',
+      'Catalogue complété',
+      added > 0 ? `${added} nouveau(x) produit(s) multi-vendeurs ajoutés.` : 'Catalogue déjà complet.'
+    );
   };
 
   const handleOrderProduct = (product: Product) => {
@@ -279,59 +376,91 @@ export const App: React.FC = () => {
     setGqlFields(fields);
     if (catalogMode === 'GraphQL') {
       void fetchProducts('GraphQL', fields);
-    } else {
-      void soaApi.getProductsGraphQL(fields, apiBaseUrl, session?.token).then(setGqlTelemetry);
+    } else if (session?.token) {
+      void soaApi.getProductsGraphQL(fields, apiBaseUrl, session.token).then(setGqlTelemetry);
     }
   };
 
   const handleOrderExecuted = async () => {
-    // Always fetch fresh REST stock + observability data so stock delta is immediately accurate
     await Promise.all([fetchProducts('REST'), fetchObservabilityData()]);
     if (catalogMode === 'GraphQL') {
       await fetchProducts('GraphQL', gqlFields);
     }
   };
 
+  const sellersCount = useMemo(() => {
+    const s = new Set<string>();
+    products.forEach((p) => {
+      if (p.sellerId) s.add(p.sellerId);
+    });
+    return s.size;
+  }, [products]);
+
+  const cartCount = useMemo(
+    () => cart.reduce((sum, item) => sum + item.quantity, 0),
+    [cart]
+  );
+
+  // Auth Gate: Mandatory Login Screen on first entry
+  if (!session) {
+    return (
+      <>
+        <LoginPage
+          apiBaseUrl={apiBaseUrl}
+          gatewayOnline={gatewayOnline}
+          onApiBaseUrlChange={handleApiBaseUrlChange}
+          onAuthenticated={(s) => applyAuthenticatedSession(s, true)}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#070B14] text-slate-100">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
       <Navbar
         activeTab={activeTab}
         onTabChange={setActiveTab}
         session={session}
+        cartCount={cartCount}
         gatewayOnline={gatewayOnline}
         apiBaseUrl={apiBaseUrl}
         onApiBaseUrlChange={handleApiBaseUrlChange}
-        onOpenAuthModal={() => setAuthModalOpen(true)}
+        onOpenCart={() => setCartDrawerOpen(true)}
+        onSwitchAccount={handleSwitchAccount}
         onLogout={handleLogout}
       />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        {activeTab === 'catalog' && (
+        {activeTab === 'store' && (
           <HeroBanner
+            role={userRole}
             productsCount={products.length}
+            sellersCount={sellersCount}
             ordersCount={orders.length}
-            circuitBreakerState={resilienceStatus?.circuitBreaker.state ?? 'CLOSED'}
             onNavigate={setActiveTab}
+            onOpenCart={() => setCartDrawerOpen(true)}
+            onCreateProduct={handleOpenCreateProduct}
           />
         )}
 
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
           >
-            {activeTab === 'catalog' && (
+            {activeTab === 'store' && (
               <CatalogView
+                role={userRole}
                 products={products}
                 loading={loadingProducts}
                 mode={catalogMode}
                 gqlFields={gqlFields}
                 restTelemetry={restTelemetry}
                 gqlTelemetry={gqlTelemetry}
-                isAuthenticated={Boolean(session)}
                 onModeChange={handleCatalogModeChange}
                 onGqlFieldsChange={handleGqlFieldsChange}
                 onRefresh={() => void fetchProducts()}
@@ -339,7 +468,30 @@ export const App: React.FC = () => {
                 onCreateClick={handleOpenCreateProduct}
                 onEditClick={handleOpenEditProduct}
                 onDeleteClick={(p) => void handleDeleteProduct(p)}
+                onAddToCart={handleAddToCart}
                 onOrderProduct={handleOrderProduct}
+              />
+            )}
+
+            {activeTab === 'seller-studio' && (
+              <SellerStudioView
+                products={products}
+                onCreateClick={handleOpenCreateProduct}
+                onEditClick={handleOpenEditProduct}
+                onDeleteClick={(p) => void handleDeleteProduct(p)}
+                onQuickRestock={handleQuickRestock}
+              />
+            )}
+
+            {(activeTab === 'orders' || activeTab === 'notifications') && (
+              <ClientOrdersView
+                section={activeTab}
+                orders={orders}
+                notifications={notifications}
+                products={products}
+                refreshing={refreshingDashboard}
+                onRefresh={() => void fetchObservabilityData()}
+                onGoToStore={() => setActiveTab('store')}
               />
             )}
 
@@ -350,7 +502,6 @@ export const App: React.FC = () => {
                 session={session}
                 apiBaseUrl={apiBaseUrl}
                 resilienceStatus={resilienceStatus}
-                onOpenAuthModal={() => setAuthModalOpen(true)}
                 onOrderExecuted={handleOrderExecuted}
                 onNotify={pushToast}
               />
@@ -363,12 +514,12 @@ export const App: React.FC = () => {
                 notifications={notifications}
                 resilienceStatus={resilienceStatus}
                 gatewayHealth={gatewayHealth}
-                session={session}
                 autoRefresh={autoRefresh}
                 refreshing={refreshingDashboard}
+                seedingCatalog={seedingCatalog}
                 onToggleAutoRefresh={() => setAutoRefresh((v) => !v)}
                 onManualRefresh={() => void fetchObservabilityData()}
-                onOpenAuthModal={() => setAuthModalOpen(true)}
+                onSeedCatalog={handleSeedCatalog}
               />
             )}
 
@@ -376,7 +527,7 @@ export const App: React.FC = () => {
               <SecurityLabView
                 session={session}
                 apiBaseUrl={apiBaseUrl}
-                onAuthenticated={handleAuthenticated}
+                onAuthenticated={(s) => applyAuthenticatedSession(s, false)}
                 onLogout={handleLogout}
                 onNotify={pushToast}
               />
@@ -385,25 +536,28 @@ export const App: React.FC = () => {
         </AnimatePresence>
       </main>
 
-      <footer className="mt-14 border-t border-white/[0.06] py-6">
+      <footer className="mt-14 border-t border-slate-200 bg-white/70 py-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:px-6 lg:px-8">
-          <span className="font-mono">
-            AETHERIA SOA · Spring Boot 3.3 · React 18 + Vite + Tailwind + Framer Motion
+          <span className="font-medium">
+            AETHERIA Market · Plateforme E-Commerce Multi-Vendeurs
           </span>
-          <span className="font-mono">
-            REST · GraphQL · gRPC · SOAP · RabbitMQ · Redis · JWT · Resilience4j
+          <span className="font-mono text-[11px] text-slate-400">
+            Spring Boot 3.3 · React 18 + Vite · REST · GraphQL · gRPC · SOAP · RabbitMQ · JWT
           </span>
         </div>
       </footer>
 
-      <AuthModal
-        open={authModalOpen}
+      <CartDrawer
+        open={cartDrawerOpen}
+        items={cart}
+        session={session}
         apiBaseUrl={apiBaseUrl}
-        onClose={() => setAuthModalOpen(false)}
-        onAuthenticated={(s) => {
-          handleAuthenticated(s);
-          pushToast('success', `Bienvenue ${s.username}`, `Jeton JWT actif (${s.role}).`);
-        }}
+        onClose={() => setCartDrawerOpen(false)}
+        onUpdateQty={handleUpdateCartQty}
+        onRemoveItem={handleRemoveCartItem}
+        onClearCart={() => setCart([])}
+        onCheckoutDone={handleOrderExecuted}
+        onNotify={pushToast}
       />
 
       <ProductFormModal

@@ -12,6 +12,8 @@ import {
   RefreshCw,
   Search,
   ShoppingBag,
+  ShoppingCart,
+  SlidersHorizontal,
   Sparkles,
   Square,
   Store,
@@ -22,7 +24,8 @@ import { Tilt3DCard } from './ui/Tilt3DCard';
 import { ProductArtwork3D } from './ui/ProductArtwork3D';
 import { ProtocolBadge } from './ui/ProtocolBadge';
 import { buildProductsGraphQLQuery } from '../lib/api';
-import type { ApiCallResult, GraphQLProductField, Product } from '../types/soa';
+import { formatVendorName } from '../lib/roles';
+import type { ApiCallResult, GraphQLProductField, Product, UserRole } from '../types/soa';
 
 export type CatalogProtocolMode = 'REST' | 'GraphQL';
 
@@ -45,13 +48,13 @@ function safePrettyJson(raw?: string): string {
 }
 
 interface CatalogViewProps {
+  role: UserRole;
   products: Product[];
   loading: boolean;
   mode: CatalogProtocolMode;
   gqlFields: GraphQLProductField[];
   restTelemetry: ApiCallResult<Product[]> | null;
   gqlTelemetry: ApiCallResult<unknown> | null;
-  isAuthenticated: boolean;
   onModeChange: (mode: CatalogProtocolMode) => void;
   onGqlFieldsChange: (fields: GraphQLProductField[]) => void;
   onRefresh: () => void;
@@ -59,17 +62,18 @@ interface CatalogViewProps {
   onCreateClick: () => void;
   onEditClick: (product: Product) => void;
   onDeleteClick: (product: Product) => void;
+  onAddToCart: (product: Product) => void;
   onOrderProduct: (product: Product) => void;
 }
 
 export const CatalogView: React.FC<CatalogViewProps> = ({
+  role,
   products,
   loading,
   mode,
   gqlFields,
   restTelemetry,
   gqlTelemetry,
-  isAuthenticated,
   onModeChange,
   onGqlFieldsChange,
   onRefresh,
@@ -77,13 +81,17 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   onCreateClick,
   onEditClick,
   onDeleteClick,
+  onAddToCart,
   onOrderProduct,
 }) => {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedSeller, setSelectedSeller] = useState<string>('ALL');
   const [inStockOnly, setInStockOnly] = useState(false);
+  const [showTechPanel, setShowTechPanel] = useState(role === 'ADMIN');
   const [showRawPayloads, setShowRawPayloads] = useState(false);
+
+  const canManageCatalog = role === 'ADMIN' || role === 'SELLER';
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -110,9 +118,10 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       if (q) {
         const matchName = (p.name ?? '').toLowerCase().includes(q);
         const matchSeller = (p.sellerId ?? '').toLowerCase().includes(q);
+        const matchVendor = formatVendorName(p.sellerId).toLowerCase().includes(q);
         const matchCat = (p.category ?? '').toLowerCase().includes(q);
         const matchId = String(p.id).toLowerCase().includes(q);
-        return matchName || matchSeller || matchCat || matchId;
+        return matchName || matchSeller || matchVendor || matchCat || matchId;
       }
       return true;
     });
@@ -138,246 +147,283 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Protocol Switcher & Anti Over-Fetching Cockpit */}
-      <div className="obsidian-glass rounded-3xl p-5 sm:p-6">
+      {/* Header Bar + Optional Technical REST/GraphQL Toggle */}
+      <div className="surface-card rounded-3xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="font-display text-xl font-bold text-white">
+              <h2 className="font-display text-xl font-bold text-slate-900">
                 Catalogue Multi-Vendeurs
               </h2>
-              <ProtocolBadge protocol={mode === 'REST' ? 'REST' : 'GraphQL'} pulse />
-              <ProtocolBadge protocol="Redis" />
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600">
+                {filteredProducts.length} / {products.length} articles
+              </span>
+              {showTechPanel && <ProtocolBadge protocol={mode === 'REST' ? 'REST' : 'GraphQL'} pulse />}
             </div>
-            <p className="mt-1 text-xs text-slate-400">
-              Basculez en direct entre <code className="text-indigo-300">GET /api/v1/products</code> (cache Redis) et{' '}
-              <code className="text-fuchsia-300">POST /graphql</code> pour démontrer l’anti over-fetching au jury.
+            <p className="mt-1 text-xs text-slate-500">
+              {role === 'CLIENT'
+                ? 'Produits authentifiés issus de nos boutiques partenaires, mis à jour en temps réel.'
+                : 'Basculez entre REST (/api/v1/products) et GraphQL (/graphql) ou gérez le catalogue multi-vendeurs.'}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Animated REST <-> GraphQL Switch */}
-            <div className="flex items-center rounded-full border border-white/10 bg-[#070B14] p-1">
-              {(['REST', 'GraphQL'] as CatalogProtocolMode[]).map((m) => {
-                const active = mode === m;
-                return (
-                  <button
-                    key={m}
-                    onClick={() => onModeChange(m)}
-                    className={`relative rounded-full px-4 py-1.5 font-mono text-xs font-semibold transition-colors ${
-                      active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="catalogProtocolPill"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className={`absolute inset-0 rounded-full ${
-                          m === 'REST'
-                            ? 'bg-gradient-to-r from-indigo-600 to-blue-600 shadow-glowIndigo'
-                            : 'bg-gradient-to-r from-fuchsia-600 to-indigo-600'
-                        }`}
-                      />
-                    )}
-                    <span className="relative z-10">{m === 'REST' ? 'Mode REST' : 'Mode GraphQL'}</span>
-                  </button>
-                );
-              })}
-            </div>
-
+          <div className="flex flex-wrap items-center gap-2">
             <button
-              onClick={onCompareBoth}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/30 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/20"
-              title="Exécuter REST et GraphQL côte à côte"
+              onClick={() => setShowTechPanel((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                showTechPanel
+                  ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700'
+              }`}
+              title="Afficher le comparateur technique REST vs GraphQL"
             >
-              <Gauge className="h-3.5 w-3.5" />
-              <span>Benchmark Live</span>
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span>{showTechPanel ? 'Masquer Mode REST / GraphQL' : 'Mode Technique REST ↔ GraphQL'}</span>
             </button>
 
             <button
               onClick={onRefresh}
               disabled={loading}
-              className="rounded-xl border border-white/10 bg-white/[0.04] p-2 text-slate-300 transition hover:border-white/20 hover:text-white"
-              title="Rafraîchir"
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
+              title="Rafraîchir le catalogue"
             >
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin text-cyan-400' : ''}`} />
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin text-indigo-600' : ''}`} />
             </button>
 
-            <button
-              onClick={onCreateClick}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 px-3.5 py-2 text-xs font-semibold text-white shadow-glowIndigo transition hover:brightness-110"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Nouveau Produit</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Live Anti Over-Fetching Inspector */}
-        <div className="mt-5 grid gap-4 rounded-2xl border border-white/[0.07] bg-[#070B14]/85 p-4 lg:grid-cols-12">
-          {/* Selectable GraphQL fields */}
-          <div className="lg:col-span-5">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-fuchsia-300">
-                <Sparkles className="h-3.5 w-3.5" />
-                Projection GraphQL ({gqlFields.length}/6 champs)
-              </span>
-              <div className="flex gap-1.5">
-                <button
-                  onClick={() => onGqlFieldsChange(['id', 'name', 'price'])}
-                  className="rounded-md border border-fuchsia-400/30 bg-fuchsia-500/10 px-2 py-0.5 font-mono text-[10px] text-fuchsia-200 hover:bg-fuchsia-500/20"
-                >
-                  Léger (3)
-                </button>
-                <button
-                  onClick={() =>
-                    onGqlFieldsChange(['id', 'name', 'price', 'stock', 'sellerId', 'category'])
-                  }
-                  className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-slate-300 hover:text-white"
-                >
-                  Complet (6)
-                </button>
-              </div>
-            </div>
-
-            <div className="mb-3 flex flex-wrap gap-1.5">
-              {ALL_GQL_FIELDS.map(({ field, label, required }) => {
-                const checked = gqlFields.includes(field);
-                return (
-                  <button
-                    key={field}
-                    type="button"
-                    disabled={required}
-                    onClick={() => toggleField(field)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] transition ${
-                      checked
-                        ? 'border-fuchsia-400/40 bg-fuchsia-500/15 text-fuchsia-100'
-                        : 'border-white/10 bg-white/[0.02] text-slate-500 hover:text-slate-300'
-                    }`}
-                  >
-                    {checked ? (
-                      <CheckSquare className="h-3 w-3 text-fuchsia-300" />
-                    ) : (
-                      <Square className="h-3 w-3" />
-                    )}
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <pre className="max-h-32 overflow-auto rounded-xl border border-white/[0.06] bg-[#0B1020] p-2.5 font-mono text-[11px] leading-relaxed text-cyan-200">
-              {liveQuery}
-            </pre>
-          </div>
-
-          {/* Side-by-side Live Telemetry Comparison */}
-          <div className="flex flex-col justify-between gap-3 lg:col-span-7">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-indigo-400/20 bg-indigo-500/[0.06] p-3.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] font-semibold text-indigo-300">
-                    REST · GET /api/v1/products
-                  </span>
-                  <span className="font-mono text-[10px] text-slate-400">6 champs fixes</span>
-                </div>
-                <div className="mt-2 flex items-baseline gap-3">
-                  <span className="font-display text-2xl font-bold text-white">
-                    {restTelemetry ? `${restTelemetry.bytes} B` : '—'}
-                  </span>
-                  <span className="font-mono text-xs text-indigo-300">
-                    {restTelemetry ? `${restTelemetry.elapsedMs} ms` : 'En attente'}
-                  </span>
-                </div>
-                <p className="mt-1 font-mono text-[10px] text-slate-400">
-                  HTTP {restTelemetry?.status ?? '—'} · Payload complet systématique
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-fuchsia-400/25 bg-fuchsia-500/[0.06] p-3.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] font-semibold text-fuchsia-300">
-                    GraphQL · POST /graphql
-                  </span>
-                  <span className="font-mono text-[10px] text-slate-400">
-                    {gqlFields.length} champ(s) choisis
-                  </span>
-                </div>
-                <div className="mt-2 flex items-baseline gap-3">
-                  <span className="font-display text-2xl font-bold text-white">
-                    {gqlTelemetry ? `${gqlTelemetry.bytes} B` : '—'}
-                  </span>
-                  <span className="font-mono text-xs text-fuchsia-300">
-                    {gqlTelemetry ? `${gqlTelemetry.elapsedMs} ms` : 'Cliquez Benchmark'}
-                  </span>
-                </div>
-                <p className="mt-1 font-mono text-[10px] text-slate-400">
-                  HTTP {gqlTelemetry?.status ?? '—'} · Zéro champ superflu
-                </p>
-              </div>
-            </div>
-
-            {/* Bandwidth delta gauge */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#0B1020] px-3.5 py-2.5">
-              <div className="flex items-center gap-2.5">
-                <Zap className="h-4 w-4 text-emerald-400" />
-                <span className="text-xs text-slate-300">
-                  {savedPct !== null ? (
-                    savedPct > 0 ? (
-                      <>
-                        Économie bande passante mesurée :{' '}
-                        <strong className="font-mono text-emerald-300">-{savedPct}%</strong> ({restBytes - gqlBytes} octets économisés)
-                      </>
-                    ) : (
-                      <>
-                        Enveloppe GraphQL <code className="text-fuchsia-300">{"{\"data\":...}"}</code> — décochez des champs pour réduire le payload !
-                      </>
-                    )
-                  ) : (
-                    'Cliquez sur « Benchmark Live » ou décochez des champs pour comparer REST vs GraphQL en direct.'
-                  )}
-                </span>
-              </div>
-
+            {canManageCatalog && (
               <button
-                onClick={() => setShowRawPayloads((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:border-indigo-400/40 hover:text-white"
+                onClick={onCreateClick}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-3.5 py-2 text-xs font-semibold text-white shadow-brand transition hover:brightness-105"
               >
-                <Code2 className="h-3.5 w-3.5" />
-                <span>{showRawPayloads ? 'Masquer JSON' : 'Inspecter JSON'}</span>
+                <Plus className="h-4 w-4" />
+                <span>Nouveau Produit</span>
               </button>
-            </div>
+            )}
           </div>
         </div>
 
-        {/* Optional raw JSON diff viewer */}
+        {/* Collapsible Technical REST <-> GraphQL Anti Over-Fetching Inspector */}
         <AnimatePresence>
-          {showRawPayloads && (
+          {showTechPanel && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="mt-4 grid gap-4 overflow-hidden lg:grid-cols-2"
+              className="overflow-hidden"
             >
-              <div className="rounded-xl border border-indigo-400/20 bg-[#070B14] p-3">
-                <p className="mb-1.5 font-mono text-[10px] uppercase text-indigo-300">
-                  Réponse Brute REST ({restBytes} B)
-                </p>
-                <pre className="max-h-52 overflow-auto font-mono text-[11px] text-slate-300">
-                  {restTelemetry?.rawText
-                    ? safePrettyJson(restTelemetry.rawText)
-                    : '// Pas encore appelé'}
-                </pre>
-              </div>
-              <div className="rounded-xl border border-fuchsia-400/20 bg-[#070B14] p-3">
-                <p className="mb-1.5 font-mono text-[10px] uppercase text-fuchsia-300">
-                  Réponse Brute GraphQL ({gqlBytes} B)
-                </p>
-                <pre className="max-h-52 overflow-auto font-mono text-[11px] text-slate-300">
-                  {gqlTelemetry?.rawText
-                    ? safePrettyJson(gqlTelemetry.rawText)
-                    : '// Basculez en GraphQL ou lancez Benchmark Live'}
-                </pre>
+              <div className="mt-5 space-y-4 border-t border-slate-200 pt-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center rounded-full border border-slate-200 bg-slate-100 p-1">
+                    {(['REST', 'GraphQL'] as CatalogProtocolMode[]).map((m) => {
+                      const active = mode === m;
+                      return (
+                        <button
+                          key={m}
+                          onClick={() => onModeChange(m)}
+                          className={`relative rounded-full px-4 py-1.5 font-mono text-xs font-semibold transition-colors ${
+                            active ? 'text-white' : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="catalogProtocolPill"
+                              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                              className={`absolute inset-0 rounded-full ${
+                                m === 'REST'
+                                  ? 'bg-gradient-to-r from-indigo-600 to-blue-600 shadow-brand'
+                                  : 'bg-gradient-to-r from-fuchsia-600 to-indigo-600 shadow-brand'
+                              }`}
+                            />
+                          )}
+                          <span className="relative z-10">
+                            {m === 'REST' ? 'Mode REST' : 'Mode GraphQL'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    onClick={onCompareBoth}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-100"
+                  >
+                    <Gauge className="h-3.5 w-3.5" />
+                    <span>Benchmark Live REST vs GraphQL</span>
+                  </button>
+                </div>
+
+                <div className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 lg:grid-cols-12">
+                  <div className="lg:col-span-5">
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-fuchsia-700">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        Projection GraphQL ({gqlFields.length}/6)
+                      </span>
+                      <div className="flex gap-1.5">
+                        <button
+                          onClick={() => onGqlFieldsChange(['id', 'name', 'price'])}
+                          className="rounded-md border border-fuchsia-200 bg-fuchsia-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-fuchsia-700 hover:bg-fuchsia-100"
+                        >
+                          Léger (3)
+                        </button>
+                        <button
+                          onClick={() =>
+                            onGqlFieldsChange([
+                              'id',
+                              'name',
+                              'price',
+                              'stock',
+                              'sellerId',
+                              'category',
+                            ])
+                          }
+                          className="rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600 hover:text-slate-900"
+                        >
+                          Complet (6)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="mb-3 flex flex-wrap gap-1.5">
+                      {ALL_GQL_FIELDS.map(({ field, label, required }) => {
+                        const checked = gqlFields.includes(field);
+                        return (
+                          <button
+                            key={field}
+                            type="button"
+                            disabled={required}
+                            onClick={() => toggleField(field)}
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-medium transition ${
+                              checked
+                                ? 'border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800'
+                                : 'border-slate-200 bg-white text-slate-400 hover:text-slate-700'
+                            }`}
+                          >
+                            {checked ? (
+                              <CheckSquare className="h-3 w-3 text-fuchsia-600" />
+                            ) : (
+                              <Square className="h-3 w-3" />
+                            )}
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <pre className="max-h-32 overflow-auto rounded-xl border border-slate-200 bg-white p-2.5 font-mono text-[11px] leading-relaxed text-slate-800">
+                      {liveQuery}
+                    </pre>
+                  </div>
+
+                  <div className="flex flex-col justify-between gap-3 lg:col-span-7">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="rounded-xl border border-indigo-200 bg-white p-3.5 shadow-sm">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[11px] font-semibold text-indigo-700">
+                            REST · GET /api/v1/products
+                          </span>
+                          <span className="font-mono text-[10px] text-slate-400">6 champs fixes</span>
+                        </div>
+                        <div className="mt-2 flex items-baseline gap-3">
+                          <span className="font-display text-2xl font-bold text-slate-900">
+                            {restTelemetry ? `${restTelemetry.bytes} B` : '—'}
+                          </span>
+                          <span className="font-mono text-xs font-semibold text-indigo-600">
+                            {restTelemetry ? `${restTelemetry.elapsedMs} ms` : 'En attente'}
+                          </span>
+                        </div>
+                        <p className="mt-1 font-mono text-[10px] text-slate-500">
+                          HTTP {restTelemetry?.status ?? '—'} · Payload complet systématique
+                        </p>
+                      </div>
+
+                      <div className="rounded-xl border border-fuchsia-200 bg-white p-3.5 shadow-sm">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[11px] font-semibold text-fuchsia-700">
+                            GraphQL · POST /graphql
+                          </span>
+                          <span className="font-mono text-[10px] text-slate-400">
+                            {gqlFields.length} champ(s) choisis
+                          </span>
+                        </div>
+                        <div className="mt-2 flex items-baseline gap-3">
+                          <span className="font-display text-2xl font-bold text-slate-900">
+                            {gqlTelemetry ? `${gqlTelemetry.bytes} B` : '—'}
+                          </span>
+                          <span className="font-mono text-xs font-semibold text-fuchsia-600">
+                            {gqlTelemetry ? `${gqlTelemetry.elapsedMs} ms` : 'Cliquez Benchmark'}
+                          </span>
+                        </div>
+                        <p className="mt-1 font-mono text-[10px] text-slate-500">
+                          HTTP {gqlTelemetry?.status ?? '—'} · Zéro champ superflu
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5">
+                      <div className="flex items-center gap-2.5">
+                        <Zap className="h-4 w-4 text-emerald-600" />
+                        <span className="text-xs text-slate-700">
+                          {savedPct !== null ? (
+                            savedPct > 0 ? (
+                              <>
+                                Économie bande passante :{' '}
+                                <strong className="font-mono text-emerald-700">-{savedPct}%</strong> (
+                                {restBytes - gqlBytes} octets économisés)
+                              </>
+                            ) : (
+                              <>
+                                Décochez des champs ci-contre pour observer l’anti over-fetching en direct.
+                              </>
+                            )
+                          ) : (
+                            'Lancez « Benchmark Live » pour comparer la taille réelle REST vs GraphQL.'
+                          )}
+                        </span>
+                      </div>
+
+                      <button
+                        onClick={() => setShowRawPayloads((v) => !v)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-700 hover:border-indigo-300"
+                      >
+                        <Code2 className="h-3.5 w-3.5" />
+                        <span>{showRawPayloads ? 'Masquer JSON' : 'Inspecter JSON'}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <AnimatePresence>
+                  {showRawPayloads && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="grid gap-4 overflow-hidden lg:grid-cols-2"
+                    >
+                      <div className="rounded-xl border border-indigo-200 bg-slate-50 p-3">
+                        <p className="mb-1.5 font-mono text-[10px] font-bold uppercase text-indigo-700">
+                          Réponse Brute REST ({restBytes} B)
+                        </p>
+                        <pre className="max-h-48 overflow-auto font-mono text-[11px] text-slate-800">
+                          {restTelemetry?.rawText
+                            ? safePrettyJson(restTelemetry.rawText)
+                            : '// Pas encore appelé'}
+                        </pre>
+                      </div>
+                      <div className="rounded-xl border border-fuchsia-200 bg-slate-50 p-3">
+                        <p className="mb-1.5 font-mono text-[10px] font-bold uppercase text-fuchsia-700">
+                          Réponse Brute GraphQL ({gqlBytes} B)
+                        </p>
+                        <pre className="max-h-48 overflow-auto font-mono text-[11px] text-slate-800">
+                          {gqlTelemetry?.rawText
+                            ? safePrettyJson(gqlTelemetry.rawText)
+                            : '// Basculez en GraphQL ou lancez Benchmark Live'}
+                        </pre>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </motion.div>
           )}
@@ -387,14 +433,14 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       {/* Multi-Vendor Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
-          <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <div className="relative min-w-[230px] flex-1 sm:max-w-xs">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher produit, vendeur, catégorie..."
-              className="w-full rounded-xl border border-white/10 bg-[#0D1322] py-2 pl-10 pr-3.5 text-xs text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none"
+              placeholder="Rechercher un article, une boutique..."
+              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-xs text-slate-900 placeholder-slate-400 shadow-sm focus:border-indigo-500 focus:outline-none"
             />
           </div>
 
@@ -403,10 +449,10 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                   selectedCategory === cat
-                    ? 'border-indigo-400/50 bg-indigo-500/20 text-indigo-100'
-                    : 'border-white/10 bg-[#0D1322] text-slate-400 hover:border-white/20 hover:text-white'
+                    ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700'
                 }`}
               >
                 {cat === 'ALL' ? 'Toutes catégories' : cat}
@@ -416,16 +462,16 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#0D1322] px-3 py-1.5">
-            <Store className="h-3.5 w-3.5 text-cyan-400" />
+          <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
+            <Store className="h-3.5 w-3.5 text-indigo-600" />
             <select
               value={selectedSeller}
               onChange={(e) => setSelectedSeller(e.target.value)}
-              className="bg-transparent text-xs text-slate-200 focus:outline-none"
+              className="bg-transparent text-xs font-medium text-slate-700 focus:outline-none"
             >
               {sellers.map((s) => (
-                <option key={s} value={s} className="bg-[#0D1322] text-white">
-                  {s === 'ALL' ? 'Tous vendeurs' : s}
+                <option key={s} value={s}>
+                  {s === 'ALL' ? 'Toutes les boutiques' : formatVendorName(s)}
                 </option>
               ))}
             </select>
@@ -433,124 +479,145 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
           <button
             onClick={() => setInStockOnly((v) => !v)}
-            className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold shadow-sm transition ${
               inStockOnly
-                ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
-                : 'border-white/10 bg-[#0D1322] text-slate-400 hover:text-white'
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'
             }`}
           >
-            En stock uniquement
+            En stock
           </button>
         </div>
       </div>
 
       {/* Product Grid */}
       {loading && products.length === 0 ? (
-        <div className="obsidian-glass flex flex-col items-center justify-center rounded-3xl py-20">
-          <Loader2 className="mb-3 h-8 w-8 animate-spin text-indigo-400" />
-          <p className="text-sm text-slate-300">Chargement du catalogue en direct...</p>
+        <div className="surface-card flex flex-col items-center justify-center rounded-3xl py-20">
+          <Loader2 className="mb-3 h-8 w-8 animate-spin text-indigo-600" />
+          <p className="text-sm font-medium text-slate-600">Chargement du catalogue...</p>
         </div>
       ) : filteredProducts.length === 0 ? (
-        <div className="obsidian-glass flex flex-col items-center justify-center rounded-3xl py-16 text-center">
-          <Package className="mb-3 h-10 w-10 text-slate-600" />
-          <p className="font-display text-base font-semibold text-white">
-            Aucun produit trouvé
+        <div className="surface-card flex flex-col items-center justify-center rounded-3xl py-16 text-center">
+          <Package className="mb-3 h-10 w-10 text-slate-300" />
+          <p className="font-display text-base font-bold text-slate-900">Aucun produit trouvé</p>
+          <p className="mt-1 max-w-md text-xs text-slate-500">
+            Ajustez vos filtres de recherche ou publiez un nouvel article dans la boutique.
           </p>
-          <p className="mt-1 max-w-md text-xs text-slate-400">
-            Modifiez vos filtres ou créez un nouveau produit dans le catalogue PostgreSQL via{' '}
-            <code className="text-indigo-300">POST /api/v1/products</code>.
-          </p>
-          <button
-            onClick={onCreateClick}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Ajouter un premier produit</span>
-          </button>
+          {canManageCatalog && (
+            <button
+              onClick={onCreateClick}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Ajouter un produit</span>
+            </button>
+          )}
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredProducts.map((product, idx) => {
             const stockVal = product.stock;
             const stockKnown = typeof stockVal === 'number';
             const stockBadge = !stockKnown
-              ? 'border-slate-500/30 bg-slate-500/10 text-slate-400'
+              ? 'border-slate-200 bg-slate-100 text-slate-500'
               : stockVal === 0
-              ? 'border-rose-500/35 bg-rose-500/15 text-rose-300'
+              ? 'border-rose-200 bg-rose-50 text-rose-700'
               : stockVal <= 5
-              ? 'border-amber-500/35 bg-amber-500/15 text-amber-300'
-              : 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300';
+              ? 'border-amber-200 bg-amber-50 text-amber-700'
+              : 'border-emerald-200 bg-emerald-50 text-emerald-700';
 
             return (
               <motion.div
                 key={String(product.id)}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.25) }}
+                transition={{ duration: 0.32, delay: Math.min(idx * 0.035, 0.25) }}
               >
-                <Tilt3DCard maxTilt={8}>
-                  <div className="obsidian-glass group flex h-full flex-col justify-between rounded-2xl p-4">
+                <Tilt3DCard maxTilt={6} glowColor="rgba(79, 70, 229, 0.14)">
+                  <div className="surface-card group flex h-full flex-col justify-between rounded-2xl p-4 transition-shadow duration-300 hover:shadow-card-hover">
                     <div>
                       <ProductArtwork3D category={product.category} name={product.name} />
 
                       <div className="mt-3.5 flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-medium text-indigo-200">
-                          <Layers className="h-3 w-3 text-indigo-400" />
-                          {product.category ?? 'Non projeté'}
+                        <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+                          <Layers className="h-3 w-3" />
+                          {product.category ?? 'Général'}
                         </span>
-                        <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${stockBadge}`}>
-                          {stockKnown ? `${stockVal} en stock` : 'stock omis'}
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold ${stockBadge}`}
+                        >
+                          {stockKnown
+                            ? stockVal > 0
+                              ? `${stockVal} en stock`
+                              : 'Rupture'
+                            : 'stock omis'}
                         </span>
                       </div>
 
-                      <h3 className="mt-3 font-display text-lg font-bold text-white line-clamp-1">
+                      <h3 className="mt-3 line-clamp-2 font-display text-base font-bold leading-snug text-slate-900">
                         {product.name ?? `Produit #${product.id}`}
                       </h3>
 
-                      <div className="mt-1.5 flex items-center justify-between text-xs text-slate-400">
-                        <span className="flex items-center gap-1.5 font-mono text-[11px]">
-                          <Store className="h-3.5 w-3.5 text-cyan-400" />
-                          {product.sellerId ?? 'sellerId omis'}
+                      <div className="mt-1.5 flex items-center justify-between text-xs text-slate-500">
+                        <span className="flex items-center gap-1.5 font-medium text-slate-600">
+                          <Store className="h-3.5 w-3.5 text-sky-600" />
+                          {product.sellerId ? formatVendorName(product.sellerId) : 'Vendeur omis'}
                         </span>
-                        <span className="font-mono text-[11px] text-slate-500">ID #{product.id}</span>
                       </div>
                     </div>
 
-                    <div className="mt-4 border-t border-white/[0.07] pt-3.5">
-                      <div className="flex items-center justify-between gap-2">
+                    <div className="mt-4 border-t border-slate-100 pt-3.5">
+                      <div className="flex items-end justify-between gap-2">
                         <div>
-                          <p className="font-mono text-[10px] uppercase text-slate-500">Prix unitaire</p>
-                          <p className="font-display text-xl font-bold text-white">
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                            Prix
+                          </p>
+                          <p className="font-display text-xl font-bold text-slate-900">
                             {typeof product.price === 'number'
                               ? `${product.price.toFixed(2)} €`
                               : '—'}
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            onClick={() => onEditClick(product)}
-                            title={isAuthenticated ? 'Modifier' : 'Connexion JWT requise pour modifier'}
-                            className="rounded-xl border border-white/10 bg-white/[0.04] p-2 text-slate-300 transition hover:border-indigo-400/40 hover:text-white"
-                          >
-                            <Edit3 className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            onClick={() => onDeleteClick(product)}
-                            title={isAuthenticated ? 'Supprimer' : 'Connexion JWT requise pour supprimer'}
-                            className="rounded-xl border border-white/10 bg-white/[0.04] p-2 text-slate-300 transition hover:border-rose-400/40 hover:bg-rose-500/15 hover:text-rose-300"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            onClick={() => onOrderProduct(product)}
-                            disabled={stockKnown && stockVal <= 0}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 px-3.5 py-2 text-xs font-semibold text-white shadow-glowIndigo transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            <ShoppingBag className="h-3.5 w-3.5" />
-                            <span>Commander</span>
-                          </button>
-                        </div>
+                        {canManageCatalog ? (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              onClick={() => onEditClick(product)}
+                              title="Modifier"
+                              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
+                            >
+                              <Edit3 className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              onClick={() => onDeleteClick(product)}
+                              title="Supprimer"
+                              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              onClick={() =>
+                                role === 'ADMIN' ? onOrderProduct(product) : onAddToCart(product)
+                              }
+                              disabled={stockKnown && stockVal <= 0}
+                              className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              <ShoppingBag className="h-3.5 w-3.5" />
+                              <span>{role === 'ADMIN' ? 'Tester' : 'Panier'}</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              onClick={() => onAddToCart(product)}
+                              disabled={stockKnown && stockVal <= 0}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              <ShoppingCart className="h-3.5 w-3.5" />
+                              <span>Ajouter</span>
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

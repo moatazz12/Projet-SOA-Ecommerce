@@ -10,7 +10,6 @@ import {
   CreditCard,
   Database,
   Loader2,
-  Lock,
   Play,
   RotateCcw,
   Server,
@@ -22,6 +21,7 @@ import {
 import { ProtocolBadge } from './ui/ProtocolBadge';
 import { ProductArtwork3D } from './ui/ProductArtwork3D';
 import { soaApi } from '../lib/api';
+import { formatVendorName } from '../lib/roles';
 import type {
   ApiCallResult,
   AuthSession,
@@ -37,10 +37,9 @@ type PipelineVisualState = 'idle' | 'running' | 'confirmed' | 'compensated' | 'd
 interface SagaCheckoutViewProps {
   products: Product[];
   preselectedProductId: string | null;
-  session: AuthSession | null;
+  session: AuthSession;
   apiBaseUrl: string;
   resilienceStatus: ResilienceStatus | null;
-  onOpenAuthModal: () => void;
   onOrderExecuted: () => Promise<void>;
   onNotify: (tone: 'success' | 'error' | 'warning' | 'info', title: string, desc?: string) => void;
 }
@@ -51,13 +50,12 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
   session,
   apiBaseUrl,
   resilienceStatus,
-  onOpenAuthModal,
   onOrderExecuted,
   onNotify,
 }) => {
   const [selectedProductId, setSelectedProductId] = useState<string>('');
   const [quantity, setQuantity] = useState<number>(1);
-  const [customerId, setCustomerId] = useState<string>('client-moataz');
+  const [customerId, setCustomerId] = useState<string>(`client-${session.username}`);
   const [scenario, setScenario] = useState<ScenarioMode>('NOMINAL');
   const [faultMethod, setFaultMethod] = useState<'CARD_EXPIRED' | 'INSUFFICIENT_FUNDS'>('CARD_EXPIRED');
 
@@ -76,10 +74,8 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
   }, [preselectedProductId, products, selectedProductId]);
 
   useEffect(() => {
-    if (session?.username) {
-      setCustomerId(`client-${session.username}`);
-    }
-  }, [session?.username]);
+    setCustomerId(`client-${session.username}`);
+  }, [session.username]);
 
   const selectedProduct = useMemo(
     () => products.find((p) => String(p.id) === selectedProductId) ?? products[0] ?? null,
@@ -91,21 +87,11 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
     return Number((selectedProduct.price * quantity).toFixed(2));
   }, [selectedProduct, quantity]);
 
-  const effectivePaymentMethod =
-    scenario === 'COMPENSATION' ? faultMethod : 'CARD';
+  const effectivePaymentMethod = scenario === 'COMPENSATION' ? faultMethod : 'CARD';
 
   const handleExecuteSaga = async () => {
-    if (!session) {
-      onNotify(
-        'warning',
-        'Jeton JWT requis',
-        'POST /api/v1/orders est protégé par la Gateway. Connectez-vous d’abord.'
-      );
-      onOpenAuthModal();
-      return;
-    }
     if (!selectedProduct) {
-      onNotify('warning', 'Aucun produit sélectionné', 'Ajoutez ou sélectionnez un produit du catalogue.');
+      onNotify('warning', 'Aucun produit sélectionné', 'Ajoutez d’abord un produit au catalogue.');
       return;
     }
 
@@ -141,7 +127,7 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
       onNotify(
         'warning',
         `Mode Dégradé Resilience4j · PENDING_PAYMENT_RETRY`,
-        `Commande #${res.data?.id ?? '?'} mise en attente gracieusement sans erreur HTTP 500.`
+        `Commande #${res.data?.id ?? '?'} mise en attente sans erreur HTTP 500.`
       );
     } else if (res.status === 402) {
       setPipelineState('compensated');
@@ -176,7 +162,6 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
   const stockAfter = typeof selectedProduct?.stock === 'number' ? selectedProduct.stock : null;
   const cbState = resilienceStatus?.circuitBreaker.state ?? 'CLOSED';
 
-  // Compute per-node status for the 6-node animated SAGA pipeline
   const nodes = [
     {
       id: 'gateway',
@@ -184,12 +169,7 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
       sub: 'JWT Filter',
       protocol: 'JWT' as const,
       icon: Shield,
-      status:
-        pipelineState === 'idle'
-          ? 'idle'
-          : lastResult?.status === 401
-          ? 'failed'
-          : 'ok',
+      status: pipelineState === 'idle' ? 'idle' : lastResult?.status === 401 ? 'failed' : 'ok',
     },
     {
       id: 'order',
@@ -258,11 +238,7 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
       protocol: 'RabbitMQ' as const,
       icon: Server,
       status:
-        pipelineState === 'confirmed'
-          ? 'ok'
-          : pipelineState === 'running'
-          ? 'active'
-          : 'idle',
+        pipelineState === 'confirmed' ? 'ok' : pipelineState === 'running' ? 'active' : 'idle',
     },
     {
       id: 'notif',
@@ -270,58 +246,54 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
       sub: 'MongoDB Persist',
       protocol: 'MongoDB' as const,
       icon: Bell,
-      status:
-        pipelineState === 'confirmed'
-          ? 'ok'
-          : 'idle',
+      status: pipelineState === 'confirmed' ? 'ok' : 'idle',
     },
   ];
 
   const nodeStyle = (st: string) => {
     switch (st) {
       case 'ok':
-        return 'border-emerald-400/50 bg-emerald-500/12 text-emerald-200 shadow-glowEmerald';
+        return 'border-emerald-300 bg-emerald-50/90 text-emerald-900 shadow-emeraldSoft';
       case 'failed':
-        return 'border-rose-500/60 bg-rose-500/15 text-rose-200 shadow-glowRose';
+        return 'border-rose-300 bg-rose-50/90 text-rose-900 shadow-roseSoft';
       case 'compensated':
-        return 'border-amber-400/60 bg-amber-500/15 text-amber-200';
       case 'degraded':
-        return 'border-amber-400/60 bg-amber-500/15 text-amber-200';
+        return 'border-amber-300 bg-amber-50/90 text-amber-900';
       case 'active':
-        return 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200 shadow-glowCyan';
+        return 'border-indigo-400 bg-indigo-50 text-indigo-900 shadow-brand';
       default:
-        return 'border-white/10 bg-[#0B1020] text-slate-400';
+        return 'border-slate-200 bg-slate-50/80 text-slate-600';
     }
   };
 
   return (
     <div className="space-y-6">
-      {/* Animated Live SAGA Architecture Pipeline */}
-      <div className="obsidian-glass rounded-3xl p-5 sm:p-6">
+      {/* Animated Live SAGA Pipeline */}
+      <div className="surface-card rounded-3xl p-5 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2.5">
-              <h2 className="font-display text-xl font-bold text-white">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="font-display text-xl font-bold text-slate-900">
                 Pipeline SAGA Distribué en Direct
               </h2>
               <ProtocolBadge protocol="gRPC" />
               <ProtocolBadge protocol="SOAP" />
               <ProtocolBadge protocol="Resilience4j" pulse={cbState !== 'CLOSED'} />
             </div>
-            <p className="mt-1 text-xs text-slate-400">
-              Visualisation temps réel de l’orchestration <code className="text-indigo-300">OrderSagaService</code> : chaque nœud réagit à la réponse HTTP réelle de la Gateway.
+            <p className="mt-1 text-xs text-slate-500">
+              Orchestration <code className="text-indigo-600">OrderSagaService</code> : chaque nœud réagit en direct à la réponse HTTP de la Gateway.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 rounded-full border border-white/10 bg-[#070B14] px-3 py-1.5 font-mono text-[11px]">
-            <span className="text-slate-400">Circuit Breaker :</span>
+          <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 font-mono text-[11px]">
+            <span className="text-slate-500">Circuit Breaker :</span>
             <span
               className={`font-bold ${
                 cbState === 'OPEN'
-                  ? 'text-rose-400'
+                  ? 'text-rose-600'
                   : cbState === 'HALF_OPEN'
-                  ? 'text-amber-300'
-                  : 'text-emerald-400'
+                  ? 'text-amber-600'
+                  : 'text-emerald-600'
               }`}
             >
               {cbState}
@@ -329,22 +301,15 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
           </div>
         </div>
 
-        {/* 6 Connected Nodes */}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           {nodes.map((node, index) => {
             const Icon = node.icon;
             return (
               <div key={node.id} className="relative flex items-center">
                 <motion.div
-                  animate={
-                    node.status === 'active'
-                      ? { scale: [1, 1.03, 1] }
-                      : { scale: 1 }
-                  }
+                  animate={node.status === 'active' ? { scale: [1, 1.03, 1] } : { scale: 1 }}
                   transition={
-                    node.status === 'active'
-                      ? { repeat: Infinity, duration: 1.2 }
-                      : undefined
+                    node.status === 'active' ? { repeat: Infinity, duration: 1.2 } : undefined
                   }
                   className={`flex h-full w-full flex-col justify-between rounded-2xl border p-3.5 transition-all duration-300 ${nodeStyle(
                     node.status
@@ -355,20 +320,20 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
                     <ProtocolBadge protocol={node.protocol} className="px-1.5 py-0 text-[9px]" />
                   </div>
                   <div className="mt-3">
-                    <p className="font-display text-xs font-bold text-white">{node.title}</p>
+                    <p className="font-display text-xs font-bold text-slate-900">{node.title}</p>
                     <p className="mt-0.5 text-[11px] opacity-85">{node.sub}</p>
                   </div>
                 </motion.div>
 
                 {index < nodes.length - 1 && (
-                  <div className="pointer-events-none hidden items-center justify-center px-1 text-slate-600 lg:flex">
+                  <div className="pointer-events-none hidden items-center justify-center px-1 lg:flex">
                     <ArrowRight
                       className={`h-4 w-4 ${
                         pipelineState === 'confirmed'
-                          ? 'text-emerald-400'
+                          ? 'text-emerald-500'
                           : pipelineState === 'compensated' && index < 3
-                          ? 'text-amber-400'
-                          : 'text-slate-600'
+                          ? 'text-amber-500'
+                          : 'text-slate-300'
                       }`}
                     />
                   </div>
@@ -378,22 +343,22 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
           })}
         </div>
 
-        {/* Compensation Rollback Callout */}
         {pipelineState === 'compensated' && (
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-100"
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900"
           >
             <div className="flex items-center gap-2.5">
-              <RotateCcw className="h-4 w-4 shrink-0 text-amber-300" />
+              <RotateCcw className="h-4 w-4 shrink-0 text-amber-600" />
               <span>
                 <strong>Compensation SAGA déclenchée :</strong> Payment Service a renvoyé un SOAP Fault ({sagaError?.paymentFaultCode ?? '402'}) ➔ Order Service a immédiatement appelé{' '}
-                <code className="text-amber-200">gRPC ReleaseStock</code> ➔ statut final <code className="text-white">COMPENSATED</code>.
+                <code className="font-semibold text-amber-800">gRPC ReleaseStock</code> ➔ statut final{' '}
+                <code className="font-bold">COMPENSATED</code>.
               </span>
             </div>
             {stockBefore !== null && stockAfter !== null && (
-              <span className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-200">
+              <span className="rounded-full border border-emerald-300 bg-white px-3 py-1 font-mono text-[11px] font-bold text-emerald-700">
                 Stock intact : {stockBefore} ➔ {stockAfter}
               </span>
             )}
@@ -401,26 +366,18 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
         )}
       </div>
 
-      {/* Checkout Configurator + Live Response Receipt */}
+      {/* Checkout Configurator + Live Receipt */}
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left: Scenario Selector & Order Form */}
-        <div className="obsidian-glass rounded-3xl p-5 sm:p-6 lg:col-span-7">
+        <div className="surface-card rounded-3xl p-5 sm:p-6 lg:col-span-7">
           <div className="mb-5 flex items-center justify-between">
-            <h3 className="font-display text-lg font-bold text-white">
+            <h3 className="font-display text-lg font-bold text-slate-900">
               Configurateur de Scénario SAGA
             </h3>
-            {!session && (
-              <button
-                onClick={onOpenAuthModal}
-                className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/25"
-              >
-                <Lock className="h-3 w-3" />
-                <span>Connexion JWT requise</span>
-              </button>
-            )}
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-[10px] font-semibold text-emerald-700">
+              Session : {session.username}
+            </span>
           </div>
 
-          {/* 3 Scenario Cards */}
           <div className="mb-5 grid gap-3 sm:grid-cols-3">
             {[
               {
@@ -428,24 +385,24 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
                 title: 'Nominal (CARD)',
                 badge: 'HTTP 201 · CONFIRMED',
                 desc: 'Stock décrémenté, paiement SOAP validé, RabbitMQ + MongoDB.',
-                activeBorder: 'border-emerald-400/60 bg-emerald-500/12',
-                badgeColor: 'text-emerald-300',
+                activeBorder: 'border-emerald-400 bg-emerald-50/70',
+                badgeColor: 'text-emerald-700',
               },
               {
                 id: 'COMPENSATION' as ScenarioMode,
                 title: 'Compensation SAGA',
                 badge: 'HTTP 402 · COMPENSATED',
                 desc: 'Déclenche un SOAP Fault bancaire et prouve le rollback gRPC.',
-                activeBorder: 'border-rose-400/60 bg-rose-500/12',
-                badgeColor: 'text-rose-300',
+                activeBorder: 'border-rose-400 bg-rose-50/70',
+                badgeColor: 'text-rose-700',
               },
               {
                 id: 'RESILIENCE' as ScenarioMode,
                 title: 'Fallback Resilience4j',
                 badge: 'HTTP 202 · DEGRADED',
                 desc: 'À tester avec payment-service arrêté (Retry 3× + Circuit Breaker).',
-                activeBorder: 'border-amber-400/60 bg-amber-500/12',
-                badgeColor: 'text-amber-300',
+                activeBorder: 'border-amber-400 bg-amber-50/70',
+                badgeColor: 'text-amber-700',
               },
             ].map((sc) => {
               const active = scenario === sc.id;
@@ -457,23 +414,22 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
                   className={`rounded-2xl border p-3.5 text-left transition ${
                     active
                       ? sc.activeBorder
-                      : 'border-white/10 bg-[#070B14]/70 hover:border-white/20'
+                      : 'border-slate-200 bg-slate-50/70 hover:border-indigo-300'
                   }`}
                 >
-                  <p className="font-display text-sm font-bold text-white">{sc.title}</p>
-                  <p className={`mt-1 font-mono text-[10px] font-semibold ${sc.badgeColor}`}>
+                  <p className="font-display text-sm font-bold text-slate-900">{sc.title}</p>
+                  <p className={`mt-1 font-mono text-[10px] font-bold ${sc.badgeColor}`}>
                     {sc.badge}
                   </p>
-                  <p className="mt-2 text-[11px] leading-relaxed text-slate-400">{sc.desc}</p>
+                  <p className="mt-2 text-[11px] leading-relaxed text-slate-600">{sc.desc}</p>
                 </button>
               );
             })}
           </div>
 
-          {/* Sub-options for Compensation */}
           {scenario === 'COMPENSATION' && (
-            <div className="mb-5 rounded-2xl border border-rose-500/25 bg-rose-500/[0.06] p-3.5">
-              <p className="mb-2 text-xs font-semibold text-rose-200">
+            <div className="mb-5 rounded-2xl border border-rose-200 bg-rose-50/70 p-3.5">
+              <p className="mb-2 text-xs font-semibold text-rose-800">
                 Choisir la faute bancaire SOAP (ignorée par le Circuit Breaker ➔ Compensation SAGA) :
               </p>
               <div className="flex flex-wrap gap-2">
@@ -482,10 +438,10 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
                     key={m}
                     type="button"
                     onClick={() => setFaultMethod(m)}
-                    className={`rounded-xl border px-3 py-1.5 font-mono text-xs transition ${
+                    className={`rounded-xl border px-3 py-1.5 font-mono text-xs font-semibold transition ${
                       faultMethod === m
-                        ? 'border-rose-400 bg-rose-500/25 text-white'
-                        : 'border-white/10 bg-[#070B14] text-slate-400 hover:text-white'
+                        ? 'border-rose-500 bg-rose-600 text-white'
+                        : 'border-rose-200 bg-white text-rose-700 hover:bg-rose-100'
                     }`}
                   >
                     {m}
@@ -495,15 +451,14 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
             </div>
           )}
 
-          {/* Jury guide for Resilience4j */}
           {scenario === 'RESILIENCE' && (
-            <div className="mb-5 rounded-2xl border border-amber-400/30 bg-amber-500/[0.07] p-4">
-              <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-amber-200">
+            <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
+              <div className="mb-2 flex items-center gap-2 text-xs font-bold text-amber-800">
                 <Terminal className="h-4 w-4" />
-                <span>Guide Démo Jury — Coupure Payment Service</span>
+                <span>Guide Démo — Coupure Payment Service</span>
               </div>
-              <p className="mb-3 text-[11px] leading-relaxed text-slate-300">
-                Arrêtez le conteneur SOAP puis lancez 1 à 4 commandes ci-dessous pour observer le Retry exponentiel (500ms, 1s, 2s), le statut <code className="text-amber-200">PENDING_PAYMENT_RETRY</code> (HTTP 202), puis l’ouverture automatique du Circuit Breaker (<code className="text-rose-300">OPEN</code>).
+              <p className="mb-3 text-[11px] leading-relaxed text-amber-900">
+                Arrêtez le conteneur SOAP puis lancez 1 à 4 commandes pour observer le Retry exponentiel, le statut <code className="font-bold">PENDING_PAYMENT_RETRY</code> (HTTP 202), puis l’ouverture automatique du Circuit Breaker.
               </p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {[
@@ -512,21 +467,21 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
                 ].map((item) => (
                   <div
                     key={item.cmd}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#070B14] px-3 py-2"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-white px-3 py-2"
                   >
                     <div className="min-w-0">
-                      <p className="text-[10px] text-slate-400">{item.label}</p>
-                      <code className="block truncate font-mono text-[11px] text-amber-200">
+                      <p className="text-[10px] text-slate-500">{item.label}</p>
+                      <code className="block truncate font-mono text-[11px] font-semibold text-amber-800">
                         {item.cmd}
                       </code>
                     </div>
                     <button
                       type="button"
                       onClick={() => void copyCommand(item.cmd)}
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                     >
                       {copiedCmd === item.cmd ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        <Check className="h-3.5 w-3.5 text-emerald-600" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
@@ -537,62 +492,62 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
             </div>
           )}
 
-          {/* Product, Quantity, Customer Form */}
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-12">
               <div className="sm:col-span-8">
-                <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                   Produit réel (PostgreSQL Product Service)
                 </label>
                 <select
                   value={selectedProductId}
                   onChange={(e) => setSelectedProductId(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#070B14] px-3.5 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
                 >
                   {products.map((p) => (
-                    <option key={String(p.id)} value={String(p.id)} className="bg-[#0D1322]">
+                    <option key={String(p.id)} value={String(p.id)}>
                       #{p.id} — {p.name ?? 'Produit'} ({typeof p.price === 'number' ? `${p.price.toFixed(2)} €` : '—'} · Stock: {p.stock ?? '?'})
                     </option>
                   ))}
                 </select>
               </div>
               <div className="sm:col-span-4">
-                <label className="mb-1.5 block text-xs font-medium text-slate-300">Quantité</label>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">Quantité</label>
                 <input
                   type="number"
                   min={1}
                   max={50}
                   value={quantity}
                   onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-full rounded-xl border border-white/10 bg-[#070B14] px-3.5 py-2.5 font-mono text-sm text-white focus:border-indigo-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-300">Customer ID</label>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Customer ID
+                </label>
                 <input
                   type="text"
                   value={customerId}
                   onChange={(e) => setCustomerId(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#070B14] px-3.5 py-2.5 font-mono text-sm text-white focus:border-indigo-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                  Payment Method envoyé au SOAP
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Payment Method SOAP
                 </label>
-                <div className="flex h-[42px] items-center justify-between rounded-xl border border-white/10 bg-[#070B14]/70 px-3.5 font-mono text-xs">
-                  <span className="text-cyan-300">{effectivePaymentMethod}</span>
-                  <span className="text-slate-500">Total: {computedTotal.toFixed(2)} €</span>
+                <div className="flex h-[42px] items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 font-mono text-xs">
+                  <span className="font-semibold text-indigo-700">{effectivePaymentMethod}</span>
+                  <span className="text-slate-500">Total : {computedTotal.toFixed(2)} €</span>
                 </div>
               </div>
             </div>
 
-            {/* Selected Product Mini Preview */}
             {selectedProduct && (
-              <div className="flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-[#070B14]/70 p-3">
+              <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3">
                 <div className="w-28 shrink-0">
                   <ProductArtwork3D
                     category={selectedProduct.category}
@@ -601,17 +556,19 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-display text-sm font-bold text-white">
+                  <p className="truncate font-display text-sm font-bold text-slate-900">
                     {selectedProduct.name}
                   </p>
-                  <p className="mt-0.5 font-mono text-[11px] text-slate-400">
-                    Vendeur: {selectedProduct.sellerId} · Stock temps réel:{' '}
-                    <span className="font-bold text-emerald-300">{selectedProduct.stock}</span>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {formatVendorName(selectedProduct.sellerId)} · Stock temps réel :{' '}
+                    <span className="font-mono font-bold text-emerald-700">
+                      {selectedProduct.stock}
+                    </span>
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-mono text-[10px] uppercase text-slate-500">Montant SAGA</p>
-                  <p className="font-display text-xl font-bold text-cyan-300">
+                  <p className="font-mono text-[10px] uppercase text-slate-400">Montant SAGA</p>
+                  <p className="font-display text-xl font-bold text-indigo-700">
                     {computedTotal.toFixed(2)} €
                   </p>
                 </div>
@@ -622,13 +579,9 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
               type="button"
               onClick={() => void handleExecuteSaga()}
               disabled={executing || products.length === 0}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 py-3.5 text-sm font-bold text-white shadow-glowIndigo transition hover:brightness-110 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-600 py-3.5 text-sm font-bold text-white shadow-brand transition hover:brightness-105 disabled:opacity-50"
             >
-              {executing ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Play className="h-4 w-4" />
-              )}
+              {executing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
               <span>
                 {executing
                   ? 'Orchestration SAGA en cours (gRPC ➔ SOAP ➔ RabbitMQ)...'
@@ -638,21 +591,20 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
           </div>
         </div>
 
-        {/* Right: Live Execution Receipt & Stock Delta Proof */}
-        <div className="obsidian-glass flex flex-col justify-between rounded-3xl p-5 sm:p-6 lg:col-span-5">
+        <div className="surface-card flex flex-col justify-between rounded-3xl p-5 sm:p-6 lg:col-span-5">
           <div>
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-white">
+              <h3 className="font-display text-lg font-bold text-slate-900">
                 Reçu & Preuve SAGA Live
               </h3>
               {lastResult && (
                 <span
                   className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold ${
                     lastResult.status === 201
-                      ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                       : lastResult.status === 202
-                      ? 'border-amber-400/40 bg-amber-500/15 text-amber-200'
-                      : 'border-rose-400/40 bg-rose-500/15 text-rose-200'
+                      ? 'border-amber-200 bg-amber-50 text-amber-700'
+                      : 'border-rose-200 bg-rose-50 text-rose-700'
                   }`}
                 >
                   HTTP {lastResult.status} · {lastResult.elapsedMs}ms
@@ -662,35 +614,34 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
 
             {lastResult ? (
               <div className="space-y-4">
-                {/* Outcome Banner */}
                 <div
                   className={`rounded-2xl border p-4 ${
                     pipelineState === 'confirmed'
-                      ? 'border-emerald-400/35 bg-emerald-500/10'
+                      ? 'border-emerald-200 bg-emerald-50/80'
                       : pipelineState === 'degraded'
-                      ? 'border-amber-400/35 bg-amber-500/10'
-                      : 'border-rose-500/35 bg-rose-500/10'
+                      ? 'border-amber-200 bg-amber-50/80'
+                      : 'border-rose-200 bg-rose-50/80'
                   }`}
                 >
                   <div className="flex items-start gap-3">
                     {pipelineState === 'confirmed' ? (
-                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                     ) : pipelineState === 'degraded' ? (
-                      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+                      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
                     ) : (
-                      <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
+                      <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="font-display text-sm font-bold text-white">
+                      <p className="font-display text-sm font-bold text-slate-900">
                         {pipelineState === 'confirmed'
                           ? `Commande #${lastResult.data?.id} Confirmée`
                           : pipelineState === 'degraded'
-                          ? `Mode Dégradé — PENDING_PAYMENT_RETRY`
+                          ? 'Mode Dégradé — PENDING_PAYMENT_RETRY'
                           : pipelineState === 'compensated'
-                          ? `Paiement Refusé — Stock Compensé (402)`
+                          ? 'Paiement Refusé — Stock Compensé (402)'
                           : `Erreur HTTP ${lastResult.status}`}
                       </p>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-200">
+                      <p className="mt-1 text-xs leading-relaxed text-slate-700">
                         {pipelineState === 'confirmed'
                           ? 'gRPC ReserveStock OK · SOAP Payment COMPLETED · Notification RabbitMQ publiée dans MongoDB.'
                           : pipelineState === 'degraded'
@@ -701,18 +652,17 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
                   </div>
                 </div>
 
-                {/* Stock Before/After Proof */}
                 {stockBefore !== null && stockAfter !== null && (
-                  <div className="grid grid-cols-3 gap-2 rounded-2xl border border-white/[0.07] bg-[#070B14] p-3 text-center">
+                  <div className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-center">
                     <div>
                       <p className="font-mono text-[10px] text-slate-500">Stock Avant</p>
-                      <p className="font-display text-lg font-bold text-slate-200">{stockBefore}</p>
+                      <p className="font-display text-lg font-bold text-slate-800">{stockBefore}</p>
                     </div>
                     <div>
                       <p className="font-mono text-[10px] text-slate-500">Delta</p>
                       <p
                         className={`font-mono text-lg font-bold ${
-                          stockAfter - stockBefore === 0 ? 'text-amber-300' : 'text-cyan-300'
+                          stockAfter - stockBefore === 0 ? 'text-amber-600' : 'text-indigo-600'
                         }`}
                       >
                         {stockAfter - stockBefore >= 0
@@ -722,26 +672,25 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
                     </div>
                     <div>
                       <p className="font-mono text-[10px] text-slate-500">Stock Après</p>
-                      <p className="font-display text-lg font-bold text-emerald-300">{stockAfter}</p>
+                      <p className="font-display text-lg font-bold text-emerald-600">{stockAfter}</p>
                     </div>
                   </div>
                 )}
 
-                {/* Raw JSON Response */}
-                <div className="rounded-2xl border border-white/[0.07] bg-[#070B14] p-3.5">
-                  <div className="mb-2 flex items-center justify-between border-b border-white/[0.06] pb-1.5 font-mono text-[10px] text-slate-400">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+                  <div className="mb-2 flex items-center justify-between border-b border-slate-200 pb-1.5 font-mono text-[10px] text-slate-500">
                     <span>POST /api/v1/orders</span>
                     <span>{lastResult.bytes} B</span>
                   </div>
-                  <pre className="max-h-60 overflow-auto font-mono text-[11px] leading-relaxed text-slate-200">
+                  <pre className="max-h-60 overflow-auto font-mono text-[11px] leading-relaxed text-slate-800">
                     {JSON.stringify(lastResult.data ?? lastResult.errorBody, null, 2)}
                   </pre>
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-[#070B14]/60 py-16 text-center">
-                <Workflow className="mb-3 h-9 w-9 text-slate-600" />
-                <p className="text-sm font-medium text-slate-300">Prêt pour l’orchestration</p>
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 py-16 text-center">
+                <Workflow className="mb-3 h-9 w-9 text-slate-300" />
+                <p className="text-sm font-semibold text-slate-700">Prêt pour l’orchestration</p>
                 <p className="mt-1 max-w-xs text-xs text-slate-500">
                   Choisissez un scénario à gauche et exécutez une commande réelle pour inspecter le payload HTTP et le delta de stock gRPC.
                 </p>

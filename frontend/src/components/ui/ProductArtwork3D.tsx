@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 interface ProductArtwork3DProps {
   category?: string;
@@ -6,24 +6,31 @@ interface ProductArtwork3DProps {
   compact?: boolean;
 }
 
-type ArtworkTheme = 'electronics' | 'accessories' | 'home' | 'lifestyle';
+type ArtworkTheme = 'electronics' | 'audio' | 'accessories' | 'home' | 'lifestyle';
 
 function resolveTheme(category = '', name = ''): ArtworkTheme {
   const haystack = `${category} ${name}`.toLowerCase();
   if (
+    haystack.includes('audio') ||
+    haystack.includes('casque') ||
+    haystack.includes('headphone') ||
+    haystack.includes('écouteur') ||
+    haystack.includes('ecouteur') ||
+    haystack.includes('pods')
+  ) {
+    return 'audio';
+  }
+  if (
+    haystack.includes('informatique') ||
     haystack.includes('tech') ||
     haystack.includes('elec') ||
-    haystack.includes('info') ||
-    haystack.includes('phone') ||
     haystack.includes('laptop') ||
     haystack.includes('macbook') ||
+    haystack.includes('clavier') ||
     haystack.includes('pc') ||
-    haystack.includes('screen') ||
+    haystack.includes('phone') ||
     haystack.includes('écran') ||
-    haystack.includes('tablet') ||
-    haystack.includes('camera') ||
-    haystack.includes('gaming') ||
-    haystack.includes('casque')
+    haystack.includes('camera')
   ) {
     return 'electronics';
   }
@@ -31,23 +38,17 @@ function resolveTheme(category = '', name = ''): ArtworkTheme {
     haystack.includes('access') ||
     haystack.includes('watch') ||
     haystack.includes('montre') ||
-    haystack.includes('wear') ||
-    haystack.includes('bag') ||
-    haystack.includes('sac') ||
-    haystack.includes('clavier') ||
-    haystack.includes('souris')
+    haystack.includes('wear')
   ) {
     return 'accessories';
   }
   if (
     haystack.includes('home') ||
     haystack.includes('maison') ||
-    haystack.includes('audio') ||
-    haystack.includes('speaker') ||
     haystack.includes('enceinte') ||
-    haystack.includes('deco') ||
-    haystack.includes('meuble') ||
-    haystack.includes('bureau')
+    haystack.includes('speaker') ||
+    haystack.includes('lampe') ||
+    haystack.includes('deco')
   ) {
     return 'home';
   }
@@ -59,58 +60,67 @@ export const ProductArtwork3D: React.FC<ProductArtwork3DProps> = ({
   name = '',
   compact = false,
 }) => {
+  const uid = useId().replace(/:/g, '');
   const theme = resolveTheme(category, name);
   const [imgError, setImgError] = useState(false);
-  const heightClass = compact ? 'h-24' : 'h-44';
+  const heightClass = compact ? 'h-24' : 'h-48';
 
-  if (theme === 'electronics' && !imgError) {
+  const photoSrc =
+    theme === 'electronics'
+      ? '/assets/3d/prod-laptop-3d.jpg'
+      : theme === 'audio'
+      ? '/assets/3d/prod-headphones-3d.jpg'
+      : null;
+
+  if (photoSrc && !imgError) {
     return (
       <div
-        className={`relative ${heightClass} w-full overflow-hidden rounded-xl border border-white/10 bg-[#080D1A]`}
+        className={`relative ${heightClass} w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-[#F8FAFC]`}
       >
         <img
-          src="/assets/3d/cat-electronics-3d.jpg"
-          alt={name || 'Electronics 3D Render'}
+          src={photoSrc}
+          alt={name || 'Rendu studio 3D'}
           onError={() => setImgError(true)}
-          className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-110"
+          className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1322] via-transparent to-indigo-500/10" />
-        <div className="pointer-events-none absolute bottom-2 left-2.5 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2 py-0.5 text-[10px] font-mono text-cyan-200 backdrop-blur-md">
-          <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
-          3D STUDIO RENDER
-        </div>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-900/10 via-transparent to-transparent opacity-60" />
       </div>
     );
   }
 
-  // Bespoke multi-layered 3D isometric obsidian sculptures for other categories
   const palettes: Record<
-    Exclude<ArtworkTheme, 'electronics'> | 'electronics',
-    { glow1: string; glow2: string; accent: string; label: string }
+    ArtworkTheme,
+    { bg1: string; bg2: string; accent: string; pill: string }
   > = {
     electronics: {
-      glow1: 'rgba(99,102,241,0.35)',
-      glow2: 'rgba(6,182,212,0.28)',
-      accent: '#22D3EE',
-      label: 'OBSIDIAN TECH 3D',
+      bg1: 'rgba(79,70,229,0.08)',
+      bg2: 'rgba(2,132,199,0.08)',
+      accent: '#4F46E5',
+      pill: 'Studio 3D Tech',
+    },
+    audio: {
+      bg1: 'rgba(14,165,233,0.09)',
+      bg2: 'rgba(99,102,241,0.07)',
+      accent: '#0284C7',
+      pill: 'Studio 3D Audio',
     },
     accessories: {
-      glow1: 'rgba(16,185,129,0.32)',
-      glow2: 'rgba(6,182,212,0.25)',
-      accent: '#34D399',
-      label: 'TITANIUM STUDIO 3D',
+      bg1: 'rgba(79,70,229,0.09)',
+      bg2: 'rgba(16,185,129,0.08)',
+      accent: '#4F46E5',
+      pill: 'Titane Studio 3D',
     },
     home: {
-      glow1: 'rgba(245,158,11,0.28)',
-      glow2: 'rgba(99,102,241,0.28)',
-      accent: '#FBBF24',
-      label: 'ACOUSTIC GLASS 3D',
+      bg1: 'rgba(245,158,11,0.1)',
+      bg2: 'rgba(14,165,233,0.07)',
+      accent: '#D97706',
+      pill: 'Design Maison 3D',
     },
     lifestyle: {
-      glow1: 'rgba(139,92,246,0.35)',
-      glow2: 'rgba(244,63,94,0.24)',
-      accent: '#A78BFA',
-      label: 'ATELIER PRISM 3D',
+      bg1: 'rgba(79,70,229,0.08)',
+      bg2: 'rgba(2,132,199,0.09)',
+      accent: '#2563EB',
+      pill: 'Collection Aero 3D',
     },
   };
 
@@ -118,100 +128,163 @@ export const ProductArtwork3D: React.FC<ProductArtwork3DProps> = ({
 
   return (
     <div
-      className={`relative ${heightClass} w-full overflow-hidden rounded-xl border border-white/10 bg-[#080D1A] preserve-3d`}
+      className={`relative ${heightClass} w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-[#F8FAFC] preserve-3d`}
       style={{
-        backgroundImage: `radial-gradient(circle at 28% 25%, ${p.glow1}, transparent 55%), radial-gradient(circle at 78% 75%, ${p.glow2}, transparent 58%)`,
+        backgroundImage: `radial-gradient(circle at 25% 22%, ${p.bg1}, transparent 58%), radial-gradient(circle at 80% 78%, ${p.bg2}, transparent 60%)`,
       }}
     >
-      {/* Subtle studio floor perspective grid */}
+      {/* Porcelain studio pedestal shadow grid */}
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 opacity-35"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 opacity-40"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)',
-          backgroundSize: '20px 20px',
-          transform: 'perspective(260px) rotateX(62deg)',
+            'linear-gradient(to right, rgba(15,23,42,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.05) 1px, transparent 1px)',
+          backgroundSize: '22px 22px',
+          transform: 'perspective(260px) rotateX(60deg)',
           transformOrigin: 'bottom',
         }}
       />
 
-      {/* Levitating 3D SVG Sculpture */}
-      <div className="relative z-10 flex h-full w-full items-center justify-center transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:scale-105">
+      <div className="relative z-10 flex h-full w-full items-center justify-center transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-105">
         {theme === 'accessories' && (
-          <svg viewBox="0 0 220 150" className="h-36 w-48 drop-shadow-[0_18px_28px_rgba(16,185,129,0.28)]">
+          <svg
+            viewBox="0 0 220 160"
+            className="h-40 w-52 drop-shadow-[0_18px_22px_rgba(79,70,229,0.18)]"
+          >
             <defs>
-              <linearGradient id="accBody" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#1E293B" />
-                <stop offset="50%" stopColor="#0F172A" />
-                <stop offset="100%" stopColor="#020617" />
+              <linearGradient id={`strap-${uid}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#4F46E5" />
+                <stop offset="100%" stopColor="#1D4ED8" />
               </linearGradient>
-              <linearGradient id="accRim" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#34D399" />
-                <stop offset="100%" stopColor="#06B6D4" />
+              <linearGradient id={`case-${uid}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#F8FAFC" />
+                <stop offset="55%" stopColor="#E2E8F0" />
+                <stop offset="100%" stopColor="#CBD5E1" />
+              </linearGradient>
+              <linearGradient id={`face-${uid}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#1E293B" />
+                <stop offset="100%" stopColor="#0F172A" />
               </linearGradient>
             </defs>
-            <ellipse cx="110" cy="126" rx="54" ry="11" fill="rgba(16,185,129,0.22)" />
-            <ellipse cx="110" cy="76" rx="64" ry="22" fill="none" stroke="url(#accRim)" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="4 4" />
-            <rect x="82" y="24" width="56" height="92" rx="18" fill="url(#accBody)" stroke="url(#accRim)" strokeWidth="2.2" />
-            <rect x="90" y="34" width="40" height="72" rx="12" fill="#06121C" stroke="rgba(255,255,255,0.12)" />
-            <circle cx="110" cy="70" r="14" fill="none" stroke="#34D399" strokeWidth="2.4" strokeDasharray="62 24" />
-            <circle cx="110" cy="70" r="5" fill="#22D3EE" />
-            <rect x="139" y="56" width="5" height="18" rx="2.5" fill="#34D399" />
+            <ellipse cx="110" cy="142" rx="52" ry="9" fill="rgba(15,23,42,0.12)" />
+            {/* Sport strap */}
+            <rect x="92" y="16" width="36" height="120" rx="10" fill={`url(#strap-${uid})`} />
+            {/* Titanium chassis */}
+            <rect
+              x="79"
+              y="34"
+              width="62"
+              height="82"
+              rx="18"
+              fill={`url(#case-${uid})`}
+              stroke="#94A3B8"
+              strokeWidth="1.5"
+            />
+            {/* Sapphire screen */}
+            <rect x="85" y="40" width="50" height="70" rx="13" fill={`url(#face-${uid})`} />
+            {/* Glass reflection */}
+            <path d="M89 45 L125 45 L100 84 L89 84 Z" fill="rgba(255,255,255,0.09)" />
+            {/* Watch dials */}
+            <circle cx="110" cy="75" r="16" fill="none" stroke="#38BDF8" strokeWidth="2.5" strokeDasharray="72 28" />
+            <circle cx="110" cy="75" r="9" fill="none" stroke="#818CF8" strokeWidth="2" strokeDasharray="40 16" />
+            <circle cx="110" cy="75" r="3" fill="#34D399" />
+            {/* Digital crown */}
+            <rect x="141" y="58" width="5" height="16" rx="2.5" fill="#94A3B8" />
           </svg>
         )}
 
         {theme === 'home' && (
-          <svg viewBox="0 0 220 150" className="h-36 w-48 drop-shadow-[0_18px_28px_rgba(245,158,11,0.24)]">
+          <svg
+            viewBox="0 0 220 160"
+            className="h-40 w-52 drop-shadow-[0_18px_22px_rgba(217,119,6,0.16)]"
+          >
             <defs>
-              <linearGradient id="homePod" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#263149" />
-                <stop offset="100%" stopColor="#090E1B" />
+              <linearGradient id={`wood-${uid}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="#D97706" stopOpacity="0.6" />
               </linearGradient>
-              <linearGradient id="homeGlow" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#FBBF24" />
-                <stop offset="100%" stopColor="#818CF8" />
+              <linearGradient id={`ceramic-${uid}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="65%" stopColor="#F1F5F9" />
+                <stop offset="100%" stopColor="#CBD5E1" />
               </linearGradient>
             </defs>
-            <ellipse cx="110" cy="128" rx="52" ry="10" fill="rgba(245,158,11,0.2)" />
-            <ellipse cx="110" cy="48" rx="48" ry="13" fill="none" stroke="url(#homeGlow)" strokeOpacity="0.4" strokeWidth="1.4" />
-            <ellipse cx="110" cy="48" rx="64" ry="18" fill="none" stroke="url(#homeGlow)" strokeOpacity="0.22" strokeWidth="1.2" />
-            <path d="M76 48 C76 34, 144 34, 144 48 L140 104 C140 116, 80 116, 80 104 Z" fill="url(#homePod)" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" />
-            <ellipse cx="110" cy="48" rx="34" ry="9" fill="#131B2E" stroke="url(#homeGlow)" strokeWidth="2" />
-            <ellipse cx="110" cy="48" rx="14" ry="4" fill="#FBBF24" fillOpacity="0.85" />
+            <ellipse cx="110" cy="142" rx="54" ry="9" fill="rgba(15,23,42,0.11)" />
+            {/* Ambient acoustic rings */}
+            <ellipse cx="110" cy="48" rx="56" ry="14" fill="none" stroke="#F59E0B" strokeOpacity="0.32" strokeWidth="1.5" />
+            <ellipse cx="110" cy="48" rx="42" ry="10" fill="none" stroke="#4F46E5" strokeOpacity="0.28" strokeWidth="1.5" />
+            {/* Ceramic sculptural body */}
+            <path
+              d="M74 48 C74 34, 146 34, 146 48 L142 112 C142 126, 78 126, 78 112 Z"
+              fill={`url(#ceramic-${uid})`}
+              stroke="#CBD5E1"
+              strokeWidth="1.6"
+            />
+            {/* Warm oak collar */}
+            <path
+              d="M78 102 C78 114, 142 114, 142 102 L141 114 C141 125, 79 125, 79 114 Z"
+              fill={`url(#wood-${uid})`}
+            />
+            {/* Top frosted diffuser */}
+            <ellipse cx="110" cy="48" rx="36" ry="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.4" />
+            <ellipse cx="110" cy="48" rx="18" ry="5" fill="#F59E0B" fillOpacity="0.72" />
+            <ellipse cx="110" cy="48" rx="8" ry="2.2" fill="#FEF3C7" />
           </svg>
         )}
 
-        {(theme === 'lifestyle' || theme === 'electronics') && (
-          <svg viewBox="0 0 220 150" className="h-36 w-48 drop-shadow-[0_18px_28px_rgba(99,102,241,0.32)]">
+        {(theme === 'lifestyle' || theme === 'electronics' || theme === 'audio') && (
+          <svg
+            viewBox="0 0 220 160"
+            className="h-40 w-52 drop-shadow-[0_18px_22px_rgba(37,99,235,0.18)]"
+          >
             <defs>
-              <linearGradient id="prismTop" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#818CF8" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#06B6D4" stopOpacity="0.55" />
+              <linearGradient id={`sole-${uid}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="100%" stopColor="#E2E8F0" />
               </linearGradient>
-              <linearGradient id="prismLeft" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#1E293B" />
-                <stop offset="100%" stopColor="#0B1120" />
+              <linearGradient id={`knit-${uid}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#F8FAFC" />
+                <stop offset="60%" stopColor="#E0E7FF" />
+                <stop offset="100%" stopColor="#C7D2FE" />
               </linearGradient>
-              <linearGradient id="prismRight" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#312E81" />
-                <stop offset="100%" stopColor="#0F172A" />
+              <linearGradient id={`cobalt-${uid}`} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#4F46E5" />
+                <stop offset="100%" stopColor="#0284C7" />
               </linearGradient>
             </defs>
-            <ellipse cx="110" cy="126" rx="52" ry="10" fill="rgba(99,102,241,0.26)" />
-            <ellipse cx="110" cy="76" rx="68" ry="20" fill="none" stroke="#818CF8" strokeOpacity="0.4" strokeWidth="1.5" transform="rotate(-12 110 76)" />
-            <polygon points="110,22 154,46 110,70 66,46" fill="url(#prismTop)" stroke="rgba(255,255,255,0.35)" strokeWidth="1.2" />
-            <polygon points="66,46 110,70 110,116 66,92" fill="url(#prismLeft)" stroke="rgba(255,255,255,0.14)" strokeWidth="1.2" />
-            <polygon points="154,46 110,70 110,116 154,92" fill="url(#prismRight)" stroke="rgba(255,255,255,0.18)" strokeWidth="1.2" />
-            <circle cx="164" cy="44" r="4" fill="#22D3EE" />
-            <circle cx="56" cy="96" r="3" fill="#F43F5E" />
+            <ellipse cx="112" cy="140" rx="64" ry="9" fill="rgba(15,23,42,0.11)" />
+            <g transform="rotate(-8 110 86)">
+              {/* Sculpted sneaker silhouette */}
+              <path
+                d="M46 104 C44 92, 54 78, 74 72 L96 50 C102 45, 110 47, 116 54 L132 68 C154 72, 174 82, 178 96 L178 106 Z"
+                fill={`url(#knit-${uid})`}
+                stroke="#94A3B8"
+                strokeWidth="1.4"
+              />
+              {/* Cobalt dynamic swoosh / stabilizer */}
+              <path
+                d="M66 94 C94 94, 122 84, 148 72 L156 80 C130 94, 98 102, 68 102 Z"
+                fill={`url(#cobalt-${uid})`}
+              />
+              {/* Air sole */}
+              <path
+                d="M42 104 L180 100 C183 108, 178 116, 166 117 L52 118 C42 118, 39 110, 42 104 Z"
+                fill={`url(#sole-${uid})`}
+                stroke="#CBD5E1"
+                strokeWidth="1.5"
+              />
+              <rect x="122" y="106" width="28" height="6" rx="3" fill="#38BDF8" fillOpacity="0.65" />
+            </g>
           </svg>
         )}
       </div>
 
-      <div className="pointer-events-none absolute bottom-2 left-2.5 z-20 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/50 px-2 py-0.5 text-[10px] font-mono text-slate-200 backdrop-blur-md">
-        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: p.accent }} />
-        {p.label}
-      </div>
+      {!compact && (
+        <div className="pointer-events-none absolute bottom-2.5 left-3 z-20 flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/85 px-2.5 py-0.5 text-[10px] font-medium text-slate-600 shadow-sm backdrop-blur-md">
+          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: p.accent }} />
+          {p.pill}
+        </div>
+      )}
     </div>
   );
 };

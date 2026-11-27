@@ -4,20 +4,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        obsidian: {
-          950: '#050810',
-          900: '#070B14',
-          850: '#0A0F1D',
-          800: '#0D1322',
-          700: '#131C31',
-          600: '#1B2742',
+        porcelain: {
+          50: '#FFFFFF',
+          100: '#F8FAFC',
+          200: '#F1F5F9',
+          300: '#E2E8F0',
         },
-        luminous: {
-          indigo: '#6366F1',
-          cyan: '#06B6D4',
-          emerald: '#10B981',
-          rose: '#F43F5E',
-          amber: '#F59E0B',
+        brand: {
+          indigo: '#4F46E5',
+          sky: '#0284C7',
+          emerald: '#059669',
+          amber: '#D97706',
+          rose: '#E11D48',
         },
       },
       fontFamily: {
@@ -26,30 +24,26 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
-        glass: '0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
-        glowIndigo: '0 0 40px -10px rgba(99, 102, 241, 0.45)',
-        glowCyan: '0 0 40px -10px rgba(6, 182, 212, 0.4)',
-        glowEmerald: '0 0 36px -10px rgba(16, 185, 129, 0.4)',
-        glowRose: '0 0 36px -10px rgba(244, 63, 94, 0.4)',
+        card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -4px rgba(15, 23, 42, 0.06)',
+        'card-hover': '0 12px 32px -6px rgba(79, 70, 229, 0.14), 0 4px 12px rgba(15, 23, 42, 0.05)',
+        elevated: '0 20px 50px -12px rgba(15, 23, 42, 0.14), 0 4px 16px rgba(15, 23, 42, 0.06)',
+        brand: '0 10px 26px -6px rgba(79, 70, 229, 0.35)',
+        emeraldSoft: '0 10px 24px -6px rgba(5, 150, 105, 0.25)',
+        roseSoft: '0 10px 24px -6px rgba(225, 29, 72, 0.22)',
       },
       animation: {
         'float-slow': 'floatSlow 6s ease-in-out infinite',
         'float-delayed': 'floatSlow 7.5s ease-in-out 1.5s infinite',
         'pulse-subtle': 'pulseSubtle 3s ease-in-out infinite',
-        'beam-flow': 'beamFlow 1.8s linear infinite',
       },
       keyframes: {
         floatSlow: {
           '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-8px)' },
+          '50%': { transform: 'translateY(-7px)' },
         },
         pulseSubtle: {
-          '0%, 100%': { opacity: '0.65' },
+          '0%, 100%': { opacity: '0.7' },
           '50%': { opacity: '1' },
-        },
-        beamFlow: {
-          '0%': { strokeDashoffset: '24' },
-          '100%': { strokeDashoffset: '0' },
         },
       },
     },

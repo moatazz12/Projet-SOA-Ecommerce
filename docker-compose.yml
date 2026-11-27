@@ -158,6 +158,7 @@ services:
       SPRING_DATA_REDIS_PORT: 6379
       ZIPKIN_URL: http://zipkin:9411
       LOGGING_PATTERN_LEVEL: "%5p [$${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+      APP_CATALOG_SEED_ENABLED: "true"
     depends_on:
       product-db:
         condition: service_healthy

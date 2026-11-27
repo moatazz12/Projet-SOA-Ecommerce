@@ -1,4 +1,13 @@
-export type ActiveTab = 'catalog' | 'saga' | 'observability' | 'security';
+export type UserRole = 'ADMIN' | 'SELLER' | 'CLIENT';
+
+export type ActiveTab =
+  | 'store'
+  | 'seller-studio'
+  | 'orders'
+  | 'notifications'
+  | 'saga'
+  | 'observability'
+  | 'security';
 
 export interface AuthSession {
   token: string;
@@ -36,6 +45,11 @@ export interface ProductPayload {
   stock: number;
   sellerId: string;
   category: string;
+}
+
+export interface CartItem {
+  product: Product;
+  quantity: number;
 }
 
 export type GraphQLProductField = 'id' | 'name' | 'price' | 'stock' | 'sellerId' | 'category';

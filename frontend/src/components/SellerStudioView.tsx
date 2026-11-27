@@ -1,0 +1,270 @@
+import React, { useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  Boxes,
+  Edit3,
+  PackageCheck,
+  Plus,
+  Search,
+  Sparkles,
+  Store,
+  Trash2,
+  TrendingUp,
+} from 'lucide-react';
+import { ProductArtwork3D } from './ui/ProductArtwork3D';
+import { formatVendorName } from '../lib/roles';
+import type { Product } from '../types/soa';
+
+interface SellerStudioViewProps {
+  products: Product[];
+  onCreateClick: () => void;
+  onEditClick: (product: Product) => void;
+  onDeleteClick: (product: Product) => void;
+  onQuickRestock: (product: Product, addQty: number) => Promise<void>;
+}
+
+export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
+  products,
+  onCreateClick,
+  onEditClick,
+  onDeleteClick,
+  onQuickRestock,
+}) => {
+  const [selectedVendor, setSelectedVendor] = useState<string>('ALL');
+  const [search, setSearch] = useState('');
+  const [restockingId, setRestockingId] = useState<string | number | null>(null);
+
+  const vendors = useMemo(() => {
+    const s = new Set<string>();
+    products.forEach((p) => {
+      if (p.sellerId) s.add(p.sellerId);
+    });
+    return ['ALL', ...Array.from(s).sort()];
+  }, [products]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return products.filter((p) => {
+      if (selectedVendor !== 'ALL' && p.sellerId !== selectedVendor) return false;
+      if (q) {
+        return (
+          (p.name ?? '').toLowerCase().includes(q) ||
+          (p.category ?? '').toLowerCase().includes(q) ||
+          (p.sellerId ?? '').toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [products, selectedVendor, search]);
+
+  const totalUnits = filtered.reduce((acc, p) => acc + (p.stock ?? 0), 0);
+  const inventoryValue = filtered.reduce(
+    (acc, p) => acc + (p.price ?? 0) * (p.stock ?? 0),
+    0
+  );
+  const lowStockCount = filtered.filter((p) => (p.stock ?? 0) <= 5).length;
+
+  const handleRestock = async (p: Product) => {
+    setRestockingId(p.id);
+    await onQuickRestock(p, 5);
+    setRestockingId(null);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Studio Banner */}
+      <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
+        <div>
+          <div className="mb-1 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
+            <Store className="h-3.5 w-3.5" />
+            <span>Portail Vendeur Multi-Boutiques</span>
+          </div>
+          <h1 className="font-display text-2xl font-bold text-slate-900">
+            Gestion d’Inventaire & Publications Produits
+          </h1>
+          <p className="mt-1 text-xs text-slate-500">
+            Publiez de nouveaux articles, ajustez les tarifs et réapprovisionnez vos stocks en 1 clic (cache Redis invalidé en direct).
+          </p>
+        </div>
+
+        <button
+          onClick={onCreateClick}
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-brand transition hover:brightness-105"
+        >
+          <Plus className="h-4 w-4" />
+          <span>Publier un Produit</span>
+        </button>
+      </div>
+
+      {/* 4 Seller KPIs */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          {
+            label: 'Articles en ligne',
+            value: filtered.length,
+            sub: `${vendors.length - 1} boutique(s) actives`,
+            icon: PackageCheck,
+            color: 'text-indigo-600',
+            bg: 'bg-indigo-50',
+          },
+          {
+            label: 'Unités en stock',
+            value: totalUnits,
+            sub: 'Synchronisé gRPC temps réel',
+            icon: Boxes,
+            color: 'text-sky-600',
+            bg: 'bg-sky-50',
+          },
+          {
+            label: 'Valeur inventaire',
+            value: `${inventoryValue.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €`,
+            sub: 'Valorisation catalogue active',
+            icon: TrendingUp,
+            color: 'text-emerald-600',
+            bg: 'bg-emerald-50',
+          },
+          {
+            label: 'Alertes stock bas (≤ 5)',
+            value: lowStockCount,
+            sub: lowStockCount === 0 ? 'Tous les stocks sont sains' : 'Réapprovisionnement conseillé',
+            icon: AlertTriangle,
+            color: lowStockCount > 0 ? 'text-amber-600' : 'text-slate-500',
+            bg: lowStockCount > 0 ? 'bg-amber-50' : 'bg-slate-100',
+          },
+        ].map((kpi) => {
+          const Icon = kpi.icon;
+          return (
+            <div key={kpi.label} className="surface-card rounded-2xl p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-500">{kpi.label}</span>
+                <div className={`flex h-8 w-8 items-center justify-center rounded-xl ${kpi.bg} ${kpi.color}`}>
+                  <Icon className="h-4 w-4" />
+                </div>
+              </div>
+              <p className={`mt-2 font-display text-2xl font-bold ${kpi.color}`}>{kpi.value}</p>
+              <p className="mt-1 text-[11px] text-slate-500">{kpi.sub}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Filters & Inventory Table */}
+      <div className="surface-card rounded-3xl p-5 sm:p-6">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="relative min-w-[240px] flex-1 sm:max-w-xs">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Filtrer vos produits..."
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-3 text-xs text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {vendors.map((v) => (
+              <button
+                key={v}
+                onClick={() => setSelectedVendor(v)}
+                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                  selectedVendor === v
+                    ? 'border-indigo-600 bg-indigo-600 text-white'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300'
+                }`}
+              >
+                {v === 'ALL' ? 'Toutes boutiques' : formatVendorName(v)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 font-mono text-[10px] uppercase text-slate-500">
+                <th className="py-3 pr-4">Produit</th>
+                <th className="py-3 pr-4">Boutique</th>
+                <th className="py-3 pr-4">Catégorie</th>
+                <th className="py-3 pr-4">Prix</th>
+                <th className="py-3 pr-4">Stock</th>
+                <th className="py-3 text-right">Actions Vendeur</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filtered.map((p) => {
+                const stockVal = p.stock ?? 0;
+                return (
+                  <tr key={String(p.id)} className="group transition hover:bg-slate-50/90">
+                    <td className="py-3 pr-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-16 shrink-0 overflow-hidden rounded-xl">
+                          <ProductArtwork3D category={p.category} name={p.name} compact />
+                        </div>
+                        <div>
+                          <p className="font-display text-sm font-bold text-slate-900">{p.name}</p>
+                          <p className="font-mono text-[10px] text-slate-400">Réf. #{p.id}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3 pr-4 font-medium text-slate-700">
+                      {formatVendorName(p.sellerId)}
+                    </td>
+                    <td className="py-3 pr-4">
+                      <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+                        {p.category}
+                      </span>
+                    </td>
+                    <td className="py-3 pr-4 font-display text-sm font-bold text-slate-900">
+                      {typeof p.price === 'number' ? `${p.price.toFixed(2)} €` : '—'}
+                    </td>
+                    <td className="py-3 pr-4">
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold ${
+                          stockVal === 0
+                            ? 'border-rose-200 bg-rose-50 text-rose-700'
+                            : stockVal <= 5
+                            ? 'border-amber-200 bg-amber-50 text-amber-700'
+                            : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        }`}
+                      >
+                        {stockVal} u.
+                      </span>
+                    </td>
+                    <td className="py-3 text-right">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          onClick={() => void handleRestock(p)}
+                          disabled={restockingId === p.id}
+                          className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
+                          title="Ajouter +5 unités en base"
+                        >
+                          <Sparkles className="h-3 w-3" />
+                          <span>{restockingId === p.id ? '...' : '+5 Stock'}</span>
+                        </button>
+                        <button
+                          onClick={() => onEditClick(p)}
+                          className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
+                          title="Modifier"
+                        >
+                          <Edit3 className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          onClick={() => onDeleteClick(p)}
+                          className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
+                          title="Supprimer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};

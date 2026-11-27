@@ -11,8 +11,8 @@ interface Tilt3DCardProps {
 export const Tilt3DCard: React.FC<Tilt3DCardProps> = ({
   children,
   className = '',
-  maxTilt = 9,
-  glowColor = 'rgba(99, 102, 241, 0.28)',
+  maxTilt = 7,
+  glowColor = 'rgba(79, 70, 229, 0.14)',
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50, active: false });
@@ -53,20 +53,20 @@ export const Tilt3DCard: React.FC<Tilt3DCardProps> = ({
         style={{ transformStyle: 'preserve-3d' }}
         className={`relative h-full rounded-2xl transition-shadow duration-300 ${className}`}
       >
-        {/* Dynamic specular sheen */}
+        {/* Subtle studio specular sheen for light surfaces */}
         <div
           className="pointer-events-none absolute inset-0 z-20 rounded-2xl transition-opacity duration-300"
           style={{
             opacity: tilt.active ? 1 : 0,
-            background: `radial-gradient(circle 240px at ${tilt.glareX}% ${tilt.glareY}%, rgba(255,255,255,0.13), transparent 72%)`,
+            background: `radial-gradient(circle 240px at ${tilt.glareX}% ${tilt.glareY}%, rgba(255,255,255,0.6), transparent 72%)`,
           }}
         />
-        {/* Ambient perimeter glow */}
+        {/* Soft elevated halo */}
         <div
-          className="pointer-events-none absolute -inset-px -z-10 rounded-2xl blur-md transition-opacity duration-300"
+          className="pointer-events-none absolute -inset-1 -z-10 rounded-3xl blur-lg transition-opacity duration-300"
           style={{
-            opacity: tilt.active ? 0.75 : 0,
-            background: `radial-gradient(circle 220px at ${tilt.glareX}% ${tilt.glareY}%, ${glowColor}, transparent 75%)`,
+            opacity: tilt.active ? 0.9 : 0,
+            background: `radial-gradient(circle 240px at ${tilt.glareX}% ${tilt.glareY}%, ${glowColor}, transparent 75%)`,
           }}
         />
         {children}
