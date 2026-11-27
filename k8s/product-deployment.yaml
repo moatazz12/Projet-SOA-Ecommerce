@@ -18,8 +18,12 @@ spec:
       containers:
         - name: product-service
           image: soa/product-service:latest
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8081
+              name: http
+            - containerPort: 9091
+              name: grpc
           envFrom:
             - configMapRef:
                 name: soa-global-config
@@ -28,18 +32,32 @@ spec:
               value: "product-db"
             - name: PRODUCT_DB_PORT
               value: "5432"
+            - name: PRODUCT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: soa-secrets
+                  key: PRODUCT_DB_PASSWORD
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8081
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
           readinessProbe:
             httpGet:
               path: /actuator/health
               port: 8081
-            initialDelaySeconds: 15
             periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
           livenessProbe:
             httpGet:
               path: /actuator/health
               port: 8081
-            initialDelaySeconds: 20
             periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 5
 ---
 apiVersion: v1
 kind: Service
@@ -50,6 +68,11 @@ spec:
   selector:
     app: product-service
   ports:
-    - protocol: TCP
+    - name: http
+      protocol: TCP
       port: 8081
       targetPort: 8081
+    - name: grpc
+      protocol: TCP
+      port: 9091
+      targetPort: 9091

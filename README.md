@@ -152,6 +152,54 @@ curl -s -u guest:guest http://localhost:15672/api/queues/%2F/order.dlq
 
 ---
 
+## ☸️ Déploiement Kubernetes (`k8s/`)
+
+Les manifestes sont dans `k8s/` (namespace `soa-ecommerce`, ConfigMap `soa-global-config`, Secret `soa-secrets`).
+Aucun mot de passe ni `JWT_SECRET` n'est écrit en dur dans les Deployments : tout passe par `secretKeyRef`.
+
+### 1. Construire les images locales (`soa/<service>:latest`)
+
+```bash
+docker build -t soa/api-gateway:latest          -f api-gateway/Dockerfile .
+docker build -t soa/product-service:latest      -f product-service/Dockerfile .
+docker build -t soa/order-service:latest        -f order-service/Dockerfile .
+docker build -t soa/payment-service:latest      -f payment-service/Dockerfile .
+docker build -t soa/notification-service:latest -f notification-service/Dockerfile .
+
+# Kind uniquement (Docker Desktop Kubernetes partage déjà le démon Docker) :
+# kind load docker-image soa/api-gateway:latest soa/product-service:latest soa/order-service:latest soa/payment-service:latest soa/notification-service:latest
+# Minikube uniquement : minikube image load soa/<service>:latest
+```
+
+### 2. Valider et déployer
+
+```bash
+# Validation locale des manifestes (sans rien créer)
+kubectl apply --dry-run=client -f k8s/
+
+# Déploiement réel (00-namespace.yaml est appliqué en premier grâce à l'ordre alphabétique)
+kubectl apply -f k8s/
+
+# Vérifier l'état des pods et des services
+kubectl get pods,svc -n soa-ecommerce
+kubectl get pods -n soa-ecommerce -w
+```
+
+### 3. Accès et diagnostic
+
+```bash
+kubectl port-forward -n soa-ecommerce svc/api-gateway-service 8080:8080
+curl http://localhost:8080/actuator/health
+
+kubectl logs -n soa-ecommerce deploy/order-service
+kubectl describe pod -n soa-ecommerce <nom-du-pod>
+
+# Nettoyage complet
+kubectl delete namespace soa-ecommerce
+```
+
+---
+
 ## 📝 Conventions Git & Branches
 
 ### 🌿 Stratégie des Branches (Convention par Membre & Tâche)
