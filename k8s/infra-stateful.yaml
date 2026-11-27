@@ -1,5 +1,5 @@
 # =======================================================
-# PERSISTENCE POLYGLOTTE & BROKER KUBERNETES MANIFESTS
+# PERSISTENCE POLYGLOTTE, BROKER, CACHE & ZIPKIN (K8S)
 # =======================================================
 
 # --- 1. Product DB (PostgreSQL) ---
@@ -27,9 +27,22 @@ spec:
             - name: POSTGRES_USER
               value: "postgres"
             - name: POSTGRES_PASSWORD
-              value: "changeme_product"
+              valueFrom:
+                secretKeyRef:
+                  name: soa-secrets
+                  key: PRODUCT_DB_PASSWORD
           ports:
             - containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres", "-d", "products_db"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres", "-d", "products_db"]
+            initialDelaySeconds: 20
+            periodSeconds: 15
 ---
 apiVersion: v1
 kind: Service
@@ -69,9 +82,22 @@ spec:
             - name: POSTGRES_USER
               value: "postgres"
             - name: POSTGRES_PASSWORD
-              value: "changeme_order"
+              valueFrom:
+                secretKeyRef:
+                  name: soa-secrets
+                  key: ORDER_DB_PASSWORD
           ports:
             - containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres", "-d", "orders_db"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres", "-d", "orders_db"]
+            initialDelaySeconds: 20
+            periodSeconds: 15
 ---
 apiVersion: v1
 kind: Service
@@ -109,9 +135,22 @@ spec:
             - name: MYSQL_DATABASE
               value: "payments_db"
             - name: MYSQL_ROOT_PASSWORD
-              value: "changeme_payment"
+              valueFrom:
+                secretKeyRef:
+                  name: soa-secrets
+                  key: PAYMENT_DB_PASSWORD
           ports:
             - containerPort: 3306
+          readinessProbe:
+            exec:
+              command: ["mysqladmin", "ping", "-h", "localhost"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["mysqladmin", "ping", "-h", "localhost"]
+            initialDelaySeconds: 30
+            periodSeconds: 15
 ---
 apiVersion: v1
 kind: Service
@@ -150,6 +189,16 @@ spec:
               value: "notifications_db"
           ports:
             - containerPort: 27017
+          readinessProbe:
+            exec:
+              command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+            initialDelaySeconds: 25
+            periodSeconds: 15
 ---
 apiVersion: v1
 kind: Service
@@ -185,12 +234,28 @@ spec:
           image: rabbitmq:3-management-alpine
           env:
             - name: RABBITMQ_DEFAULT_USER
-              value: "guest"
+              valueFrom:
+                secretKeyRef:
+                  name: soa-secrets
+                  key: RABBITMQ_USER
             - name: RABBITMQ_DEFAULT_PASS
-              value: "guest"
+              valueFrom:
+                secretKeyRef:
+                  name: soa-secrets
+                  key: RABBITMQ_PASSWORD
           ports:
             - containerPort: 5672
             - containerPort: 15672
+          readinessProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "ping"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "check_running"]
+            initialDelaySeconds: 30
+            periodSeconds: 15
 ---
 apiVersion: v1
 kind: Service
@@ -230,6 +295,16 @@ spec:
           image: redis:7-alpine
           ports:
             - containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 15
+            periodSeconds: 15
 ---
 apiVersion: v1
 kind: Service
@@ -242,3 +317,50 @@ spec:
   ports:
     - port: 6379
       targetPort: 6379
+
+---
+# --- 7. Distributed Tracing (Zipkin) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zipkin
+  namespace: soa-ecommerce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: zipkin
+  template:
+    metadata:
+      labels:
+        app: zipkin
+    spec:
+      containers:
+        - name: zipkin
+          image: openzipkin/zipkin:latest
+          ports:
+            - containerPort: 9411
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 9411
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 9411
+            initialDelaySeconds: 20
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: zipkin
+  namespace: soa-ecommerce
+spec:
+  selector:
+    app: zipkin
+  ports:
+    - port: 9411
+      targetPort: 9411
