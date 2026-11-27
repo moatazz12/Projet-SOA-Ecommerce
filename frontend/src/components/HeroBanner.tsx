@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Layers, Plus, ShoppingBag, Sparkles, Store, Workflow } from 'lucide-react';
+import { ArrowRight, Plus, ShoppingBag, Sparkles, Store, Workflow } from 'lucide-react';
 import { Tilt3DCard } from './ui/Tilt3DCard';
+import { HeroShowcase3D } from './ui/HeroShowcase3D';
 import { ProtocolBadge } from './ui/ProtocolBadge';
 import type { ActiveTab, UserRole } from '../types/soa';
 
@@ -24,8 +25,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   onOpenCart,
   onCreateProduct,
 }) => {
-  const [heroImgError, setHeroImgError] = useState(false);
-
   const badgeText =
     role === 'CLIENT'
       ? 'MOSAIK Sélection · Boutiques officielles & livraison suivie'
@@ -160,32 +159,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
         <div className="lg:col-span-5">
           <Tilt3DCard maxTilt={6} glowColor="rgba(79, 70, 229, 0.16)">
-            <div className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC] shadow-card">
-              {!heroImgError ? (
-                <img
-                  src="/assets/3d/hero-light-3d.jpg"
-                  alt="Vitrine 3D MOSAIK"
-                  onError={() => setHeroImgError(true)}
-                  className="animate-hero-3d aspect-[16/9.5] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-              ) : (
-                <div className="flex aspect-[16/9.5] w-full items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-sky-50">
-                  <Layers className="h-14 w-14 text-indigo-400" />
-                </div>
-              )}
-              <div className="absolute inset-x-3 bottom-3 flex items-center justify-between rounded-xl border border-slate-200/90 bg-white/90 px-3.5 py-2 shadow-sm backdrop-blur-md">
-                <div className="flex items-center gap-2">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                  </span>
-                  <span className="text-xs font-semibold text-slate-700">
-                    Disponibilité et prix en direct
-                  </span>
-                </div>
-                <span className="text-[11px] font-bold text-indigo-600">MOSAIK</span>
-              </div>
-            </div>
+            <HeroShowcase3D compact label="Vitrine 3D Live · MOSAIK" />
           </Tilt3DCard>
         </div>
       </div>

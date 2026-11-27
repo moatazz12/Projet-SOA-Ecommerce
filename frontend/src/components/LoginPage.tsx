@@ -16,6 +16,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { Tilt3DCard } from './ui/Tilt3DCard';
+import { HeroShowcase3D } from './ui/HeroShowcase3D';
 import { BrandLogo } from './ui/BrandLogo';
 import { soaApi } from '../lib/api';
 import { DEMO_ACCOUNTS } from '../lib/roles';
@@ -162,14 +163,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </p>
 
           <Tilt3DCard maxTilt={5} glowColor="rgba(79, 70, 229, 0.16)">
-            <div className="group relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-2.5 shadow-elevated">
-              <div className="overflow-hidden rounded-2xl bg-[#F8FAFC]">
-                <img
-                  src="/assets/3d/hero-light-3d.jpg"
-                  alt="Collection Studio MOSAIK"
-                  className="animate-hero-3d aspect-[16/8.5] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                />
-              </div>
+            <div className="rounded-3xl border border-slate-200/90 bg-white p-2.5 shadow-elevated">
+              <HeroShowcase3D label="MOSAIK Studio 3D · Temps Réel" />
               <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-2 pb-1 text-xs text-slate-600">
                 <span className="font-semibold text-slate-800">
                   Nouvelles collections Tech, Audio, Horlogerie, Maison & Mode

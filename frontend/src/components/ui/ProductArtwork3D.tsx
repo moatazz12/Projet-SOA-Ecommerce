@@ -152,12 +152,23 @@ export const ProductArtwork3D: React.FC<ProductArtwork3DProps> = ({
   const photo = resolveProductPhoto(category, name);
   const [imgError, setImgError] = useState(false);
   const heightClass = compact ? 'h-20' : 'h-48';
-  const delaySec = `${((animIndex % 6) * 0.65).toFixed(2)}s`;
+  const variant = animIndex % 4;
+  const delaySec = `${((animIndex % 8) * 0.45).toFixed(2)}s`;
 
   return (
     <div
       className={`relative ${heightClass} w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b from-white via-[#F8FAFC] to-slate-100/80 preserve-3d`}
     >
+      {/* Subtle rotating 3D studio ring behind product */}
+      {!compact && photo.fit === 'contain' && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div
+            className="animate-spin-orbit-slow h-32 w-32 rounded-full border border-dashed border-indigo-200/70"
+            style={{ animationDelay: delaySec }}
+          />
+        </div>
+      )}
+
       {/* Subtle studio sweep highlight */}
       {!compact && (
         <div
@@ -166,16 +177,16 @@ export const ProductArtwork3D: React.FC<ProductArtwork3DProps> = ({
         />
       )}
 
-      {/* Ground 3D studio shadow synced to levitation */}
+      {/* Ground 3D studio shadow synced to directional orbital motion */}
       {!compact && photo.fit === 'contain' && (
         <div
-          className="animate-shadow-3d pointer-events-none absolute bottom-2.5 left-1/2 h-3.5 w-3/5 -translate-x-1/2 rounded-full bg-slate-900/15 blur-md"
+          className={`animate-shadow-orbit-${variant} pointer-events-none absolute bottom-2.5 left-1/2 h-3.5 w-3/5 rounded-full bg-slate-900/15 blur-md`}
           style={{ animationDelay: delaySec }}
         />
       )}
 
       <div
-        className={`relative z-0 h-full w-full ${compact ? '' : 'animate-product-3d'}`}
+        className={`relative z-0 h-full w-full ${compact ? '' : `animate-orbit-3d-${variant}`}`}
         style={compact ? undefined : { animationDelay: delaySec }}
       >
         <img

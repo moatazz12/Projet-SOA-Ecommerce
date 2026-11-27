@@ -531,12 +531,40 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               ? 'border-amber-200 bg-amber-50 text-amber-700'
               : 'border-emerald-200 bg-emerald-50 text-emerald-700';
 
+            const directionalOrigins = [
+              { x: -34, y: 12, rotateY: 14, rotateX: 0 },
+              { x: 0, y: 34, rotateY: 0, rotateX: -12 },
+              { x: 34, y: 12, rotateY: -14, rotateX: 0 },
+              { x: -16, y: -24, rotateY: 8, rotateX: 12 },
+            ];
+            const enterFrom = directionalOrigins[idx % directionalOrigins.length];
+
             return (
               <motion.div
                 key={String(product.id)}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: Math.min(idx * 0.03, 0.25) }}
+                style={{ perspective: 1000 }}
+                initial={{
+                  opacity: 0,
+                  x: enterFrom.x,
+                  y: enterFrom.y,
+                  rotateY: enterFrom.rotateY,
+                  rotateX: enterFrom.rotateX,
+                  scale: 0.94,
+                }}
+                animate={{
+                  opacity: 1,
+                  x: 0,
+                  y: 0,
+                  rotateY: 0,
+                  rotateX: 0,
+                  scale: 1,
+                }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 210,
+                  damping: 22,
+                  delay: Math.min(idx * 0.065, 0.72),
+                }}
               >
                 <Tilt3DCard maxTilt={6} glowColor="rgba(79, 70, 229, 0.14)">
                   <div className="surface-card group flex h-full flex-col justify-between rounded-2xl p-4 transition-shadow duration-300 hover:shadow-card-hover">
