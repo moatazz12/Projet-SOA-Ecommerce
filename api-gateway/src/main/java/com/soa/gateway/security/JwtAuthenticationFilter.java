@@ -122,6 +122,9 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     }
 
     private boolean isPublicRoute(String path, HttpMethod method) {
+        if (HttpMethod.OPTIONS.equals(method)) {
+            return true;
+        }
         for (String pattern : PUBLIC_PATTERNS) {
             if (pathMatcher.match(pattern, path)) {
                 return true;
