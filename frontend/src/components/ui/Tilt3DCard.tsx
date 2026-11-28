@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 
-interface Tilt3DCardProps {
+export interface Tilt3DCardProps {
   children: React.ReactNode;
   className?: string;
   maxTilt?: number;
@@ -39,7 +39,7 @@ export const Tilt3DCard: React.FC<Tilt3DCardProps> = ({
   };
 
   return (
-    <div style={{ perspective: '1100px' }} className="h-full">
+    <div style={{ perspective: '1100px' }} className="h-full w-full">
       <motion.div
         ref={cardRef}
         onMouseMove={handleMouseMove}

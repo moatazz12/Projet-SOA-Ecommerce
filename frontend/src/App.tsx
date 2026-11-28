@@ -12,6 +12,7 @@ import { SagaCheckoutView } from './components/SagaCheckoutView';
 import { DashboardView } from './components/DashboardView';
 import { SecurityLabView } from './components/SecurityLabView';
 import { ToastContainer } from './components/ui/ToastContainer';
+import { Footer } from './components/ui/Footer';
 import {
   getStoredApiBaseUrl,
   getStoredSession,
@@ -473,7 +474,7 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-slate-900">
       <Navbar
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -488,7 +489,7 @@ export const App: React.FC = () => {
       />
 
       {/* Full-Width Edge-to-Edge Main Container */}
-      <main className="w-full px-4 py-6 sm:px-6 lg:px-10 xl:px-12">
+      <main className="w-full flex-1 px-4 pt-6 pb-10 sm:px-6 lg:px-10 xl:px-14">
         {activeTab === 'store' && (
           <HeroBanner
             role={userRole}
@@ -596,18 +597,14 @@ export const App: React.FC = () => {
         </AnimatePresence>
       </main>
 
-      <footer className="mt-14 border-t border-slate-200 bg-white/80 py-6">
-        <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:px-6 lg:px-10 xl:px-12">
-          <span className="font-semibold text-slate-700">
-            © 2026 MOSAIK Market — Conçu par Moataz, Yassine, Mahdi, Ons R., Slim, Ons Y. & Melek
-          </span>
-          <span className="text-slate-500">
-            {userRole === 'ADMIN'
-              ? 'Administration · Spring Boot 3.3 · REST · GraphQL · gRPC · SOAP · RabbitMQ · JWT'
-              : 'Paiement sécurisé · Boutiques partenaires vérifiées · Livraison suivie'}
-          </span>
-        </div>
-      </footer>
+      <Footer
+        role={userRole}
+        activeTab={activeTab}
+        productsCount={products.length}
+        sellersCount={sellersCount}
+        onNavigate={setActiveTab}
+        onCreateProduct={handleOpenCreateProduct}
+      />
 
       <CartDrawer
         open={cartDrawerOpen}

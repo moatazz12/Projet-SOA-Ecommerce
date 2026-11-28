@@ -137,7 +137,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={item.id}
                 onClick={() => onTabChange(item.id)}
-                className={`relative flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors sm:text-[13px] ${
+                className={`relative flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                   active ? 'text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -148,7 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="absolute inset-0 rounded-full bg-gradient-to-r from-indigo-600 to-sky-600 shadow-brand"
                   />
                 )}
-                <Icon className="relative z-10 h-3.5 w-3.5" />
+                <Icon className="relative z-10 h-4 w-4" />
                 <span className="relative z-10 hidden md:inline">{item.label}</span>
               </button>
             );
@@ -161,13 +161,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           {(userRole === 'CLIENT' || activeTab === 'store') && (
             <button
               onClick={onOpenCart}
-              className="relative flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700"
+              className="relative flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700"
               title="Ouvrir mon panier"
             >
               <ShoppingCart className="h-4 w-4 text-indigo-600" />
               <span className="hidden sm:inline">Panier</span>
               {cartCount > 0 && (
-                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-indigo-600 px-1.5 font-mono text-[10px] font-bold text-white">
+                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-indigo-600 px-1.5 font-mono text-xs font-bold text-white">
                   {cartCount}
                 </span>
               )}
@@ -182,7 +182,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setSettingsOpen((prev) => !prev);
                   setRoleMenuOpen(false);
                 }}
-                className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-slate-900"
+                className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-slate-900"
                 title="Configurer l'API Gateway"
               >
                 <span className="relative flex h-2 w-2">
@@ -199,7 +199,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }`}
                   />
                 </span>
-                <span className="hidden font-mono text-[11px] xl:inline">
+                <span className="hidden font-mono text-xs xl:inline">
                   {apiBaseUrl ? apiBaseUrl.replace(/^https?:\/\//, '') : 'Gateway'}
                 </span>
                 <Settings2 className="h-3.5 w-3.5 text-slate-400" />
@@ -273,11 +273,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 >
                   {displayName.slice(0, 1)}
                 </span>
-                <span className="hidden max-w-[130px] truncate text-xs font-bold text-slate-900 sm:inline">
+                <span className="hidden max-w-[140px] truncate text-sm font-bold text-slate-900 sm:inline">
                   {displayName}
                 </span>
                 <span
-                  className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${roleBadgeClass}`}
+                  className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${roleBadgeClass}`}
                 >
                   {ROLE_FRIENDLY_LABELS[userRole]}
                 </span>

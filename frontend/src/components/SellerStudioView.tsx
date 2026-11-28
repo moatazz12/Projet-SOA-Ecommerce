@@ -12,6 +12,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { ProductArtwork3D } from './ui/ProductArtwork3D';
+import { AnimatedNumber } from './ui/AnimatedNumber';
 import { formatVendorName } from '../lib/roles';
 import type { Product } from '../types/soa';
 
@@ -76,21 +77,21 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
     <div className="space-y-6">
       <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
         <div>
-          <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
-            <Store className="h-3.5 w-3.5" />
+          <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-semibold text-sky-700">
+            <Store className="h-4 w-4" />
             <span>Portail Vendeur MOSAIK · {formatVendorName(defaultSellerId)}</span>
           </div>
-          <h1 className="font-display text-2xl font-bold text-slate-900">
+          <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
             Gestion de votre Boutique & Stocks
           </h1>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-sm text-slate-500">
             Publiez vos nouveautés, ajustez vos tarifs et réapprovisionnez vos articles en un clic. Toutes vos modifications sont immédiatement enregistrées.
           </p>
         </div>
 
         <button
           onClick={onCreateClick}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-brand transition hover:brightness-105"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-5 py-2.5 text-[15px] font-semibold text-white shadow-brand transition hover:brightness-105"
         >
           <Plus className="h-4 w-4" />
           <span>Publier un Produit</span>
@@ -102,7 +103,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
         {[
           {
             label: 'Articles en ligne',
-            value: filtered.length,
+            value: <AnimatedNumber value={filtered.length} />,
             sub: `${Math.max(vendors.length - 1, 1)} boutique(s) actives`,
             icon: PackageCheck,
             color: 'text-indigo-600',
@@ -110,7 +111,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
           },
           {
             label: 'Unités disponibles',
-            value: totalUnits,
+            value: <AnimatedNumber value={totalUnits} />,
             sub: 'Quantité totale en rayon',
             icon: Boxes,
             color: 'text-sky-600',
@@ -118,7 +119,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
           },
           {
             label: 'Valeur du stock',
-            value: `${inventoryValue.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €`,
+            value: <AnimatedNumber value={Math.round(inventoryValue)} suffix=" €" />,
             sub: 'Estimation inventaire actif',
             icon: TrendingUp,
             color: 'text-emerald-600',
@@ -126,7 +127,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
           },
           {
             label: 'Alertes stock faible (≤ 5)',
-            value: lowStockCount,
+            value: <AnimatedNumber value={lowStockCount} />,
             sub: lowStockCount === 0 ? 'Tous vos stocks sont confortables' : 'Réapprovisionnement conseillé',
             icon: AlertTriangle,
             color: lowStockCount > 0 ? 'text-amber-600' : 'text-slate-500',
@@ -135,15 +136,15 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
         ].map((kpi) => {
           const Icon = kpi.icon;
           return (
-            <div key={kpi.label} className="surface-card rounded-2xl p-4">
+            <div key={kpi.label} className="surface-card rounded-2xl p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500">{kpi.label}</span>
-                <div className={`flex h-8 w-8 items-center justify-center rounded-xl ${kpi.bg} ${kpi.color}`}>
+                <span className="text-sm font-semibold text-slate-600">{kpi.label}</span>
+                <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${kpi.bg} ${kpi.color}`}>
                   <Icon className="h-4 w-4" />
                 </div>
               </div>
-              <p className={`mt-2 font-display text-2xl font-bold ${kpi.color}`}>{kpi.value}</p>
-              <p className="mt-1 text-[11px] text-slate-500">{kpi.sub}</p>
+              <p className={`mt-2.5 font-display text-3xl font-bold ${kpi.color}`}>{kpi.value}</p>
+              <p className="mt-1 text-xs text-slate-500">{kpi.sub}</p>
             </div>
           );
         })}
@@ -159,7 +160,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Rechercher dans vos articles..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-3 text-xs text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -168,7 +169,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
               <button
                 key={v}
                 onClick={() => setSelectedVendor(v)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${
                   selectedVendor === v
                     ? 'border-indigo-600 bg-indigo-600 text-white'
                     : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300'
@@ -181,9 +182,9 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
                 <th className="py-3 pr-4">Article</th>
                 <th className="py-3 pr-4">Boutique</th>
                 <th className="py-3 pr-4">Catégorie</th>
@@ -197,31 +198,31 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
                 const stockVal = p.stock ?? 0;
                 return (
                   <tr key={String(p.id)} className="group transition hover:bg-slate-50/90">
-                    <td className="py-3 pr-4">
+                    <td className="py-3.5 pr-4">
                       <div className="flex items-center gap-3">
                         <div className="w-16 shrink-0 overflow-hidden rounded-xl">
                           <ProductArtwork3D category={p.category} name={p.name} compact />
                         </div>
                         <div>
-                          <p className="font-display text-sm font-bold text-slate-900">{p.name}</p>
-                          <p className="text-[11px] text-slate-400">Réf. #{p.id}</p>
+                          <p className="font-display text-[15px] font-bold text-slate-900">{p.name}</p>
+                          <p className="text-xs text-slate-400">Réf. #{p.id}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 pr-4 font-medium text-slate-700">
+                    <td className="py-3.5 pr-4 text-sm font-medium text-slate-700">
                       {formatVendorName(p.sellerId)}
                     </td>
-                    <td className="py-3 pr-4">
-                      <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+                    <td className="py-3.5 pr-4">
+                      <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
                         {p.category}
                       </span>
                     </td>
-                    <td className="py-3 pr-4 font-display text-sm font-bold text-slate-900">
+                    <td className="py-3.5 pr-4 font-display text-[15px] font-bold text-slate-900">
                       {typeof p.price === 'number' ? `${p.price.toFixed(2)} €` : '—'}
                     </td>
-                    <td className="py-3 pr-4">
+                    <td className="py-3.5 pr-4">
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${
                           stockVal === 0
                             ? 'border-rose-200 bg-rose-50 text-rose-700'
                             : stockVal <= 5
@@ -232,15 +233,15 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
                         {stockVal} en stock
                       </span>
                     </td>
-                    <td className="py-3 text-right">
+                    <td className="py-3.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           onClick={() => void handleRestock(p)}
                           disabled={restockingId === p.id}
-                          className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
                           title="Ajouter +5 unités en stock"
                         >
-                          <Sparkles className="h-3 w-3" />
+                          <Sparkles className="h-3.5 w-3.5" />
                           <span>{restockingId === p.id ? '...' : '+5 Stock'}</span>
                         </button>
                         <button

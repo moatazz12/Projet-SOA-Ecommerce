@@ -23,6 +23,7 @@ import {
 import { Tilt3DCard } from './ui/Tilt3DCard';
 import { ProductArtwork3D } from './ui/ProductArtwork3D';
 import { ProtocolBadge } from './ui/ProtocolBadge';
+import { AnimatedNumber } from './ui/AnimatedNumber';
 import { buildProductsGraphQLQuery } from '../lib/api';
 import { formatVendorName } from '../lib/roles';
 import type { ApiCallResult, GraphQLProductField, Product, UserRole } from '../types/soa';
@@ -153,17 +154,17 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="font-display text-xl font-bold text-slate-900">
+              <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
                 {isAdmin ? 'Catalogue & Comparateur REST / GraphQL' : 'Nos Articles Disponibles'}
               </h2>
-              <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
-                {filteredProducts.length} article(s)
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-0.5 text-sm font-semibold text-slate-700">
+                <AnimatedNumber value={filteredProducts.length} /> article(s)
               </span>
               {isAdmin && showTechPanel && (
                 <ProtocolBadge protocol={mode === 'REST' ? 'REST' : 'GraphQL'} pulse />
               )}
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-sm text-slate-500">
               {isAdmin
                 ? 'Basculez entre REST (/api/v1/products) et GraphQL (/graphql) ou gérez le catalogue.'
                 : 'Parcourez toutes nos boutiques partenaires et ajoutez vos articles favoris en un clic.'}
@@ -174,13 +175,13 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
             {isAdmin && (
               <button
                 onClick={() => setShowTechPanel((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
                   showTechPanel
                     ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
                     : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700'
                 }`}
               >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <SlidersHorizontal className="h-4 w-4" />
                 <span>{showTechPanel ? 'Masquer REST / GraphQL' : 'Mode REST ↔ GraphQL'}</span>
               </button>
             )}
@@ -188,17 +189,17 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
             <button
               onClick={onRefresh}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
               title="Actualiser les produits"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin text-indigo-600' : ''}`} />
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin text-indigo-600' : ''}`} />
               <span className="hidden sm:inline">Actualiser</span>
             </button>
 
             {canManageCatalog && (
               <button
                 onClick={onCreateClick}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-3.5 py-2 text-xs font-semibold text-white shadow-brand transition hover:brightness-105"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-brand transition hover:brightness-105"
               >
                 <Plus className="h-4 w-4" />
                 <span>Nouveau Produit</span>
@@ -445,7 +446,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Rechercher un article, une boutique..."
-              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-xs text-slate-900 placeholder-slate-400 shadow-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-indigo-500 focus:outline-none"
             />
           </div>
 
@@ -454,7 +455,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${
                   selectedCategory === cat
                     ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
                     : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700'
@@ -468,11 +469,11 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
         <div className="flex items-center gap-2.5">
           <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
-            <Store className="h-3.5 w-3.5 text-indigo-600" />
+            <Store className="h-4 w-4 text-indigo-600" />
             <select
               value={selectedSeller}
               onChange={(e) => setSelectedSeller(e.target.value)}
-              className="bg-transparent text-xs font-medium text-slate-700 focus:outline-none"
+              className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none"
             >
               {sellers.map((s) => (
                 <option key={s} value={s}>
@@ -484,7 +485,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
           <button
             onClick={() => setInStockOnly((v) => !v)}
-            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold shadow-sm transition ${
+            className={`rounded-xl border px-3.5 py-2 text-sm font-semibold shadow-sm transition ${
               inStockOnly
                 ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
                 : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'
@@ -572,12 +573,12 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                       <ProductArtwork3D category={product.category} name={product.name} animIndex={idx} />
 
                       <div className="mt-3.5 flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
                           <Layers className="h-3 w-3" />
                           {product.category ?? 'Général'}
                         </span>
                         <span
-                          className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${stockBadge}`}
+                          className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${stockBadge}`}
                         >
                           {stockKnown
                             ? stockVal > 0
@@ -587,13 +588,13 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                         </span>
                       </div>
 
-                      <h3 className="mt-3 line-clamp-2 font-display text-base font-bold leading-snug text-slate-900">
+                      <h3 className="mt-3 line-clamp-2 font-display text-[17px] font-bold leading-snug text-slate-900">
                         {product.name ?? `Produit #${product.id}`}
                       </h3>
 
-                      <div className="mt-1.5 flex items-center justify-between text-xs text-slate-500">
+                      <div className="mt-1.5 flex items-center justify-between text-sm text-slate-500">
                         <span className="flex items-center gap-1.5 font-medium text-slate-600">
-                          <Store className="h-3.5 w-3.5 text-sky-600" />
+                          <Store className="h-4 w-4 text-sky-600" />
                           {product.sellerId ? formatVendorName(product.sellerId) : 'Boutique partenaire'}
                         </span>
                       </div>
@@ -602,10 +603,10 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                     <div className="mt-4 border-t border-slate-100 pt-3.5">
                       <div className="flex items-end justify-between gap-2">
                         <div>
-                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                             Prix
                           </p>
-                          <p className="font-display text-xl font-bold text-slate-900">
+                          <p className="font-display text-2xl font-bold text-slate-900">
                             {typeof product.price === 'number'
                               ? `${product.price.toFixed(2)} €`
                               : '—'}
@@ -633,9 +634,9 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                                 isAdmin ? onOrderProduct(product) : onAddToCart(product)
                               }
                               disabled={stockKnown && stockVal <= 0}
-                              className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
                             >
-                              <ShoppingBag className="h-3.5 w-3.5" />
+                              <ShoppingBag className="h-4 w-4" />
                               <span>{isAdmin ? 'Tester' : 'Panier'}</span>
                             </button>
                           </div>
@@ -643,9 +644,9 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                           <button
                             onClick={() => onAddToCart(product)}
                             disabled={stockKnown && stockVal <= 0}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
                           >
-                            <ShoppingCart className="h-3.5 w-3.5" />
+                            <ShoppingCart className="h-4 w-4" />
                             <span>Ajouter</span>
                           </button>
                         )}

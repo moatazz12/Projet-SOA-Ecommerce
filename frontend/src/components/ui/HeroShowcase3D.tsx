@@ -133,11 +133,13 @@ const DIRECTION_CYCLE: DirectionVector[] = [
 interface HeroShowcase3DProps {
   compact?: boolean;
   label?: string;
+  fillHeight?: boolean;
 }
 
 export const HeroShowcase3D: React.FC<HeroShowcase3DProps> = ({
   compact = false,
   label = 'Sélection MOSAIK',
+  fillHeight = false,
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -160,13 +162,19 @@ export const HeroShowcase3D: React.FC<HeroShowcase3DProps> = ({
     setActiveIndex((prev) => (prev + delta + total) % total);
   };
 
-  const stageHeight = compact ? 'h-[205px] sm:h-[220px]' : 'h-[280px] sm:h-[310px]';
+  const stageHeight = fillHeight
+    ? 'flex-1 min-h-[250px] xl:min-h-[320px]'
+    : compact
+    ? 'h-[205px] sm:h-[220px]'
+    : 'h-[280px] sm:h-[310px]';
 
   return (
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-[#F8FAFC] to-indigo-50/40 shadow-card"
+      className={`group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-[#F8FAFC] to-indigo-50/40 shadow-card ${
+        fillHeight ? 'flex h-full flex-col justify-between' : ''
+      }`}
     >
       {/* Ambient studio pedestal & 3D orbit rings */}
       <div
@@ -209,7 +217,7 @@ export const HeroShowcase3D: React.FC<HeroShowcase3DProps> = ({
 
       {/* 3D Interactive Stage */}
       <div
-        className={`relative z-10 flex ${stageHeight} items-center justify-center overflow-hidden px-4 pb-14 pt-2`}
+        className={`relative z-10 flex ${stageHeight} items-center justify-center overflow-hidden px-4 pb-16 pt-2`}
         style={{ perspective: 1200 }}
       >
         {/* Left peripheral 3D satellite */}
@@ -310,10 +318,10 @@ export const HeroShowcase3D: React.FC<HeroShowcase3DProps> = ({
       {/* Bottom Interactive Light Glass HUD */}
       <div className="absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-white/92 px-3.5 py-2 shadow-sm backdrop-blur-md">
         <div className="min-w-0">
-          <p className="truncate font-display text-xs font-bold text-slate-900 sm:text-sm">
+          <p className="truncate font-display text-sm font-bold text-slate-900 sm:text-base">
             {active.title}
           </p>
-          <p className="text-[11px] font-medium text-slate-500">
+          <p className="text-xs font-medium text-slate-500 sm:text-sm">
             {active.category} · <span className="font-bold text-indigo-600">{active.price}</span>
           </p>
         </div>

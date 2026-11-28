@@ -11,7 +11,10 @@ interface ResolvedPhoto {
   src: string;
   fit: 'cover' | 'contain';
   label: string;
+  imgClassName?: string;
 }
+
+const FALLBACK_CUTOUT_SRC = '/assets/3d/prod-laptop-xps.webp';
 
 function resolveProductPhoto(category = '', name = ''): ResolvedPhoto {
   const haystack = `${category} ${name}`.toLowerCase();
@@ -23,21 +26,25 @@ function resolveProductPhoto(category = '', name = ''): ResolvedPhoto {
       label: 'Ultrabook Dual',
     };
   }
-  if (haystack.includes('dell') || haystack.includes('xps')) {
+  if (
+    haystack.includes('dell') ||
+    haystack.includes('xps') ||
+    haystack.includes('macbook') ||
+    haystack.includes('laptop') ||
+    haystack.includes('ordinateur')
+  ) {
     return {
       src: '/assets/3d/prod-laptop-xps.webp',
       fit: 'contain',
-      label: 'Ultrabook Pro',
+      label: 'Ultrabook Studio',
     };
   }
-  if (haystack.includes('macbook') || haystack.includes('laptop') || haystack.includes('ordinateur')) {
-    return {
-      src: '/assets/3d/prod-laptop-3d.jpg',
-      fit: 'cover',
-      label: 'Studio Tech',
-    };
-  }
-  if (haystack.includes('ipad') || haystack.includes('tablet') || haystack.includes('clavier') || haystack.includes('informatique')) {
+  if (
+    haystack.includes('ipad') ||
+    haystack.includes('tablet') ||
+    haystack.includes('clavier') ||
+    haystack.includes('informatique')
+  ) {
     return {
       src: '/assets/3d/prod-tablet-3d.webp',
       fit: 'contain',
@@ -51,14 +58,25 @@ function resolveProductPhoto(category = '', name = ''): ResolvedPhoto {
       label: 'Audio Hi-Fi',
     };
   }
-  if (haystack.includes('casque') || haystack.includes('headphone')) {
+  if (
+    haystack.includes('aura') ||
+    haystack.includes('pearl') ||
+    haystack.includes('casque') ||
+    haystack.includes('headphone')
+  ) {
     return {
-      src: '/assets/3d/prod-headphones-3d.jpg',
-      fit: 'cover',
-      label: 'Studio Audio',
+      src: '/assets/3d/prod-headphones-max.webp',
+      fit: 'contain',
+      label: 'Studio Audio Pearl',
+      imgClassName: '-scale-x-100 sepia-[0.16] saturate-110 brightness-[1.03]',
     };
   }
-  if (haystack.includes('écouteur') || haystack.includes('ecouteur') || haystack.includes('pods') || haystack.includes('audio')) {
+  if (
+    haystack.includes('écouteur') ||
+    haystack.includes('ecouteur') ||
+    haystack.includes('pods') ||
+    haystack.includes('audio')
+  ) {
     return {
       src: '/assets/3d/prod-earbuds-3d.webp',
       fit: 'contain',
@@ -79,7 +97,12 @@ function resolveProductPhoto(category = '', name = ''): ResolvedPhoto {
       label: 'Montre Connectée',
     };
   }
-  if (haystack.includes('charge') || haystack.includes('airpower') || haystack.includes('magsafe') || haystack.includes('accessoire')) {
+  if (
+    haystack.includes('charge') ||
+    haystack.includes('airpower') ||
+    haystack.includes('magsafe') ||
+    haystack.includes('accessoire')
+  ) {
     return {
       src: '/assets/3d/prod-charger-magsafe.webp',
       fit: 'contain',
@@ -114,21 +137,36 @@ function resolveProductPhoto(category = '', name = ''): ResolvedPhoto {
       label: 'Design Maison',
     };
   }
-  if (haystack.includes('heritage') || haystack.includes('limitee') || haystack.includes('limitée') || haystack.includes('jordan')) {
+  if (
+    haystack.includes('heritage') ||
+    haystack.includes('limitee') ||
+    haystack.includes('limitée') ||
+    haystack.includes('jordan')
+  ) {
     return {
       src: '/assets/3d/prod-sneaker-jordan.webp',
       fit: 'contain',
       label: 'Édition Limitée',
     };
   }
-  if (haystack.includes('sneaker') || haystack.includes('chaussure') || haystack.includes('mode') || haystack.includes('sport')) {
+  if (
+    haystack.includes('sneaker') ||
+    haystack.includes('chaussure') ||
+    haystack.includes('mode') ||
+    haystack.includes('sport')
+  ) {
     return {
       src: '/assets/3d/prod-sneaker-3d.webp',
       fit: 'contain',
       label: 'Collection Mode',
     };
   }
-  if (haystack.includes('phone') || haystack.includes('iphone') || haystack.includes('mobile') || haystack.includes('smartphone')) {
+  if (
+    haystack.includes('phone') ||
+    haystack.includes('iphone') ||
+    haystack.includes('mobile') ||
+    haystack.includes('smartphone')
+  ) {
     return {
       src: '/assets/3d/prod-phone-3d.webp',
       fit: 'contain',
@@ -137,8 +175,8 @@ function resolveProductPhoto(category = '', name = ''): ResolvedPhoto {
   }
 
   return {
-    src: '/assets/3d/prod-laptop-3d.jpg',
-    fit: 'cover',
+    src: FALLBACK_CUTOUT_SRC,
+    fit: 'contain',
     label: 'Collection MOSAIK',
   };
 }
@@ -151,7 +189,7 @@ export const ProductArtwork3D: React.FC<ProductArtwork3DProps> = ({
 }) => {
   const photo = resolveProductPhoto(category, name);
   const [imgError, setImgError] = useState(false);
-  const heightClass = compact ? 'h-20' : 'h-48';
+  const heightClass = compact ? 'h-20' : 'h-52';
   const variant = animIndex % 4;
   const delaySec = `${((animIndex % 8) * 0.45).toFixed(2)}s`;
 
@@ -160,10 +198,10 @@ export const ProductArtwork3D: React.FC<ProductArtwork3DProps> = ({
       className={`relative ${heightClass} w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b from-white via-[#F8FAFC] to-slate-100/80 preserve-3d`}
     >
       {/* Subtle rotating 3D studio ring behind product */}
-      {!compact && photo.fit === 'contain' && (
+      {!compact && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div
-            className="animate-spin-orbit-slow h-32 w-32 rounded-full border border-dashed border-indigo-200/70"
+            className="animate-spin-orbit-slow h-36 w-36 rounded-full border border-dashed border-indigo-200/70"
             style={{ animationDelay: delaySec }}
           />
         </div>
@@ -178,7 +216,7 @@ export const ProductArtwork3D: React.FC<ProductArtwork3DProps> = ({
       )}
 
       {/* Ground 3D studio shadow synced to directional orbital motion */}
-      {!compact && photo.fit === 'contain' && (
+      {!compact && (
         <div
           className={`animate-shadow-orbit-${variant} pointer-events-none absolute bottom-2.5 left-1/2 h-3.5 w-3/5 rounded-full bg-slate-900/15 blur-md`}
           style={{ animationDelay: delaySec }}
@@ -190,12 +228,12 @@ export const ProductArtwork3D: React.FC<ProductArtwork3DProps> = ({
         style={compact ? undefined : { animationDelay: delaySec }}
       >
         <img
-          src={!imgError ? photo.src : '/assets/3d/prod-laptop-3d.jpg'}
+          src={!imgError ? photo.src : FALLBACK_CUTOUT_SRC}
           alt={name || photo.label}
           onError={() => setImgError(true)}
-          className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-110 ${
-            photo.fit === 'contain' ? 'object-contain p-3.5' : 'object-cover object-center'
-          }`}
+          className={`h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-110 ${
+            compact ? 'p-1.5' : 'p-4'
+          } ${!imgError && photo.imgClassName ? photo.imgClassName : ''}`}
         />
       </div>
     </div>

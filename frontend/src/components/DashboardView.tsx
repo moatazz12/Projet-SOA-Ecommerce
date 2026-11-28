@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { ProtocolBadge } from './ui/ProtocolBadge';
+import { AnimatedNumber } from './ui/AnimatedNumber';
 import type {
   GatewayHealth,
   NotificationItem,
@@ -196,7 +197,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {[
           {
             label: 'Catalogue Produits',
-            value: products.length,
+            value: <AnimatedNumber value={products.length} />,
             sub: 'PostgreSQL + Redis',
             icon: Box,
             accent: 'text-indigo-600',
@@ -204,7 +205,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           },
           {
             label: 'Commandes Totales',
-            value: orders.length,
+            value: <AnimatedNumber value={orders.length} />,
             sub: `${confirmedCount} confirmées`,
             icon: ShoppingCart,
             accent: 'text-sky-600',
@@ -212,7 +213,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           },
           {
             label: 'Compensations SAGA',
-            value: compensatedCount,
+            value: <AnimatedNumber value={compensatedCount} />,
             sub: `${pendingRetryCount} en retry dégradé`,
             icon: ShieldAlert,
             accent: 'text-rose-600',
@@ -220,7 +221,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           },
           {
             label: 'Notifications Mongo',
-            value: notifications.length,
+            value: <AnimatedNumber value={notifications.length} />,
             sub: 'Flux RabbitMQ order.paid',
             icon: Bell,
             accent: 'text-emerald-600',
@@ -237,15 +238,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         ].map((kpi) => {
           const Icon = kpi.icon;
           return (
-            <div key={kpi.label} className="surface-card rounded-2xl p-4">
+            <div key={kpi.label} className="surface-card rounded-2xl p-4 sm:p-5">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-slate-500">{kpi.label}</span>
-                <div className={`flex h-7 w-7 items-center justify-center rounded-lg ${kpi.bg} ${kpi.accent}`}>
-                  <Icon className="h-3.5 w-3.5" />
+                <span className="text-sm font-semibold text-slate-600">{kpi.label}</span>
+                <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${kpi.bg} ${kpi.accent}`}>
+                  <Icon className="h-4 w-4" />
                 </div>
               </div>
-              <p className={`mt-2 font-display text-2xl font-bold ${kpi.accent}`}>{kpi.value}</p>
-              <p className="mt-1 font-mono text-[10px] text-slate-400">{kpi.sub}</p>
+              <p className={`mt-2.5 font-display text-3xl font-bold ${kpi.accent}`}>{kpi.value}</p>
+              <p className="mt-1 font-mono text-xs text-slate-500">{kpi.sub}</p>
             </div>
           );
         })}

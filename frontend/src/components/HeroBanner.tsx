@@ -4,6 +4,7 @@ import { ArrowRight, Plus, ShoppingBag, Sparkles, Store, Workflow } from 'lucide
 import { Tilt3DCard } from './ui/Tilt3DCard';
 import { HeroShowcase3D } from './ui/HeroShowcase3D';
 import { ProtocolBadge } from './ui/ProtocolBadge';
+import { AnimatedNumber } from './ui/AnimatedNumber';
 import type { ActiveTab, UserRole } from '../types/soa';
 
 interface HeroBannerProps {
@@ -44,7 +45,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/90 px-3.5 py-1 text-xs font-semibold text-indigo-700"
+            className="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/90 px-3.5 py-1 text-sm font-semibold text-indigo-700"
           >
             <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
             <span>{badgeText}</span>
@@ -71,7 +72,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.1 }}
-            className="mt-3.5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-[15px]"
+            className="mt-3.5 max-w-2xl text-base leading-relaxed text-slate-600"
           >
             {role === 'ADMIN'
               ? 'Supervisez les articles multi-vendeurs, comparez les requêtes REST et GraphQL en direct et testez les commandes distribuées.'
@@ -99,7 +100,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <>
                 <button
                   onClick={onOpenCart}
-                  className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-brand transition hover:brightness-105"
+                  className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-5 py-2.5 text-[15px] font-semibold text-white shadow-brand transition hover:brightness-105"
                 >
                   <ShoppingBag className="h-4 w-4" />
                   <span>Voir mon Panier</span>
@@ -107,7 +108,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 </button>
                 <button
                   onClick={() => onNavigate('orders')}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[15px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700"
                 >
                   <Store className="h-4 w-4 text-emerald-600" />
                   <span>Mes Commandes</span>
@@ -117,7 +118,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <>
                 <button
                   onClick={onCreateProduct}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-brand transition hover:brightness-105"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-5 py-2.5 text-[15px] font-semibold text-white shadow-brand transition hover:brightness-105"
                 >
                   <Plus className="h-4 w-4" />
                   <span>Publier un Produit</span>
@@ -125,7 +126,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 {role === 'ADMIN' && (
                   <button
                     onClick={() => onNavigate('saga')}
-                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700"
+                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[15px] font-semibold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700"
                   >
                     <Workflow className="h-4 w-4 text-indigo-600" />
                     <span>Tunnel SAGA</span>
@@ -134,24 +135,30 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               </>
             )}
 
-            <div className="ml-auto hidden items-center gap-6 border-l border-slate-200 pl-6 xl:flex">
+            <div className="ml-auto hidden items-center gap-6 border-l border-slate-200 pl-6 lg:flex">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Articles
                 </p>
-                <p className="font-display text-xl font-bold text-slate-900">{productsCount}</p>
+                <p className="font-display text-2xl font-bold text-slate-900">
+                  <AnimatedNumber value={productsCount} />
+                </p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Boutiques
                 </p>
-                <p className="font-display text-xl font-bold text-indigo-600">{sellersCount}</p>
+                <p className="font-display text-2xl font-bold text-indigo-600">
+                  <AnimatedNumber value={sellersCount} />
+                </p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Commandes
                 </p>
-                <p className="font-display text-xl font-bold text-emerald-600">{ordersCount}</p>
+                <p className="font-display text-2xl font-bold text-emerald-600">
+                  <AnimatedNumber value={ordersCount} />
+                </p>
               </div>
             </div>
           </motion.div>

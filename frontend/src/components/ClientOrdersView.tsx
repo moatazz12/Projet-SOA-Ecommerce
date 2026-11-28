@@ -8,6 +8,7 @@ import {
   RotateCcw,
   ShoppingBag,
 } from 'lucide-react';
+import { AnimatedNumber } from './ui/AnimatedNumber';
 import type { NotificationItem, Order, Product, UserRole } from '../types/soa';
 
 interface ClientOrdersViewProps {
@@ -94,10 +95,15 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
       <div className="space-y-6">
         <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
           <div>
-            <h1 className="font-display text-2xl font-bold text-slate-900">
-              Mes Notifications
-            </h1>
-            <p className="mt-1 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
+                Mes Notifications
+              </h1>
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-sm font-semibold text-emerald-700">
+                <AnimatedNumber value={scopedNotifications.length} /> alerte(s)
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-slate-500">
               Suivez vos achats, vos paiements et l’avancement de vos livraisons.
             </p>
           </div>
@@ -105,7 +111,7 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
             {role === 'CLIENT' && (
               <button
                 onClick={() => setScopeMine((v) => !v)}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                className={`rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
                   scopeMine
                     ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
                     : 'border-slate-200 bg-white text-slate-600'
@@ -117,9 +123,9 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
             <button
               onClick={onRefresh}
               disabled={refreshing}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:border-indigo-300"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:border-indigo-300"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-indigo-600' : ''}`} />
+              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin text-indigo-600' : ''}`} />
               <span>Actualiser</span>
             </button>
           </div>
@@ -128,15 +134,15 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
         {scopedNotifications.length === 0 ? (
           <div className="surface-card flex flex-col items-center justify-center rounded-3xl py-16 text-center">
             <Bell className="mb-3 h-10 w-10 text-slate-300" />
-            <p className="font-display text-base font-bold text-slate-800">
+            <p className="font-display text-lg font-bold text-slate-800">
               Aucune notification pour votre compte
             </p>
-            <p className="mt-1 max-w-sm text-xs text-slate-500">
+            <p className="mt-1 max-w-sm text-sm text-slate-500">
               Passez une commande dans la boutique pour recevoir votre confirmation instantanée.
             </p>
             <button
               onClick={onGoToStore}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
             >
               <ShoppingBag className="h-4 w-4" />
               <span>Explorer la Boutique</span>
@@ -149,7 +155,7 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
               return (
                 <div
                   key={n.id}
-                  className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4 transition hover:border-emerald-200"
+                  className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4 sm:p-5 transition hover:border-emerald-200"
                 >
                   <div className="flex items-start gap-3.5">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -157,24 +163,24 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-display text-sm font-bold text-slate-900">
+                        <span className="font-display text-base font-bold text-slate-900">
                           Commande #{n.orderId}
                         </span>
-                        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
                           Paiement validé
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-slate-700">{n.message}</p>
-                      <p className="mt-1 text-[11px] text-slate-500">
+                      <p className="mt-1 text-sm text-slate-700">{n.message}</p>
+                      <p className="mt-1 text-xs text-slate-500">
                         {p?.name ?? `Article #${n.productId}`} · Quantité : {n.quantity}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-display text-base font-bold text-slate-900">
+                    <p className="font-display text-lg font-bold text-slate-900">
                       {typeof n.totalAmount === 'number' ? `${n.totalAmount.toFixed(2)} €` : '—'}
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-xs text-slate-400">
                       {n.createdAt ? new Date(n.createdAt).toLocaleString('fr-FR') : '—'}
                     </p>
                   </div>
@@ -191,10 +197,15 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
     <div className="space-y-6">
       <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
         <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900">
-            {role === 'SELLER' ? 'Ventes & Suivi Commandes' : 'Mes Commandes'}
-          </h1>
-          <p className="mt-1 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
+              {role === 'SELLER' ? 'Ventes & Suivi Commandes' : 'Mes Commandes'}
+            </h1>
+            <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-0.5 text-sm font-semibold text-indigo-700">
+              <AnimatedNumber value={scopedOrders.length} /> commande(s)
+            </span>
+          </div>
+          <p className="mt-1 text-sm text-slate-500">
             Retrouvez l’historique complet de vos commandes et leur statut de paiement.
           </p>
         </div>
@@ -203,7 +214,7 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
           {role === 'CLIENT' && (
             <button
               onClick={() => setScopeMine((v) => !v)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${
                 scopeMine
                   ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
                   : 'border-slate-200 bg-white text-slate-600'
@@ -217,19 +228,23 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
             <button
               key={st}
               onClick={() => setFilter(st)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${
                 filter === st
                   ? 'border-indigo-600 bg-indigo-600 text-white'
                   : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300'
               }`}
             >
-              {st === 'ALL'
-                ? `Toutes (${scopedOrders.length})`
-                : st === 'CONFIRMED'
-                ? 'Confirmées'
-                : st === 'COMPENSATED'
-                ? 'Remboursées'
-                : 'En attente'}
+              {st === 'ALL' ? (
+                <>
+                  Toutes (<AnimatedNumber value={scopedOrders.length} />)
+                </>
+              ) : st === 'CONFIRMED' ? (
+                'Confirmées'
+              ) : st === 'COMPENSATED' ? (
+                'Remboursées'
+              ) : (
+                'En attente'
+              )}
             </button>
           ))}
 
@@ -246,13 +261,13 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
       {filteredOrders.length === 0 ? (
         <div className="surface-card flex flex-col items-center justify-center rounded-3xl py-16 text-center">
           <Package className="mb-3 h-10 w-10 text-slate-300" />
-          <p className="font-display text-base font-bold text-slate-800">Aucune commande trouvée</p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="font-display text-lg font-bold text-slate-800">Aucune commande trouvée</p>
+          <p className="mt-1 text-sm text-slate-500">
             Ajoutez des articles au panier dans la boutique pour passer votre première commande.
           </p>
           <button
             onClick={onGoToStore}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
           >
             <ShoppingBag className="h-4 w-4" />
             <span>Retour à la Boutique</span>
@@ -279,23 +294,23 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
                         Commande #{ord.id}
                       </span>
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${st.cls}`}
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${st.cls}`}
                       >
                         {st.label}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs font-medium text-slate-700">
+                    <p className="mt-1 text-sm font-medium text-slate-700">
                       {p?.name ?? `Article #${ord.productId}`} · Quantité :{' '}
                       <strong>{ord.quantity}</strong>
                     </p>
-                    <p className="mt-1 text-[11px] text-slate-400">
+                    <p className="mt-1 text-xs text-slate-400">
                       Passée le {ord.createdAt ? new Date(ord.createdAt).toLocaleString('fr-FR') : '—'}
                     </p>
                   </div>
                 </div>
 
                 <div className="text-right">
-                  <p className="text-[11px] font-medium text-slate-400">Montant</p>
+                  <p className="text-xs font-medium text-slate-400">Montant</p>
                   <p className="font-display text-xl font-bold text-slate-900">
                     {typeof ord.totalAmount === 'number' ? `${ord.totalAmount.toFixed(2)} €` : '—'}
                   </p>
