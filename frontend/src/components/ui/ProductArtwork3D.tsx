@@ -139,7 +139,7 @@ function resolveProductPhoto(category = '', name = ''): ResolvedPhoto {
   return {
     src: '/assets/3d/prod-laptop-3d.jpg',
     fit: 'cover',
-    label: 'Collection 3D',
+    label: 'Collection MOSAIK',
   };
 }
 

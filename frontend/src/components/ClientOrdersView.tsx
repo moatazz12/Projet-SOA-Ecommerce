@@ -98,7 +98,7 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
               Mes Notifications
             </h1>
             <p className="mt-1 text-xs text-slate-500">
-              Confirmations de paiement et suivi en temps réel de vos achats.
+              Suivez vos achats, vos paiements et l’avancement de vos livraisons.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

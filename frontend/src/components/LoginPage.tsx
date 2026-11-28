@@ -117,11 +117,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#F8FAFC] text-slate-900">
+    <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#F8FAFC] text-slate-900">
       <div className="grid-backdrop-light pointer-events-none absolute inset-0 opacity-75" />
 
-      {/* Full-Width Top Bar */}
-      <header className="relative z-20 flex w-full items-center justify-between px-4 py-5 sm:px-6 lg:px-10 xl:px-12">
+      {/* Full-Width Compact Top Bar */}
+      <header className="relative z-20 flex w-full shrink-0 items-center justify-between px-4 py-2.5 sm:px-6 lg:px-10 xl:px-12">
         <BrandLogo subtitle="Marketplace Multi-Vendeurs" />
 
         <div className="hidden items-center gap-6 text-xs font-medium text-slate-600 md:flex">
@@ -135,37 +135,39 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </span>
           <span className="flex items-center gap-1.5">
             <Truck className="h-4 w-4 text-sky-600" />
-            Suivi en temps réel
+            Livraison suivie
           </span>
         </div>
       </header>
 
-      {/* Main Edge-to-Edge Split Layout */}
-      <main className="relative z-10 grid w-full items-center gap-10 px-4 pb-12 pt-2 sm:px-6 lg:grid-cols-12 lg:px-10 xl:px-12">
+      {/* Main Edge-to-Edge Split Layout (No-scroll desktop fit) */}
+      <main className="relative z-10 grid w-full flex-1 items-center gap-6 px-4 pb-4 pt-1 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-10 xl:px-12">
         {/* Left Showcase */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45 }}
-          className="space-y-6 lg:col-span-7"
+          transition={{ duration: 0.4 }}
+          className="space-y-4 lg:col-span-7"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/90 px-3.5 py-1.5 text-xs font-semibold text-indigo-700">
+          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-xs font-semibold text-indigo-700">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Votre destination shopping & boutiques créateurs</span>
           </div>
 
-          <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl xl:text-[54px]">
-            Découvrez, achetez et vendez sur <span className="text-gradient-brand">MOSAIK Market</span>.
+          <h1 className="font-display text-3xl font-bold leading-[1.1] tracking-tight text-slate-900 sm:text-4xl xl:text-[46px]">
+            Découvrez, achetez et vendez sur
+            <br />
+            <span className="whitespace-nowrap text-gradient-brand">MOSAIK Market.</span>
           </h1>
 
-          <p className="max-w-2xl text-base leading-relaxed text-slate-600">
+          <p className="max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-[15px]">
             Créez votre compte personnel ou connectez-vous pour retrouver votre espace dédié : catalogue multi-vendeurs, panier instantané, gestion de boutique et suivi de commandes sauvegardés durablement.
           </p>
 
           <Tilt3DCard maxTilt={5} glowColor="rgba(79, 70, 229, 0.16)">
-            <div className="rounded-3xl border border-slate-200/90 bg-white p-2.5 shadow-elevated">
-              <HeroShowcase3D label="MOSAIK Studio 3D · Temps Réel" />
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-2 pb-1 text-xs text-slate-600">
+            <div className="rounded-3xl border border-slate-200/90 bg-white p-2 shadow-elevated">
+              <HeroShowcase3D compact label="Sélection du moment" />
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-2 pb-0.5 text-xs text-slate-600">
                 <span className="font-semibold text-slate-800">
                   Nouvelles collections Tech, Audio, Horlogerie, Maison & Mode
                 </span>
@@ -180,14 +182,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
         {/* Right Login / Registration Card */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.08 }}
+          transition={{ duration: 0.4, delay: 0.06 }}
           className="lg:col-span-5"
         >
-          <div className="surface-card rounded-3xl p-6 shadow-elevated sm:p-8">
+          <div className="surface-card rounded-3xl p-5 shadow-elevated sm:p-6">
             {/* Switch Se connecter / Créer un compte */}
-            <div className="mb-6 grid grid-cols-2 rounded-2xl border border-slate-200 bg-slate-100/80 p-1">
+            <div className="mb-4 grid grid-cols-2 rounded-2xl border border-slate-200 bg-slate-100/80 p-1">
               {[
                 { id: 'login' as const, label: 'Se connecter', icon: KeyRound },
                 { id: 'register' as const, label: 'Créer un compte', icon: UserPlus },
@@ -222,7 +224,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
             {authTab === 'login' ? (
               <div
-                className="space-y-4"
+                className="space-y-3"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
@@ -231,7 +233,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 }}
               >
                 <div>
-                  <h2 className="font-display text-xl font-bold text-slate-900">
+                  <h2 className="font-display text-lg font-bold text-slate-900">
                     Ravi de vous revoir
                   </h2>
                   <p className="mt-0.5 text-xs text-slate-500">
@@ -240,7 +242,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
                     Nom d’utilisateur
                   </label>
                   <div className="relative">
@@ -252,13 +254,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="Votre identifiant"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
                     Mot de passe
                   </label>
                   <div className="relative">
@@ -271,7 +273,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className={`w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-10 text-sm text-slate-900 placeholder-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/15 ${
+                      className={`w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-10 pr-10 text-sm text-slate-900 placeholder-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/15 ${
                         showPass ? '' : 'password-masked'
                       }`}
                     />
@@ -287,7 +289,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </div>
 
                 {errorMsg && (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
                     {errorMsg}
                   </div>
                 )}
@@ -296,7 +298,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   type="button"
                   disabled={loadingTag !== null}
                   onClick={() => void performLogin(username, password, 'form')}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 py-3 text-sm font-semibold text-white shadow-brand transition hover:brightness-105 disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 py-2.5 text-sm font-semibold text-white shadow-brand transition hover:brightness-105 disabled:opacity-60"
                 >
                   {loadingTag === 'form' ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -309,7 +311,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               </div>
             ) : (
               <div
-                className="space-y-3.5"
+                className="space-y-2.5"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
@@ -318,16 +320,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 }}
               >
                 <div>
-                  <h2 className="font-display text-xl font-bold text-slate-900">
+                  <h2 className="font-display text-lg font-bold text-slate-900">
                     Créer votre compte MOSAIK
                   </h2>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Votre profil est enregistré durablement sur la plateforme.
+                  <p className="text-[11px] text-slate-500">
+                    Profil enregistré durablement sur la plateforme.
                   </p>
                 </div>
 
                 {/* Role choice */}
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-2 gap-2">
                   {[
                     {
                       role: 'ROLE_CLIENT' as const,
@@ -346,22 +348,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         key={opt.role}
                         type="button"
                         onClick={() => setRegRole(opt.role)}
-                        className={`rounded-xl border p-2.5 text-left transition ${
+                        className={`rounded-xl border px-3 py-2 text-left transition ${
                           selected
                             ? 'border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500/25'
                             : 'border-slate-200 bg-slate-50/60 hover:border-slate-300'
                         }`}
                       >
                         <p className="text-xs font-bold text-slate-900">{opt.title}</p>
-                        <p className="text-[11px] text-slate-500">{opt.sub}</p>
+                        <p className="text-[10px] text-slate-500">{opt.sub}</p>
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-2.5 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-700">
                       Nom complet
                     </label>
                     <input
@@ -370,11 +372,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       value={regFullName}
                       onChange={(e) => setRegFullName(e.target.value)}
                       placeholder="Ex: Sarah Ben Ali"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-700">
                       Identifiant *
                     </label>
                     <input
@@ -383,58 +385,60 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       value={regUsername}
                       onChange={(e) => setRegUsername(e.target.value)}
                       placeholder="sarah.b"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Adresse e-mail
-                  </label>
-                  <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="email"
-                      autoComplete="off"
-                      value={regEmail}
-                      onChange={(e) => setRegEmail(e.target.value)}
-                      placeholder="sarah@exemple.com"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-10 pr-3 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
-                    />
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-700">
+                      Adresse e-mail
+                    </label>
+                    <div className="relative">
+                      <Mail className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="email"
+                        autoComplete="off"
+                        value={regEmail}
+                        onChange={(e) => setRegEmail(e.target.value)}
+                        placeholder="sarah@exemple.com"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-1.5 pl-8 pr-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Mot de passe (min. 6 caractères) *
-                  </label>
-                  <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="text"
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={regPassword}
-                      onChange={(e) => setRegPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className={`w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-10 pr-10 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none ${
-                        showRegPass ? '' : 'password-masked'
-                      }`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowRegPass((v) => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-                      tabIndex={-1}
-                    >
-                      {showRegPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-slate-700">
+                      Mot de passe (min. 6 car.) *
+                    </label>
+                    <div className="relative">
+                      <Lock className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="text"
+                        autoComplete="off"
+                        spellCheck={false}
+                        value={regPassword}
+                        onChange={(e) => setRegPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className={`w-full rounded-xl border border-slate-200 bg-slate-50/70 py-1.5 pl-8 pr-8 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none ${
+                          showRegPass ? '' : 'password-masked'
+                        }`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowRegPass((v) => !v)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                        tabIndex={-1}
+                      >
+                        {showRegPass ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      </button>
+                    </div>
                   </div>
                 </div>
 
                 {errorMsg && (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700">
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700">
                     {errorMsg}
                   </div>
                 )}
@@ -443,7 +447,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   type="button"
                   disabled={loadingTag !== null}
                   onClick={() => void performRegister()}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 py-3 text-sm font-semibold text-white shadow-brand transition hover:brightness-105 disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 py-2.5 text-sm font-semibold text-white shadow-brand transition hover:brightness-105 disabled:opacity-60"
                 >
                   {loadingTag === 'register' ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -457,16 +461,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               </div>
             )}
 
-            {/* Quick Access Profiles */}
-            <div className="mt-6 border-t border-slate-200/90 pt-5">
-              <div className="mb-2.5 flex items-center justify-between">
+            {/* Quick Access Profiles (Horizontal compact 3-column grid for no-scroll viewport) */}
+            <div className="mt-4 border-t border-slate-200/90 pt-3.5">
+              <div className="mb-2 flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Accès Rapide par Profil
+                  Accès rapide par profil
                 </span>
                 <span className="text-[11px] text-slate-400">1 clic</span>
               </div>
 
-              <div className="space-y-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {DEMO_ACCOUNTS.map((acc) => {
                   const busy = loadingTag === acc.username;
                   return (
@@ -475,28 +479,23 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       type="button"
                       disabled={loadingTag !== null}
                       onClick={() => void performLogin(acc.username, acc.password, acc.username)}
-                      className={`group flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-3 text-left transition ${acc.ringClass}`}
+                      className={`group flex flex-col justify-between gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-2.5 text-left transition ${acc.ringClass}`}
                     >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-display text-sm font-bold text-slate-900">
-                            {acc.label}
-                          </span>
-                          <span
-                            className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${acc.badgeClass}`}
-                          >
-                            {acc.spaceLabel}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 text-xs text-slate-500">{acc.desc}</p>
-                      </div>
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition group-hover:border-indigo-300 group-hover:text-indigo-600">
+                      <div className="flex items-center justify-between gap-1">
+                        <span
+                          className={`truncate rounded-full border px-2 py-0.5 text-[10px] font-bold ${acc.badgeClass}`}
+                        >
+                          {acc.spaceLabel}
+                        </span>
                         {busy ? (
-                          <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+                          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-indigo-600" />
                         ) : (
-                          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-600" />
                         )}
                       </div>
+                      <p className="truncate font-display text-xs font-bold text-slate-900">
+                        {acc.label}
+                      </p>
                     </button>
                   );
                 })}

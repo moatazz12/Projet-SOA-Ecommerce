@@ -310,7 +310,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                   <ArrowLeftRight className="h-3 w-3 text-indigo-600" />
-                  Changer d’espace démo :
+                  Changer de profil :
                 </p>
                 <div className="space-y-1.5">
                   {DEMO_ACCOUNTS.map((acc) => {

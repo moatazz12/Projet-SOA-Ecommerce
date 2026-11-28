@@ -75,7 +75,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           >
             {role === 'ADMIN'
               ? 'Supervisez les articles multi-vendeurs, comparez les requêtes REST et GraphQL en direct et testez les commandes distribuées.'
-              : 'Explorez des produits soigneusement sélectionnés auprès de nos vendeurs partenaires, ajoutez vos coups de cœur au panier et suivez vos achats en temps réel.'}
+              : 'Explorez des produits soigneusement sélectionnés auprès de nos vendeurs partenaires, ajoutez vos coups de cœur au panier et suivez vos achats à chaque étape.'}
           </motion.p>
 
           {role === 'ADMIN' && (
@@ -159,7 +159,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
         <div className="lg:col-span-5">
           <Tilt3DCard maxTilt={6} glowColor="rgba(79, 70, 229, 0.16)">
-            <HeroShowcase3D compact label="Vitrine 3D Live · MOSAIK" />
+            <HeroShowcase3D compact label="Coups de cœur · MOSAIK" />
           </Tilt3DCard>
         </div>
       </div>

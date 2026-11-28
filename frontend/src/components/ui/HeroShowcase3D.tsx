@@ -46,7 +46,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'lumina-speaker',
-    title: 'Enceinte Lumina 3D',
+    title: 'Enceinte Sculpturale Lumina',
     category: 'Maison',
     price: '299 €',
     src: '/assets/3d/prod-speaker-3d.webp',
@@ -137,7 +137,7 @@ interface HeroShowcase3DProps {
 
 export const HeroShowcase3D: React.FC<HeroShowcase3DProps> = ({
   compact = false,
-  label = 'MOSAIK Studio 3D',
+  label = 'Sélection MOSAIK',
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -160,7 +160,7 @@ export const HeroShowcase3D: React.FC<HeroShowcase3DProps> = ({
     setActiveIndex((prev) => (prev + delta + total) % total);
   };
 
-  const stageHeight = compact ? 'h-[260px] sm:h-[285px]' : 'h-[280px] sm:h-[310px]';
+  const stageHeight = compact ? 'h-[205px] sm:h-[220px]' : 'h-[280px] sm:h-[310px]';
 
   return (
     <div
@@ -232,12 +232,12 @@ export const HeroShowcase3D: React.FC<HeroShowcase3DProps> = ({
           />
         </motion.button>
 
-        {/* Center Featured 3D Product with Multi-Directional Entrance / Exit */}
-        <div className="relative flex flex-1 items-center justify-center" style={{ perspective: 1200 }}>
+        {/* Center Featured 3D Product with Simultaneous Multi-Directional Cross-Fly */}
+        <div className="relative flex h-44 flex-1 items-center justify-center sm:h-48" style={{ perspective: 1200 }}>
           {/* Synchronized 3D floor shadow */}
           <div className="animate-shadow-orbit-0 pointer-events-none absolute -bottom-2 h-4 w-44 rounded-full bg-slate-900/20 blur-md" />
 
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={active.id}
               initial={{
@@ -273,7 +273,7 @@ export const HeroShowcase3D: React.FC<HeroShowcase3DProps> = ({
                 damping: 20,
                 mass: 0.9,
               }}
-              className="flex h-44 w-full max-w-[260px] items-center justify-center sm:h-48 sm:max-w-[290px]"
+              className="absolute inset-0 mx-auto flex h-full w-full max-w-[260px] items-center justify-center sm:max-w-[290px]"
             >
               <div className="animate-orbit-3d-2 flex h-full w-full items-center justify-center">
                 <img
