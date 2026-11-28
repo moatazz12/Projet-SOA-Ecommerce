@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
+  CheckCircle2,
   Eye,
   EyeOff,
   KeyRound,
@@ -466,8 +467,74 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               )}
             </div>
 
+            {/* Mid-Card Value Highlights to eliminate empty space naturally */}
+            <div className="my-5 rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-50/90 via-white to-indigo-50/40 p-4">
+              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-indigo-600">
+                {authTab === 'login' ? 'Inclus dans votre espace MOSAIK' : 'Avantages de votre compte'}
+              </p>
+              <div className="space-y-2.5">
+                {(authTab === 'login'
+                  ? [
+                      {
+                        icon: CheckCircle2,
+                        title: 'Panier & commandes sauvegardés',
+                        sub: 'Retrouvez vos articles et suivis à chaque reconnexion',
+                        cls: 'text-emerald-600 bg-emerald-50 border-emerald-200/80',
+                      },
+                      {
+                        icon: ShieldCheck,
+                        title: 'Transactions protégées',
+                        sub: 'Remboursement automatique en cas d’incident bancaire',
+                        cls: 'text-indigo-600 bg-indigo-50 border-indigo-200/80',
+                      },
+                      {
+                        icon: Truck,
+                        title: 'Notifications & livraison suivie',
+                        sub: 'Alertes instantanées à chaque validation et expédition',
+                        cls: 'text-sky-600 bg-sky-50 border-sky-200/80',
+                      },
+                    ]
+                  : [
+                      {
+                        icon: Sparkles,
+                        title: 'Activation immédiate & gratuite',
+                        sub: 'Accédez sans délai aux 20 sélections et 5 boutiques',
+                        cls: 'text-indigo-600 bg-indigo-50 border-indigo-200/80',
+                      },
+                      {
+                        icon: Store,
+                        title: 'Espace Client ou Vendeur',
+                        sub: 'Achetez ou gérez vos stocks depuis un compte dédié',
+                        cls: 'text-sky-600 bg-sky-50 border-sky-200/80',
+                      },
+                      {
+                        icon: ShieldCheck,
+                        title: 'Confidentialité & persistance garanties',
+                        sub: 'Vos identifiants restent enregistrés entre vos sessions',
+                        cls: 'text-emerald-600 bg-emerald-50 border-emerald-200/80',
+                      },
+                    ]
+                ).map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div key={item.title} className="flex items-start gap-3">
+                      <div
+                        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${item.cls}`}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900">{item.title}</p>
+                        <p className="text-xs text-slate-500">{item.sub}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Quick Access Profiles (Horizontal compact 3-column grid for no-scroll viewport) */}
-            <div className="mt-4 border-t border-slate-200/90 pt-4">
+            <div className="border-t border-slate-200/90 pt-4">
               <div className="mb-2.5 flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Accès rapide par profil
@@ -515,7 +582,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="flex items-center gap-2.5">
             <span className="font-display text-xl font-bold text-indigo-600">
-              <AnimatedNumber value={16} />
+              <AnimatedNumber value={20} />
             </span>
             <span className="text-sm font-medium text-slate-600">Articles sélectionnés</span>
           </div>

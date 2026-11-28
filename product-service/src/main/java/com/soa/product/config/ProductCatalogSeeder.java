@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Initialise automatiquement un catalogue multi-vendeurs complet de 16 articles au premier démarrage
+ * Initialise automatiquement un catalogue multi-vendeurs complet de 20 articles au premier démarrage
  * lorsque la base PostgreSQL est vide (activé via {@code app.catalog.seed.enabled=true}).
  */
 @Component
@@ -39,6 +39,8 @@ public class ProductCatalogSeeder implements CommandLineRunner {
                 new Product("Asus ZenBook Pro Dual Screen", new BigDecimal("1899.00"), 12, "seller-novatech", "Informatique"),
                 new Product("iPad Mini Starlight Studio", new BigDecimal("649.00"), 24, "seller-novatech", "Informatique"),
                 new Product("Smartphone Nova 15 Pro Titanium", new BigDecimal("1099.00"), 21, "seller-atelier", "Smartphones"),
+                new Product("Smartphone Galaxy S25 Ultra", new BigDecimal("1249.00"), 16, "seller-novatech", "Smartphones"),
+                new Product("Smartphone Pixel 9 Pro Ceramic", new BigDecimal("949.00"), 19, "seller-atelier", "Smartphones"),
                 new Product("Casque Studio Aura Pearl ANC", new BigDecimal("389.00"), 26, "seller-nordic", "Audio"),
                 new Product("Casque AirPods Max Silver", new BigDecimal("579.00"), 14, "seller-nordic", "Audio"),
                 new Product("Ecouteurs Sans-Fil Crystal Pods", new BigDecimal("199.00"), 40, "seller-nordic", "Audio"),
@@ -50,7 +52,9 @@ public class ProductCatalogSeeder implements CommandLineRunner {
                 new Product("Lampe Ambiance Verre Givre Halo", new BigDecimal("149.00"), 20, "seller-lumiere", "Maison"),
                 new Product("Vase Design Botanique Nordique", new BigDecimal("89.00"), 28, "seller-atelier", "Maison"),
                 new Product("Sneaker AeroKnit Blanc Cobalt", new BigDecimal("219.00"), 34, "seller-kinetix", "Mode"),
-                new Product("Sneaker Heritage Edition Limitee", new BigDecimal("269.00"), 18, "seller-kinetix", "Mode")
+                new Product("Sneaker Heritage Edition Limitee", new BigDecimal("269.00"), 18, "seller-kinetix", "Mode"),
+                new Product("Sac Cuir Minimaliste Atelier", new BigDecimal("329.00"), 14, "seller-atelier", "Mode"),
+                new Product("Lunettes Soleil Titane Polarisees", new BigDecimal("189.00"), 25, "seller-kinetix", "Mode")
         );
 
         productRepository.saveAll(initialCatalog);

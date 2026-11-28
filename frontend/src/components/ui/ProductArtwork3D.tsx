@@ -138,6 +138,25 @@ function resolveProductPhoto(category = '', name = ''): ResolvedPhoto {
     };
   }
   if (
+    haystack.includes('sac') ||
+    haystack.includes('cuir') ||
+    haystack.includes('bag') ||
+    haystack.includes('maroquinerie')
+  ) {
+    return {
+      src: '/assets/3d/prod-bag-leather.webp',
+      fit: 'contain',
+      label: 'Maroquinerie Atelier',
+    };
+  }
+  if (haystack.includes('lunette') || haystack.includes('soleil') || haystack.includes('sunglass')) {
+    return {
+      src: '/assets/3d/prod-sunglasses-3d.webp',
+      fit: 'contain',
+      label: 'Optique Mode',
+    };
+  }
+  if (
     haystack.includes('heritage') ||
     haystack.includes('limitee') ||
     haystack.includes('limitée') ||
@@ -159,6 +178,20 @@ function resolveProductPhoto(category = '', name = ''): ResolvedPhoto {
       src: '/assets/3d/prod-sneaker-3d.webp',
       fit: 'contain',
       label: 'Collection Mode',
+    };
+  }
+  if (haystack.includes('galaxy') || haystack.includes('s25') || haystack.includes('ultra')) {
+    return {
+      src: '/assets/3d/prod-phone-galaxy.webp',
+      fit: 'contain',
+      label: 'Smartphone Galaxy',
+    };
+  }
+  if (haystack.includes('pixel') || haystack.includes('ceramic')) {
+    return {
+      src: '/assets/3d/prod-phone-pixel.webp',
+      fit: 'contain',
+      label: 'Smartphone Ceramic',
     };
   }
   if (

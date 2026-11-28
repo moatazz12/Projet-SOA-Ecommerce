@@ -29,7 +29,7 @@ class ProductCatalogSeederTest {
     private ProductCatalogSeeder seeder;
 
     @Test
-    @DisplayName("Insère 16 produits multi-vendeurs lorsque la base est vide")
+    @DisplayName("Insère 20 produits multi-vendeurs lorsque la base est vide")
     @SuppressWarnings("unchecked")
     void shouldSeedCatalogWhenRepositoryIsEmpty() {
         when(productRepository.count()).thenReturn(0L);
@@ -39,7 +39,7 @@ class ProductCatalogSeederTest {
         ArgumentCaptor<List<Product>> captor = ArgumentCaptor.forClass(List.class);
         verify(productRepository).saveAll(captor.capture());
         List<Product> seeded = captor.getValue();
-        assertThat(seeded).hasSize(16);
+        assertThat(seeded).hasSize(20);
         assertThat(seeded)
                 .extracting(Product::getSellerId)
                 .contains(

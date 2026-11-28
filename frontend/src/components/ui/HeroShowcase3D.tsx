@@ -60,6 +60,22 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     src: '/assets/3d/prod-sneaker-3d.webp',
     accent: 'from-blue-500/15 via-cyan-400/10 to-transparent',
   },
+  {
+    id: 'galaxy-ultra',
+    title: 'Smartphone Galaxy S25 Ultra',
+    category: 'Smartphones',
+    price: '1 249 €',
+    src: '/assets/3d/prod-phone-galaxy.webp',
+    accent: 'from-indigo-500/15 via-violet-400/10 to-transparent',
+  },
+  {
+    id: 'bag-atelier',
+    title: 'Sac Cuir Minimaliste Atelier',
+    category: 'Mode',
+    price: '329 €',
+    src: '/assets/3d/prod-bag-leather.webp',
+    accent: 'from-sky-500/15 via-teal-400/10 to-transparent',
+  },
 ];
 
 interface DirectionVector {

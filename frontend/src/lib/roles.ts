@@ -203,4 +203,32 @@ export const INITIAL_SEED_PRODUCTS = [
     sellerId: 'seller-kinetix',
     category: 'Mode',
   },
+  {
+    name: 'Smartphone Galaxy S25 Ultra',
+    price: 1249.0,
+    stock: 16,
+    sellerId: 'seller-novatech',
+    category: 'Smartphones',
+  },
+  {
+    name: 'Smartphone Pixel 9 Pro Ceramic',
+    price: 949.0,
+    stock: 19,
+    sellerId: 'seller-atelier',
+    category: 'Smartphones',
+  },
+  {
+    name: 'Sac Cuir Minimaliste Atelier',
+    price: 329.0,
+    stock: 14,
+    sellerId: 'seller-atelier',
+    category: 'Mode',
+  },
+  {
+    name: 'Lunettes Soleil Titane Polarisees',
+    price: 189.0,
+    stock: 25,
+    sellerId: 'seller-kinetix',
+    category: 'Mode',
+  },
 ];
