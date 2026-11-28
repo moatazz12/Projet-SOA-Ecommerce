@@ -13,7 +13,7 @@ L'architecture intègre cinq styles d'intégration interconnectés, une passerel
 ## 🏗️ Architecture des Microservices
 
 ```
-Client (Web / Mobile)
+Front-End optionnel (http://localhost:3000)
         │
         ▼ HTTPS
 ┌─────────────────────────────────────────────────────────────┐
@@ -210,4 +210,138 @@ Structure générale obligatoire : **`<type>(<scope>): <description courte>`**
 
 Mini-Projet d'Architecture Orientée Services (SOA) — 2026.  
 Encadrante : **Mme Ghada**.
+
+---
+
+## Sprint 4 - Guide final d'exécution
+
+Le Front-End prévu par l'architecture est accessible sur `http://localhost:3000` lorsqu'il est fourni séparément. Son code n'est pas inclus dans ce dépôt.
+
+### Ports et URLs
+
+| Composant | Port | URL / usage |
+|---|---:|---|
+| Front-End optionnel | 3000 | `http://localhost:3000` |
+| API Gateway | 8080 | `http://localhost:8080` |
+| Product REST / GraphQL | 8081 | `/api/v1/products`, `/graphql`, `/graphiql` |
+| Product gRPC | 9091 | `localhost:9091` |
+| Order REST | 8084 | `/api/v1/orders` |
+| Order gRPC | 9090 | `localhost:9090` |
+| Payment SOAP | 8082 | `/ws/payment.wsdl` |
+| Notification REST | 8083 | `/api/v1/notifications` |
+| RabbitMQ AMQP / Management | 5672 / 15672 | `http://localhost:15672` |
+| Zipkin | 9411 | `http://localhost:9411` |
+| Redis | 6379 | Cache catalogue |
+
+### Prérequis et démarrage
+
+Prérequis : Docker Desktop/Compose v2, JDK 17, Maven 3.9+, `curl`, `grpcurl` et Postman/Newman.
+
+```bash
+cp .env.example .env
+mvn clean verify --batch-mode
+docker compose up -d --build
+docker compose ps
+```
+
+Sous PowerShell :
+
+```powershell
+Copy-Item .env.example .env
+mvn clean verify --batch-mode
+docker compose up -d --build
+docker compose ps
+```
+
+Remplacer `JWT_SECRET` dans `.env` par une clé d'au moins 32 caractères. Pour arrêter la stack : `docker compose down`.
+
+### Authentification JWT
+
+Utilisateurs de démonstration : `admin/admin123`, `client/client123`, `seller/seller123`.
+
+```bash
+curl -s -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"client","password":"client123"}'
+```
+
+Utiliser le champ `token` retourné :
+
+```bash
+curl -i http://localhost:8080/api/v1/products \
+  -H "Authorization: Bearer $JWT_TOKEN"
+```
+
+### Exemples REST, GraphQL et SAGA
+
+```bash
+curl -i -X POST http://localhost:8080/api/v1/products \
+  -H "Authorization: Bearer $JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Laptop SOA","price":999.90,"stock":20,"sellerId":"seller-1","category":"High-Tech"}'
+```
+
+```bash
+curl -i -X POST http://localhost:8080/api/v1/orders \
+  -H "Authorization: Bearer $JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"customerId":"customer-1","productId":"1","quantity":2,"totalAmount":199.98,"paymentMethod":"CARD"}'
+```
+
+Pour tester la compensation SAGA, remplacer `CARD` par `CARD_EXPIRED`. La réponse attendue est HTTP `402`, avec `orderStatus: COMPENSATED` et `stockCompensated: true`.
+
+Requête GraphQL :
+
+```bash
+curl -i -X POST http://localhost:8080/graphql \
+  -H "Authorization: Bearer $JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"query":"{ availableProducts { id name price stock sellerId category } }"}'
+```
+
+### Exemples gRPC avec grpcurl
+
+```bash
+grpcurl -plaintext \
+  -import-path product-service/src/main/proto \
+  -proto product/v1/product_stock.proto \
+  -d '{"product_id":"1","quantity":2}' \
+  localhost:9091 product.v1.ProductStockGrpcService/ReserveStock
+```
+
+```bash
+grpcurl -plaintext \
+  -import-path product-service/src/main/proto \
+  -proto product/v1/product_stock.proto \
+  -d '{"product_id":"1","quantity":2}' \
+  localhost:9091 product.v1.ProductStockGrpcService/ReleaseStock
+```
+
+```bash
+grpcurl -plaintext \
+  -import-path order-service/src/main/proto \
+  -proto order/v1/order_service.proto \
+  -d '{"customer_id":"customer-1","product_id":"1","quantity":1,"total_amount":49.90}' \
+  localhost:9090 order.v1.OrderGrpcService/CreateOrder
+```
+
+### SOAP, Actuator, Zipkin et DLQ
+
+```bash
+curl -i http://localhost:8080/ws/payment.wsdl
+curl -s http://localhost:8080/actuator/health
+curl -s http://localhost:8084/actuator/circuitbreakers
+curl -s http://localhost:9411/api/v2/services
+curl -s "http://localhost:9411/api/v2/traces?limit=10"
+curl -s -u guest:guest http://localhost:15672/api/queues/%2F/order.dlq
+```
+
+La collection officielle est [SOA-E-Commerce.postman_collection.json](postman/SOA-E-Commerce.postman_collection.json). Variables recommandées : `baseUrl`, `jwt_token`, `productId`, `orderId`.
+
+Scripts disponibles :
+
+```powershell
+./scripts/verify-e2e-sprint2.ps1
+./scripts/simulate-outage.ps1
+```
 
