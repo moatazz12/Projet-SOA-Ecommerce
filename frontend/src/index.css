@@ -33,6 +33,13 @@
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
 }
 
 @layer utilities {
@@ -71,56 +78,66 @@
   .password-masked {
     -webkit-text-security: disc;
   }
+}
 
-  /* Continuous autonomous multi-directional 3D animations active from initial render */
-  .animate-orbit-3d-0 {
-    animation: orbit3dEast 6.6s ease-in-out infinite;
-    will-change: transform;
-  }
+/* Continuous autonomous multi-directional 3D animations (unlayered so Tailwind JIT never purges them) */
+.animate-orbit-3d-0 {
+  animation: orbit3dEast 6.6s ease-in-out infinite;
+  will-change: transform;
+}
 
-  .animate-orbit-3d-1 {
-    animation: orbit3dWest 7.2s ease-in-out infinite;
-    will-change: transform;
-  }
+.animate-orbit-3d-1 {
+  animation: orbit3dWest 7.2s ease-in-out infinite;
+  will-change: transform;
+}
 
-  .animate-orbit-3d-2 {
-    animation: orbit3dFigure8 7.8s ease-in-out infinite;
-    will-change: transform;
-  }
+.animate-orbit-3d-2 {
+  animation: orbit3dFigure8 7.8s ease-in-out infinite;
+  will-change: transform;
+}
 
-  .animate-orbit-3d-3 {
-    animation: orbit3dDiagonal 6.9s ease-in-out infinite;
-    will-change: transform;
-  }
+.animate-orbit-3d-3 {
+  animation: orbit3dDiagonal 6.9s ease-in-out infinite;
+  will-change: transform;
+}
 
-  .animate-shadow-orbit-0 {
-    animation: shadowOrbitEast 6.6s ease-in-out infinite;
-    will-change: transform, opacity;
-  }
+.animate-shadow-orbit-0 {
+  animation: shadowOrbitEast 6.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
 
-  .animate-shadow-orbit-1 {
-    animation: shadowOrbitWest 7.2s ease-in-out infinite;
-    will-change: transform, opacity;
-  }
+.animate-shadow-orbit-1 {
+  animation: shadowOrbitWest 7.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
 
-  .animate-shadow-orbit-2 {
-    animation: shadowOrbitFigure8 7.8s ease-in-out infinite;
-    will-change: transform, opacity;
-  }
+.animate-shadow-orbit-2 {
+  animation: shadowOrbitFigure8 7.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
 
-  .animate-shadow-orbit-3 {
-    animation: shadowOrbitDiagonal 6.9s ease-in-out infinite;
-    will-change: transform, opacity;
-  }
+.animate-shadow-orbit-3 {
+  animation: shadowOrbitDiagonal 6.9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
 
-  .animate-spin-orbit-slow {
-    animation: spinOrbitSlow 28s linear infinite;
-    will-change: transform;
-  }
+.animate-spin-orbit-slow {
+  animation: spinOrbitSlow 28s linear infinite;
+  will-change: transform;
+}
 
-  .animate-sheen-3d {
-    animation: studioSheen 7s ease-in-out infinite;
-    will-change: transform, opacity;
+.animate-sheen-3d {
+  animation: studioSheen 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Show middle benefit strip in auth card only when viewport has comfortable vertical space (>= 820px) so 735px laptops never clip */
+.login-bento-strip {
+  display: none;
+}
+@media (min-height: 820px) {
+  .login-bento-strip {
+    display: block;
   }
 }
 

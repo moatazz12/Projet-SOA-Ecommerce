@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { ProtocolBadge } from './ui/ProtocolBadge';
 import { ProductArtwork3D } from './ui/ProductArtwork3D';
+import { ModernSelect } from './ui/ModernSelect';
 import { soaApi } from '../lib/api';
 import { formatVendorName } from '../lib/roles';
 import type {
@@ -498,17 +499,16 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
                 <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                   Produit réel (PostgreSQL Product Service)
                 </label>
-                <select
+                <ModernSelect
+                  fullWidth
                   value={selectedProductId}
-                  onChange={(e) => setSelectedProductId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
-                >
-                  {products.map((p) => (
-                    <option key={String(p.id)} value={String(p.id)}>
-                      #{p.id} — {p.name ?? 'Produit'} ({typeof p.price === 'number' ? `${p.price.toFixed(2)} €` : '—'} · Stock: {p.stock ?? '?'})
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSelectedProductId}
+                  options={products.map((p) => ({
+                    value: String(p.id),
+                    label: `#${p.id} — ${p.name ?? 'Produit'}`,
+                    sublabel: `${typeof p.price === 'number' ? `${p.price.toFixed(2)} €` : '—'} · Stock : ${p.stock ?? '?'}`,
+                  }))}
+                />
               </div>
               <div className="sm:col-span-4">
                 <label className="mb-1.5 block text-xs font-semibold text-slate-700">Quantité</label>

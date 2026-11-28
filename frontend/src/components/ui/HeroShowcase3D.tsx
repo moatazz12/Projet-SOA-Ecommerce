@@ -179,7 +179,7 @@ export const HeroShowcase3D: React.FC<HeroShowcase3DProps> = ({
   };
 
   const stageHeight = fillHeight
-    ? 'flex-1 min-h-[250px] xl:min-h-[320px]'
+    ? 'flex-1 min-h-[190px] xl:min-h-[240px]'
     : compact
     ? 'h-[205px] sm:h-[220px]'
     : 'h-[280px] sm:h-[310px]';

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { ProductArtwork3D } from './ui/ProductArtwork3D';
 import { AnimatedNumber } from './ui/AnimatedNumber';
+import { ModernSelect } from './ui/ModernSelect';
 import { formatVendorName } from '../lib/roles';
 import { soaApi } from '../lib/api';
 import type { AuthSession, CartItem, SagaErrorResponse } from '../types/soa';
@@ -296,19 +297,32 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <CreditCard className="h-4 w-4 text-indigo-600" />
                     Moyen de paiement
                   </label>
-                  <select
+                  <ModernSelect
+                    fullWidth
+                    openUp
                     value={paymentMethod}
-                    onChange={(e) =>
-                      setPaymentMethod(
-                        e.target.value as 'CARD' | 'CARD_EXPIRED' | 'INSUFFICIENT_FUNDS'
-                      )
+                    onChange={(val) =>
+                      setPaymentMethod(val as 'CARD' | 'CARD_EXPIRED' | 'INSUFFICIENT_FUNDS')
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
-                  >
-                    <option value="CARD">Carte Bancaire Visa •••• 4242</option>
-                    <option value="CARD_EXPIRED">Carte Expirée (Simulation refus)</option>
-                    <option value="INSUFFICIENT_FUNDS">Solde Insuffisant (Simulation refus)</option>
-                  </select>
+                    icon={<CreditCard className="h-4 w-4 text-indigo-600" />}
+                    options={[
+                      {
+                        value: 'CARD',
+                        label: 'Carte Bancaire Visa •••• 4242',
+                        sublabel: 'Paiement immédiat sécurisé',
+                      },
+                      {
+                        value: 'CARD_EXPIRED',
+                        label: 'Carte Expirée',
+                        sublabel: 'Simulation refus & remboursement',
+                      },
+                      {
+                        value: 'INSUFFICIENT_FUNDS',
+                        label: 'Solde Insuffisant',
+                        sublabel: 'Simulation refus & compensation',
+                      },
+                    ]}
+                  />
                 </div>
 
                 <div className="mb-4 flex items-center justify-between text-base">

@@ -24,6 +24,7 @@ import { Tilt3DCard } from './ui/Tilt3DCard';
 import { ProductArtwork3D } from './ui/ProductArtwork3D';
 import { ProtocolBadge } from './ui/ProtocolBadge';
 import { AnimatedNumber } from './ui/AnimatedNumber';
+import { ModernSelect } from './ui/ModernSelect';
 import { buildProductsGraphQLQuery } from '../lib/api';
 import { formatVendorName } from '../lib/roles';
 import type { ApiCallResult, GraphQLProductField, Product, UserRole } from '../types/soa';
@@ -468,24 +469,19 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
-            <Store className="h-4 w-4 text-indigo-600" />
-            <select
-              value={selectedSeller}
-              onChange={(e) => setSelectedSeller(e.target.value)}
-              className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none"
-            >
-              {sellers.map((s) => (
-                <option key={s} value={s}>
-                  {s === 'ALL' ? 'Toutes les boutiques' : formatVendorName(s)}
-                </option>
-              ))}
-            </select>
-          </div>
+          <ModernSelect
+            value={selectedSeller}
+            onChange={setSelectedSeller}
+            icon={<Store className="h-4 w-4 text-indigo-600" />}
+            options={sellers.map((s) => ({
+              value: s,
+              label: s === 'ALL' ? 'Toutes les boutiques' : formatVendorName(s),
+            }))}
+          />
 
           <button
             onClick={() => setInStockOnly((v) => !v)}
-            className={`rounded-xl border px-3.5 py-2 text-sm font-semibold shadow-sm transition ${
+            className={`cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-semibold shadow-sm transition ${
               inStockOnly
                 ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
                 : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'

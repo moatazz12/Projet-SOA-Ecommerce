@@ -16,6 +16,20 @@ interface ResolvedPhoto {
 
 const FALLBACK_CUTOUT_SRC = '/assets/3d/prod-laptop-xps.webp';
 
+const ORBIT_CLASSES = [
+  'animate-orbit-3d-0',
+  'animate-orbit-3d-1',
+  'animate-orbit-3d-2',
+  'animate-orbit-3d-3',
+] as const;
+
+const SHADOW_ORBIT_CLASSES = [
+  'animate-shadow-orbit-0',
+  'animate-shadow-orbit-1',
+  'animate-shadow-orbit-2',
+  'animate-shadow-orbit-3',
+] as const;
+
 function resolveProductPhoto(category = '', name = ''): ResolvedPhoto {
   const haystack = `${category} ${name}`.toLowerCase();
 
@@ -251,13 +265,13 @@ export const ProductArtwork3D: React.FC<ProductArtwork3DProps> = ({
       {/* Ground 3D studio shadow synced to directional orbital motion */}
       {!compact && (
         <div
-          className={`animate-shadow-orbit-${variant} pointer-events-none absolute bottom-2.5 left-1/2 h-3.5 w-3/5 rounded-full bg-slate-900/15 blur-md`}
+          className={`${SHADOW_ORBIT_CLASSES[variant]} pointer-events-none absolute bottom-2.5 left-1/2 h-3.5 w-3/5 rounded-full bg-slate-900/15 blur-md`}
           style={{ animationDelay: delaySec }}
         />
       )}
 
       <div
-        className={`relative z-0 h-full w-full ${compact ? '' : `animate-orbit-3d-${variant}`}`}
+        className={`relative z-0 h-full w-full ${compact ? '' : ORBIT_CLASSES[variant]}`}
         style={compact ? undefined : { animationDelay: delaySec }}
       >
         <img
