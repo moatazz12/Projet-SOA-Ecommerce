@@ -227,5 +227,37 @@ class OrderControllerTest {
                 .andExpect(jsonPath("$.id").value(18))
                 .andExpect(jsonPath("$.status").value("PENDING_PAYMENT_RETRY"));
     }
+
+    @Test
+    @DisplayName("POST /api/v1/orders/{id}/cancel - Devrait rembourser (200) ou retourner 409 si déjà annulée")
+    void shouldCancelOrderOrReturn409() throws Exception {
+        OrderResponseDTO refunded = new OrderResponseDTO(
+                10L, "client-1", "1", 1, new BigDecimal("199.00"),
+                OrderSagaService.STATUS_COMPENSATED, LocalDateTime.now());
+        when(orderService.cancelOrder(10L)).thenReturn(refunded);
+        when(orderService.cancelOrder(11L)).thenThrow(new IllegalStateException("Déjà remboursée"));
+
+        mockMvc.perform(post("/api/v1/orders/10/cancel"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("COMPENSATED"));
+
+        mockMvc.perform(post("/api/v1/orders/11/cancel"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409));
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/orders/{id}/approve - Devrait valider une commande en attente (200 CONFIRMED)")
+    void shouldApprovePendingOrder() throws Exception {
+        OrderResponseDTO confirmed = new OrderResponseDTO(
+                18L, "client-1", "4", 1, new BigDecimal("649.00"),
+                OrderSagaService.STATUS_CONFIRMED, LocalDateTime.now());
+        when(orderService.approveOrder(18L)).thenReturn(confirmed);
+
+        mockMvc.perform(post("/api/v1/orders/18/approve"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(18))
+                .andExpect(jsonPath("$.status").value("CONFIRMED"));
+    }
 }
 

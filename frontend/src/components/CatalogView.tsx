@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowUpDown,
   Check,
   CheckSquare,
   Code2,
@@ -94,7 +95,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedSeller, setSelectedSeller] = useState<string>('ALL');
-  const [inStockOnly, setInStockOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<'featured' | 'price_asc' | 'price_desc' | 'stock_desc'>('featured');
   const [showTechPanel, setShowTechPanel] = useState(role === 'ADMIN');
   const [showRawPayloads, setShowRawPayloads] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -131,10 +132,9 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return products.filter((p) => {
+    const list = products.filter((p) => {
       if (selectedCategory !== 'ALL' && p.category !== selectedCategory) return false;
       if (selectedSeller !== 'ALL' && p.sellerId !== selectedSeller) return false;
-      if (inStockOnly && (p.stock ?? 0) <= 0) return false;
       if (q) {
         const matchName = (p.name ?? '').toLowerCase().includes(q);
         const matchSeller = (p.sellerId ?? '').toLowerCase().includes(q);
@@ -145,7 +145,17 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       }
       return true;
     });
-  }, [products, search, selectedCategory, selectedSeller, inStockOnly]);
+    if (sortBy === 'price_asc') {
+      return [...list].sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
+    }
+    if (sortBy === 'price_desc') {
+      return [...list].sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
+    }
+    if (sortBy === 'stock_desc') {
+      return [...list].sort((a, b) => (b.stock ?? 0) - (a.stock ?? 0));
+    }
+    return list;
+  }, [products, search, selectedCategory, selectedSeller, sortBy]);
 
   const toggleField = (field: GraphQLProductField) => {
     if (field === 'id') return;
@@ -496,16 +506,17 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
             }))}
           />
 
-          <button
-            onClick={() => setInStockOnly((v) => !v)}
-            className={`cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-semibold shadow-sm transition ${
-              inStockOnly
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
-                : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            En stock
-          </button>
+          <ModernSelect
+            value={sortBy}
+            onChange={(v) => setSortBy(v as 'featured' | 'price_asc' | 'price_desc' | 'stock_desc')}
+            icon={<ArrowUpDown className="h-4 w-4 text-indigo-600" />}
+            options={[
+              { value: 'featured', label: 'Tri : Pertinence' },
+              { value: 'price_asc', label: 'Prix croissant' },
+              { value: 'price_desc', label: 'Prix décroissant' },
+              { value: 'stock_desc', label: 'Plus disponibles' },
+            ]}
+          />
         </div>
       </div>
 

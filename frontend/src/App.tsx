@@ -456,6 +456,44 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleCancelOrder = async (orderId: number) => {
+    if (!session?.token) return;
+    const res = await soaApi.cancelOrder(orderId, apiBaseUrl, session.token);
+    if (res.ok) {
+      pushToast(
+        'info',
+        `Commande #${orderId} annulée et remboursée`,
+        'Le montant a été remboursé et les articles remis en stock.'
+      );
+      await handleOrderExecuted();
+    } else {
+      pushToast(
+        'error',
+        'Annulation impossible',
+        String(res.errorBody?.message ?? 'Cette commande ne peut pas être annulée.')
+      );
+    }
+  };
+
+  const handleApproveOrder = async (orderId: number) => {
+    if (!session?.token) return;
+    const res = await soaApi.approveOrder(orderId, apiBaseUrl, session.token);
+    if (res.ok) {
+      pushToast(
+        'success',
+        `Commande #${orderId} validée`,
+        'La confirmation client et l’expédition ont été déclenchées.'
+      );
+      await handleOrderExecuted();
+    } else {
+      pushToast(
+        'error',
+        'Validation impossible',
+        String(res.errorBody?.message ?? 'Impossible de valider cette commande.')
+      );
+    }
+  };
+
   const sellersCount = useMemo(() => {
     const s = new Set<string>();
     products.forEach((p) => {
@@ -565,6 +603,8 @@ export const App: React.FC = () => {
                 refreshing={refreshingDashboard}
                 onRefresh={() => void fetchObservabilityData()}
                 onGoToStore={() => setActiveTab('store')}
+                onCancelOrder={handleCancelOrder}
+                onApproveOrder={handleApproveOrder}
               />
             )}
 

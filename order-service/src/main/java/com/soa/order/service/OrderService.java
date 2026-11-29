@@ -45,5 +45,17 @@ public class OrderService {
                 .orElseThrow(() -> new OrderNotFoundException(id));
         return OrderResponseDTO.from(order);
     }
+
+    public OrderResponseDTO cancelOrder(Long id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new OrderNotFoundException(id));
+        return OrderResponseDTO.from(orderSagaService.cancelAndRefundOrder(order));
+    }
+
+    public OrderResponseDTO approveOrder(Long id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new OrderNotFoundException(id));
+        return OrderResponseDTO.from(orderSagaService.approvePendingOrder(order));
+    }
 }
 

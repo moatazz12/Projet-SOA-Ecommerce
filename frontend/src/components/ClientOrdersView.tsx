@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertCircle,
   Bell,
   CheckCircle2,
   Clock,
+  Loader2,
   Package,
   RefreshCw,
   RotateCcw,
@@ -22,6 +24,8 @@ interface ClientOrdersViewProps {
   refreshing: boolean;
   onRefresh: () => void;
   onGoToStore: () => void;
+  onCancelOrder: (orderId: number) => Promise<void>;
+  onApproveOrder: (orderId: number) => Promise<void>;
 }
 
 export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
@@ -35,9 +39,26 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
   refreshing,
   onRefresh,
   onGoToStore,
+  onCancelOrder,
+  onApproveOrder,
 }) => {
   const [filter, setFilter] = useState<'ALL' | 'CONFIRMED' | 'COMPENSATED' | 'PENDING_PAYMENT_RETRY'>('ALL');
   const [scopeMine, setScopeMine] = useState(role === 'CLIENT');
+  const [confirmCancelId, setConfirmCancelId] = useState<number | null>(null);
+  const [busyOrderId, setBusyOrderId] = useState<number | null>(null);
+
+  const handleCancelClick = async (orderId: number) => {
+    setBusyOrderId(orderId);
+    setConfirmCancelId(null);
+    await onCancelOrder(orderId);
+    setBusyOrderId(null);
+  };
+
+  const handleApproveClick = async (orderId: number) => {
+    setBusyOrderId(orderId);
+    await onApproveOrder(orderId);
+    setBusyOrderId(null);
+  };
 
   const productMap = useMemo(() => {
     const map = new Map<string, Product>();
@@ -71,6 +92,12 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
   }, [notifications, role, scopeMine, username, defaultSellerId, productMap]);
 
   const filteredOrders = scopedOrders.filter((o) => filter === 'ALL' || o.status === filter);
+  const pendingOrdersCount = scopedOrders.filter(
+    (o) =>
+      o.status === 'PENDING_PAYMENT_RETRY' ||
+      o.status === 'PENDING' ||
+      o.status === 'STOCK_RESERVED'
+  ).length;
 
   const badgeForStatus = (status: string) => {
     switch (status) {
@@ -87,8 +114,10 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
           icon: RotateCcw,
         };
       case 'PENDING_PAYMENT_RETRY':
+      case 'PENDING':
+      case 'STOCK_RESERVED':
         return {
-          label: 'Validation en cours',
+          label: role === 'SELLER' ? 'En attente de validation' : 'Validation en cours',
           cls: 'border-amber-200 bg-amber-50 text-amber-700',
           icon: Clock,
         };
@@ -269,12 +298,34 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
         </div>
       </div>
 
+      {role === 'SELLER' && pendingOrdersCount > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-5 py-3.5 text-sm text-amber-900">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-5 w-5 shrink-0 text-amber-600" />
+            <span>
+              <strong>{pendingOrdersCount} commande(s)</strong> en attente de confirmation pour votre boutique. Validez-les pour déclencher l’expédition et notifier le client.
+            </span>
+          </div>
+          {filter !== 'PENDING_PAYMENT_RETRY' && (
+            <button
+              type="button"
+              onClick={() => setFilter('PENDING_PAYMENT_RETRY')}
+              className="rounded-xl border border-amber-300 bg-white px-3.5 py-1.5 text-xs font-bold text-amber-800 shadow-sm transition hover:bg-amber-100"
+            >
+              Voir les commandes en attente
+            </button>
+          )}
+        </div>
+      )}
+
       {filteredOrders.length === 0 ? (
         <div className="surface-card flex flex-col items-center justify-center rounded-3xl py-16 text-center">
           <Package className="mb-3 h-10 w-10 text-slate-300" />
           <p className="font-display text-lg font-bold text-slate-800">Aucune commande trouvée</p>
           <p className="mt-1 text-sm text-slate-500">
-            Ajoutez des articles au panier dans la boutique pour passer votre première commande.
+            {role === 'SELLER'
+              ? 'Aucune commande de votre boutique ne correspond à ce filtre.'
+              : 'Ajoutez des articles au panier dans la boutique pour passer votre première commande.'}
           </p>
           <button
             onClick={onGoToStore}
@@ -290,6 +341,15 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
             const p = productMap.get(String(ord.productId));
             const st = badgeForStatus(ord.status);
             const StatusIcon = st.icon;
+            const isPending =
+              ord.status === 'PENDING_PAYMENT_RETRY' ||
+              ord.status === 'PENDING' ||
+              ord.status === 'STOCK_RESERVED';
+            const canClientRefund =
+              role === 'CLIENT' && (ord.status === 'CONFIRMED' || isPending);
+            const isBusy = busyOrderId === ord.id;
+            const isConfirming = confirmCancelId === ord.id;
+
             return (
               <div
                 key={ord.id}
@@ -320,11 +380,79 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
                   </div>
                 </div>
 
-                <div className="text-right">
-                  <p className="text-xs font-medium text-slate-400">Montant</p>
-                  <p className="font-display text-xl font-bold text-slate-900">
-                    {typeof ord.totalAmount === 'number' ? `${ord.totalAmount.toFixed(2)} €` : '—'}
-                  </p>
+                <div className="flex flex-wrap items-center gap-4">
+                  {/* Seller Approval / Rejection for Pending Orders */}
+                  {role === 'SELLER' && isPending && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void handleApproveClick(ord.id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105 disabled:opacity-50"
+                      >
+                        {isBusy ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                        )}
+                        <span>Valider la commande</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void handleCancelClick(ord.id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        <span>Refuser & Rembourser</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Client Cancel & Refund Controls */}
+                  {canClientRefund && (
+                    isConfirming ? (
+                      <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs">
+                        <span className="font-semibold text-rose-800">Confirmer le remboursement ?</span>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handleCancelClick(ord.id)}
+                          className="rounded-lg bg-rose-600 px-2.5 py-1 font-bold text-white hover:bg-rose-700"
+                        >
+                          Oui, rembourser
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmCancelId(null)}
+                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-600 hover:bg-slate-50"
+                        >
+                          Garder
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setConfirmCancelId(ord.id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
+                      >
+                        {isBusy ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <RotateCcw className="h-3.5 w-3.5" />
+                        )}
+                        <span>Annuler & Rembourser</span>
+                      </button>
+                    )
+                  )}
+
+                  <div className="text-right">
+                    <p className="text-xs font-medium text-slate-400">Montant</p>
+                    <p className="font-display text-xl font-bold text-slate-900">
+                      {typeof ord.totalAmount === 'number' ? `${ord.totalAmount.toFixed(2)} €` : '—'}
+                    </p>
+                  </div>
                 </div>
               </div>
             );

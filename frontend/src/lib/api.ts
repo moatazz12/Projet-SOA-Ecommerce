@@ -259,6 +259,22 @@ export const soaApi = {
     });
   },
 
+  cancelOrder(orderId: number | string, baseUrl: string, token?: string | null) {
+    return apiRequest<Order>(`/api/v1/orders/${orderId}/cancel`, {
+      method: 'POST',
+      baseUrl,
+      token,
+    });
+  },
+
+  approveOrder(orderId: number | string, baseUrl: string, token?: string | null) {
+    return apiRequest<Order>(`/api/v1/orders/${orderId}/approve`, {
+      method: 'POST',
+      baseUrl,
+      token,
+    });
+  },
+
   getResilienceStatus(baseUrl: string, token?: string | null) {
     return apiRequest<ResilienceStatus>('/api/v1/orders/resilience/status', {
       method: 'GET',

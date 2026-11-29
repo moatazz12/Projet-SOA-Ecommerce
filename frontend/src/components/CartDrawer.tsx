@@ -33,10 +33,44 @@ interface CartDrawerProps {
 }
 
 interface CheckoutOutcome {
+  orderId?: number;
   productName: string;
   statusLabel: string;
   detail: string;
   kind: 'confirmed' | 'compensated' | 'degraded' | 'error';
+  cancelling?: boolean;
+}
+
+function formatFriendlyPaymentError(
+  paymentMethod: 'CARD' | 'CARD_EXPIRED' | 'INSUFFICIENT_FUNDS',
+  err: SagaErrorResponse | null
+): { title: string; detail: string } {
+  const raw = `${err?.paymentFaultCode ?? ''} ${err?.message ?? ''}`.toLowerCase();
+  if (paymentMethod === 'CARD_EXPIRED' || raw.includes('expir')) {
+    return {
+      title: 'Carte bancaire expirée · Aucun montant débité',
+      detail:
+        'Votre carte bancaire est expirée. Aucun montant n’a été prélevé et vos articles restent réservés dans votre panier — vous pouvez choisir une autre carte.',
+    };
+  }
+  if (
+    paymentMethod === 'INSUFFICIENT_FUNDS' ||
+    raw.includes('insuffisant') ||
+    raw.includes('insufficient') ||
+    raw.includes('solde') ||
+    raw.includes('plafond')
+  ) {
+    return {
+      title: 'Autorisation refusée par votre banque · Aucun montant débité',
+      detail:
+        'Le plafond ou le solde disponible sur cette carte est insuffisant. Aucun montant n’a été prélevé et vos articles restent disponibles dans votre panier.',
+    };
+  }
+  return {
+    title: 'Paiement non autorisé · Aucun montant débité',
+    detail:
+      'Votre établissement bancaire n’a pas validé le règlement. Aucun montant n’a été prélevé et vous pouvez réessayer avec un autre moyen de paiement.',
+  };
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -53,6 +87,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 }) => {
   const [paymentMethod, setPaymentMethod] = useState<'CARD' | 'CARD_EXPIRED' | 'INSUFFICIENT_FUNDS'>('CARD');
   const [submitting, setSubmitting] = useState(false);
+  const [confirmCancelCart, setConfirmCancelCart] = useState(false);
   const [outcomes, setOutcomes] = useState<CheckoutOutcome[]>([]);
 
   const totalAmount = useMemo(
@@ -88,6 +123,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
       if (res.status === 201 && res.data?.status === 'CONFIRMED') {
         results.push({
+          orderId: res.data.id,
           productName: item.product.name ?? `Produit #${item.product.id}`,
           statusLabel: `Commande #${res.data.id} confirmée`,
           detail: 'Paiement accepté, article réservé et confirmation envoyée.',
@@ -96,27 +132,32 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       } else if (res.status === 202 || res.data?.status === 'PENDING_PAYMENT_RETRY') {
         allConfirmed = false;
         results.push({
+          orderId: res.data?.id,
           productName: item.product.name ?? `Produit #${item.product.id}`,
-          statusLabel: 'Validation bancaire en cours',
-          detail: 'Votre commande est enregistrée et sera finalisée automatiquement dès rétablissement du service bancaire.',
+          statusLabel: `Commande #${res.data?.id ?? ''} en attente de validation`,
+          detail:
+            'Votre commande est bien enregistrée et sera validée dès confirmation définitive par la boutique.',
           kind: 'degraded',
         });
       } else if (res.status === 402) {
         allConfirmed = false;
         const err = res.errorBody as SagaErrorResponse | null;
+        const friendly = formatFriendlyPaymentError(paymentMethod, err);
         results.push({
+          orderId: err?.orderId,
           productName: item.product.name ?? `Produit #${item.product.id}`,
-          statusLabel: 'Paiement refusé · Aucun montant débité',
-          detail: err?.message || 'Votre moyen de paiement a été refusé et le stock a été libéré.',
+          statusLabel: friendly.title,
+          detail: friendly.detail,
           kind: 'compensated',
         });
       } else {
         allConfirmed = false;
         const err = res.errorBody as SagaErrorResponse | null;
+        const friendly = formatFriendlyPaymentError(paymentMethod, err);
         results.push({
           productName: item.product.name ?? `Produit #${item.product.id}`,
-          statusLabel: 'Commande non finalisée',
-          detail: String(err?.message ?? 'Veuillez réessayer dans quelques instants.'),
+          statusLabel: 'Commande non finalisée · Aucun montant débité',
+          detail: err?.status === 400 ? friendly.detail : 'Impossible de finaliser le paiement pour le moment. Vous pouvez réessayer dans quelques instants.',
           kind: 'error',
         });
       }
@@ -124,30 +165,65 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
     setOutcomes(results);
     setSubmitting(false);
+    setConfirmCancelCart(false);
 
     if (allConfirmed) {
       onClearCart();
       onNotify(
         'success',
         'Commande confirmée et payée !',
-        'Merci pour votre achat. Retrouvez votre suivi dans « Mes Commandes ».'
+        'Merci pour votre achat. Vous pouvez annuler & demander un remboursement immédiat ci-dessous ou dans « Mes Commandes ».'
       );
     } else if (results.some((r) => r.kind === 'compensated')) {
       onNotify(
         'warning',
-        'Paiement refusé',
-        'Votre carte a été refusée — aucun montant débité et les articles restent disponibles.'
+        paymentMethod === 'CARD_EXPIRED' ? 'Carte bancaire expirée' : 'Paiement refusé par votre banque',
+        'Aucun montant débité — vos articles restent disponibles dans le panier.'
       );
     } else if (results.some((r) => r.kind === 'degraded')) {
       onClearCart();
       onNotify(
         'info',
-        'Commande enregistrée',
-        'Le règlement est en cours de vérification automatique.'
+        'Commande enregistrée en attente',
+        'Votre commande est en attente de validation par la boutique.'
       );
     }
 
     await onCheckoutDone();
+  };
+
+  const handleRefundOutcome = async (idx: number, orderId: number) => {
+    setOutcomes((prev) =>
+      prev.map((o, i) => (i === idx ? { ...o, cancelling: true } : o))
+    );
+    const res = await soaApi.cancelOrder(orderId, apiBaseUrl, session.token);
+    if (res.ok) {
+      setOutcomes((prev) =>
+        prev.map((o, i) =>
+          i === idx
+            ? {
+                ...o,
+                cancelling: false,
+                kind: 'compensated',
+                statusLabel: `Commande #${orderId} annulée · Remboursée`,
+                detail:
+                  'Remboursement effectué sur votre moyen de paiement et articles remis en rayon.',
+              }
+            : o
+        )
+      );
+      onNotify(
+        'info',
+        `Commande #${orderId} annulée et remboursée`,
+        'Le montant a été remboursé et le stock immédiatement libéré.'
+      );
+      await onCheckoutDone();
+    } else {
+      setOutcomes((prev) =>
+        prev.map((o, i) => (i === idx ? { ...o, cancelling: false } : o))
+      );
+      onNotify('error', 'Annulation impossible pour cette commande');
+    }
   };
 
   return (
@@ -284,6 +360,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </div>
                       <p className="mt-1 font-semibold">{o.productName}</p>
                       <p className="mt-0.5 text-[11px] opacity-85">{o.detail}</p>
+                      {o.orderId && (o.kind === 'confirmed' || o.kind === 'degraded') && (
+                        <button
+                          type="button"
+                          disabled={Boolean(o.cancelling)}
+                          onClick={() => void handleRefundOutcome(idx, o.orderId!)}
+                          className="mt-2.5 inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-rose-700 shadow-sm transition hover:border-rose-300 hover:bg-rose-50 disabled:opacity-50"
+                        >
+                          {o.cancelling ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : (
+                            <RotateCcw className="h-3 w-3" />
+                          )}
+                          <span>
+                            {o.cancelling ? 'Remboursement...' : 'Changer d’avis ? Annuler & Rembourser'}
+                          </span>
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -313,13 +406,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       },
                       {
                         value: 'CARD_EXPIRED',
-                        label: 'Carte Expirée',
-                        sublabel: 'Simulation refus & remboursement',
+                        label: 'Carte Expirée •••• 0002',
+                        sublabel: 'Tester un refus de carte expirée',
                       },
                       {
                         value: 'INSUFFICIENT_FUNDS',
-                        label: 'Solde Insuffisant',
-                        sublabel: 'Simulation refus & compensation',
+                        label: 'Carte Plafond Atteint •••• 0009',
+                        sublabel: 'Tester un refus bancaire',
                       },
                     ]}
                   />
@@ -332,18 +425,60 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   </span>
                 </div>
 
-                <button
-                  onClick={() => void handleCheckout()}
-                  disabled={submitting}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-600 py-3.5 text-base font-bold text-white shadow-brand transition hover:brightness-105 disabled:opacity-60"
-                >
-                  {submitting ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <CreditCard className="h-4 w-4" />
-                  )}
-                  <span>{submitting ? 'Paiement en cours...' : 'Valider & Payer'}</span>
-                </button>
+                {confirmCancelCart ? (
+                  <div className="mb-2.5 flex items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs">
+                    <span className="font-semibold text-rose-800">
+                      Annuler et vider le panier ?
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmCancelCart(false)}
+                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-600 hover:bg-slate-50"
+                      >
+                        Garder
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClearCart();
+                          setConfirmCancelCart(false);
+                          setOutcomes([]);
+                          onNotify('info', 'Panier annulé', 'Aucun paiement n’a été effectué.');
+                        }}
+                        className="rounded-lg bg-rose-600 px-2.5 py-1 font-semibold text-white hover:bg-rose-700"
+                      >
+                        Confirmer
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => setConfirmCancelCart(true)}
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
+                    title="Annuler le panier avant paiement"
+                  >
+                    <X className="h-4 w-4" />
+                    <span>Annuler</span>
+                  </button>
+
+                  <button
+                    onClick={() => void handleCheckout()}
+                    disabled={submitting}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-600 py-3.5 text-base font-bold text-white shadow-brand transition hover:brightness-105 disabled:opacity-60"
+                  >
+                    {submitting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <CreditCard className="h-4 w-4" />
+                    )}
+                    <span>{submitting ? 'Paiement en cours...' : 'Valider & Payer'}</span>
+                  </button>
+                </div>
               </div>
             )}
           </motion.aside>
