@@ -33,6 +33,13 @@ spec:
                   key: PRODUCT_DB_PASSWORD
           ports:
             - containerPort: 5432
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           readinessProbe:
             exec:
               command: ["pg_isready", "-U", "postgres", "-d", "products_db"]
@@ -92,6 +99,13 @@ spec:
                   key: ORDER_DB_PASSWORD
           ports:
             - containerPort: 5432
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           readinessProbe:
             exec:
               command: ["pg_isready", "-U", "postgres", "-d", "orders_db"]
@@ -149,6 +163,13 @@ spec:
                   key: PAYMENT_DB_PASSWORD
           ports:
             - containerPort: 3306
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
           readinessProbe:
             exec:
               command: ["mysqladmin", "ping", "-h", "localhost"]
@@ -201,6 +222,13 @@ spec:
               value: "notifications_db"
           ports:
             - containerPort: 27017
+          resources:
+            requests:
+              cpu: "150m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           readinessProbe:
             exec:
               command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
@@ -262,6 +290,13 @@ spec:
           ports:
             - containerPort: 5672
             - containerPort: 15672
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           readinessProbe:
             exec:
               command: ["rabbitmq-diagnostics", "-q", "ping"]
@@ -315,6 +350,13 @@ spec:
           image: redis:7-alpine
           ports:
             - containerPort: 6379
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
           readinessProbe:
             exec:
               command: ["redis-cli", "ping"]
@@ -364,6 +406,13 @@ spec:
           image: openzipkin/zipkin:latest
           ports:
             - containerPort: 9411
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           readinessProbe:
             httpGet:
               path: /health

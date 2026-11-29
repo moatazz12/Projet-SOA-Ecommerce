@@ -165,9 +165,10 @@ docker build -t soa/product-service:latest      -f product-service/Dockerfile .
 docker build -t soa/order-service:latest        -f order-service/Dockerfile .
 docker build -t soa/payment-service:latest      -f payment-service/Dockerfile .
 docker build -t soa/notification-service:latest -f notification-service/Dockerfile .
+docker build -t soa/frontend:latest             ./frontend
 
 # Kind uniquement (Docker Desktop Kubernetes partage déjà le démon Docker) :
-# kind load docker-image soa/api-gateway:latest soa/product-service:latest soa/order-service:latest soa/payment-service:latest soa/notification-service:latest
+# kind load docker-image soa/api-gateway:latest soa/product-service:latest soa/order-service:latest soa/payment-service:latest soa/notification-service:latest soa/frontend:latest
 # Minikube uniquement : minikube image load soa/<service>:latest
 ```
 
@@ -189,6 +190,7 @@ kubectl get pods -n soa-ecommerce -w
 
 ```bash
 kubectl port-forward -n soa-ecommerce svc/api-gateway-service 8080:8080
+kubectl port-forward -n soa-ecommerce svc/frontend 3000:3000
 curl http://localhost:8080/actuator/health
 
 kubectl logs -n soa-ecommerce deploy/order-service

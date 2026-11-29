@@ -50,6 +50,13 @@ spec:
             # Endpoint SOAP du payment-service (avec /ws, contrairement à l'API Gateway)
             - name: PAYMENT_SERVICE_URL
               value: "http://payment-service:8082/ws"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
           startupProbe:
             httpGet:
               path: /actuator/health
