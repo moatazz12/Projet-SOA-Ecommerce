@@ -19,6 +19,7 @@ import type { Product } from '../types/soa';
 interface SellerStudioViewProps {
   products: Product[];
   defaultSellerId: string;
+  shopName?: string;
   onCreateClick: () => void;
   onEditClick: (product: Product) => void;
   onDeleteClick: (product: Product) => void;
@@ -28,44 +29,39 @@ interface SellerStudioViewProps {
 export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
   products,
   defaultSellerId,
+  shopName,
   onCreateClick,
   onEditClick,
   onDeleteClick,
   onQuickRestock,
 }) => {
-  const [selectedVendor, setSelectedVendor] = useState<string>('ALL');
   const [search, setSearch] = useState('');
   const [restockingId, setRestockingId] = useState<string | number | null>(null);
 
-  const vendors = useMemo(() => {
-    const s = new Set<string>();
-    products.forEach((p) => {
-      if (p.sellerId) s.add(p.sellerId);
-    });
-    return ['ALL', ...Array.from(s).sort()];
-  }, [products]);
+  const activeShopLabel = formatVendorName(defaultSellerId, shopName);
+
+  const myProducts = useMemo(
+    () => products.filter((p) => p.sellerId === defaultSellerId),
+    [products, defaultSellerId]
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return products.filter((p) => {
-      if (selectedVendor !== 'ALL' && p.sellerId !== selectedVendor) return false;
-      if (q) {
-        return (
-          (p.name ?? '').toLowerCase().includes(q) ||
-          (p.category ?? '').toLowerCase().includes(q) ||
-          formatVendorName(p.sellerId).toLowerCase().includes(q)
-        );
-      }
-      return true;
-    });
-  }, [products, selectedVendor, search]);
+    if (!q) return myProducts;
+    return myProducts.filter(
+      (p) =>
+        (p.name ?? '').toLowerCase().includes(q) ||
+        (p.category ?? '').toLowerCase().includes(q) ||
+        String(p.id).toLowerCase().includes(q)
+    );
+  }, [myProducts, search]);
 
-  const totalUnits = filtered.reduce((acc, p) => acc + (p.stock ?? 0), 0);
-  const inventoryValue = filtered.reduce(
+  const totalUnits = myProducts.reduce((acc, p) => acc + (p.stock ?? 0), 0);
+  const inventoryValue = myProducts.reduce(
     (acc, p) => acc + (p.price ?? 0) * (p.stock ?? 0),
     0
   );
-  const lowStockCount = filtered.filter((p) => (p.stock ?? 0) <= 5).length;
+  const lowStockCount = myProducts.filter((p) => (p.stock ?? 0) <= 5).length;
 
   const handleRestock = async (p: Product) => {
     setRestockingId(p.id);
@@ -79,13 +75,13 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
         <div>
           <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-semibold text-sky-700">
             <Store className="h-4 w-4" />
-            <span>Portail Vendeur MOSAIK · {formatVendorName(defaultSellerId)}</span>
+            <span>Portail Vendeur MOSAIK · {activeShopLabel}</span>
           </div>
           <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
-            Gestion de votre Boutique & Stocks
+            Gestion de votre Boutique « {activeShopLabel} »
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Publiez vos nouveautés, ajustez vos tarifs et réapprovisionnez vos articles en un clic. Toutes vos modifications sont immédiatement enregistrées.
+            Vous gérez ici exclusivement les articles de votre boutique. Publiez vos nouveautés, ajustez vos tarifs et réapprovisionnez votre stock en un clic.
           </p>
         </div>
 
@@ -102,9 +98,9 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           {
-            label: 'Articles en ligne',
-            value: <AnimatedNumber value={filtered.length} />,
-            sub: `${Math.max(vendors.length - 1, 1)} boutique(s) actives`,
+            label: 'Articles de ma boutique',
+            value: <AnimatedNumber value={myProducts.length} />,
+            sub: activeShopLabel,
             icon: PackageCheck,
             color: 'text-indigo-600',
             bg: 'bg-indigo-50',
@@ -164,23 +160,36 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {vendors.map((v) => (
-              <button
-                key={v}
-                onClick={() => setSelectedVendor(v)}
-                className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${
-                  selectedVendor === v
-                    ? 'border-indigo-600 bg-indigo-600 text-white'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300'
-                }`}
-              >
-                {v === 'ALL' ? 'Toutes boutiques' : formatVendorName(v)}
-              </button>
-            ))}
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-600">
+            <Store className="h-3.5 w-3.5 text-sky-600" />
+            <span>
+              Boutique isolée : <strong className="text-slate-900">{activeShopLabel}</strong> ({filtered.length} article{filtered.length > 1 ? 's' : ''})
+            </span>
           </div>
         </div>
 
+        {filtered.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 py-14 text-center">
+            <Store className="mb-3 h-10 w-10 text-sky-500" />
+            <p className="font-display text-lg font-bold text-slate-900">
+              {myProducts.length === 0
+                ? `Votre boutique « ${activeShopLabel} » est prête`
+                : 'Aucun article ne correspond à votre recherche'}
+            </p>
+            <p className="mt-1 max-w-md text-sm text-slate-500">
+              {myProducts.length === 0
+                ? 'Vous êtes le seul gestionnaire de cet espace. Publiez votre premier article pour le rendre visible sur la marketplace MOSAIK.'
+                : 'Essayez un autre mot-clé ou réinitialisez la recherche.'}
+            </p>
+            <button
+              onClick={onCreateClick}
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-brand transition hover:brightness-105"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Publier mon premier article</span>
+            </button>
+          </div>
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
@@ -266,6 +275,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
             </tbody>
           </table>
         </div>
+        )}
       </div>
     </div>
   );

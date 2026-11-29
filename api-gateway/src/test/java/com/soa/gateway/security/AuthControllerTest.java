@@ -62,7 +62,39 @@ class AuthControllerTest {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.username").isEqualTo("seller")
-                .jsonPath("$.role").isEqualTo("ROLE_SELLER");
+                .jsonPath("$.role").isEqualTo("ROLE_SELLER")
+                .jsonPath("$.shopName").isEqualTo("NovaTech Studio");
+    }
+
+    @Test
+    void register_newSellerWithShopName_shouldPersistAndReturnShopName() {
+        webTestClient.post()
+                .uri("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(Map.of(
+                        "username", "amina.mode",
+                        "fullName", "Amina Kallel",
+                        "email", "amina@example.com",
+                        "password", "secret2026",
+                        "role", "ROLE_SELLER",
+                        "shopName", "Maison Azur Paris"
+                ))
+                .exchange()
+                .expectStatus().isCreated()
+                .expectBody()
+                .jsonPath("$.username").isEqualTo("amina.mode")
+                .jsonPath("$.role").isEqualTo("ROLE_SELLER")
+                .jsonPath("$.shopName").isEqualTo("Maison Azur Paris");
+
+        webTestClient.post()
+                .uri("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(Map.of("username", "amina.mode", "password", "secret2026"))
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.role").isEqualTo("ROLE_SELLER")
+                .jsonPath("$.shopName").isEqualTo("Maison Azur Paris");
     }
 
     @Test

@@ -22,8 +22,10 @@ import {
 } from './lib/api';
 import {
   extractUserRole,
+  formatVendorName,
   getDefaultTabForRole,
   INITIAL_SEED_PRODUCTS,
+  slugifyVendorId,
 } from './lib/roles';
 import type {
   ActiveTab,
@@ -88,8 +90,14 @@ export const App: React.FC = () => {
   const defaultSellerId = useMemo(() => {
     if (!session) return 'seller-novatech';
     if (session.username === 'seller' || session.username === 'admin') return 'seller-novatech';
+    if (session.shopName) return slugifyVendorId(session.shopName, session.username);
     return `seller-${session.username}`;
   }, [session]);
+
+  const currentShopName = useMemo(
+    () => session?.shopName || formatVendorName(defaultSellerId),
+    [session?.shopName, defaultSellerId]
+  );
 
   const dismissToast = useCallback((id: string) => {
     const timer = toastTimersRef.current.get(id);
@@ -285,21 +293,22 @@ export const App: React.FC = () => {
     pushToast('info', 'Déconnexion réussie', 'À très bientôt sur MOSAIK Market.');
   };
 
-  const handleAddToCart = (product: Product) => {
+  const handleAddToCart = (product: Product, quantity = 1) => {
+    const qtyToAdd = Math.max(1, quantity);
     setCart((prev) => {
       const existing = prev.find((i) => String(i.product.id) === String(product.id));
       if (existing) {
         return prev.map((i) =>
           String(i.product.id) === String(product.id)
-            ? { ...i, product, quantity: i.quantity + 1 }
+            ? { ...i, product, quantity: i.quantity + qtyToAdd }
             : i
         );
       }
-      return [...prev, { product, quantity: 1 }];
+      return [...prev, { product, quantity: qtyToAdd }];
     });
     pushToast(
       'success',
-      'Article ajouté au panier',
+      qtyToAdd > 1 ? `${qtyToAdd} exemplaires ajoutés au panier` : 'Article ajouté au panier',
       `${product.name ?? `Article #${product.id}`} vous attend dans votre panier.`
     );
   };
@@ -513,6 +522,7 @@ export const App: React.FC = () => {
             {activeTab === 'store' && (
               <CatalogView
                 role={userRole}
+                currentSellerId={defaultSellerId}
                 products={products}
                 loading={loadingProducts}
                 mode={catalogMode}
@@ -535,6 +545,7 @@ export const App: React.FC = () => {
               <SellerStudioView
                 products={products}
                 defaultSellerId={defaultSellerId}
+                shopName={currentShopName}
                 onCreateClick={handleOpenCreateProduct}
                 onEditClick={handleOpenEditProduct}
                 onDeleteClick={(p) => void handleDeleteProduct(p)}
@@ -547,6 +558,7 @@ export const App: React.FC = () => {
                 section={activeTab}
                 role={userRole}
                 username={session.username}
+                defaultSellerId={defaultSellerId}
                 orders={orders}
                 notifications={notifications}
                 products={products}
@@ -621,8 +633,10 @@ export const App: React.FC = () => {
 
       <ProductFormModal
         open={productModalOpen}
+        role={userRole}
         editingProduct={editingProduct}
         defaultSellerId={defaultSellerId}
+        shopName={currentShopName}
         submitting={savingProduct}
         onClose={() => setProductModalOpen(false)}
         onSubmit={handleSaveProduct}

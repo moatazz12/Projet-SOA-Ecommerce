@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Check,
   CheckSquare,
   Code2,
   Edit3,
+  Eye,
   Gauge,
   Layers,
   Loader2,
@@ -25,6 +27,7 @@ import { ProductArtwork3D } from './ui/ProductArtwork3D';
 import { ProtocolBadge } from './ui/ProtocolBadge';
 import { AnimatedNumber } from './ui/AnimatedNumber';
 import { ModernSelect } from './ui/ModernSelect';
+import { ProductDetailModal } from './ProductDetailModal';
 import { buildProductsGraphQLQuery } from '../lib/api';
 import { formatVendorName } from '../lib/roles';
 import type { ApiCallResult, GraphQLProductField, Product, UserRole } from '../types/soa';
@@ -51,6 +54,7 @@ function safePrettyJson(raw?: string): string {
 
 interface CatalogViewProps {
   role: UserRole;
+  currentSellerId?: string;
   products: Product[];
   loading: boolean;
   mode: CatalogProtocolMode;
@@ -64,12 +68,13 @@ interface CatalogViewProps {
   onCreateClick: () => void;
   onEditClick: (product: Product) => void;
   onDeleteClick: (product: Product) => void;
-  onAddToCart: (product: Product) => void;
+  onAddToCart: (product: Product, quantity?: number) => void;
   onOrderProduct: (product: Product) => void;
 }
 
 export const CatalogView: React.FC<CatalogViewProps> = ({
   role,
+  currentSellerId,
   products,
   loading,
   mode,
@@ -92,6 +97,18 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   const [inStockOnly, setInStockOnly] = useState(false);
   const [showTechPanel, setShowTechPanel] = useState(role === 'ADMIN');
   const [showRawPayloads, setShowRawPayloads] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [justAddedId, setJustAddedId] = useState<string | null>(null);
+
+  const triggerAddFromCard = (product: Product, e: React.MouseEvent) => {
+    e.stopPropagation();
+    onAddToCart(product, 1);
+    const idKey = String(product.id);
+    setJustAddedId(idKey);
+    window.setTimeout(() => {
+      setJustAddedId((curr) => (curr === idKey ? null : curr));
+    }, 1200);
+  };
 
   const isAdmin = role === 'ADMIN';
   const canManageCatalog = role === 'ADMIN' || role === 'SELLER';
@@ -564,9 +581,26 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 }}
               >
                 <Tilt3DCard maxTilt={6} glowColor="rgba(79, 70, 229, 0.14)">
-                  <div className="surface-card group flex h-full flex-col justify-between rounded-2xl p-4 transition-shadow duration-300 hover:shadow-card-hover">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedProduct(product)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedProduct(product);
+                      }
+                    }}
+                    className="surface-card group flex h-full cursor-pointer flex-col justify-between rounded-2xl p-4 transition-all duration-300 hover:border-indigo-200 hover:shadow-card-hover"
+                  >
                     <div>
-                      <ProductArtwork3D category={product.category} name={product.name} animIndex={idx} />
+                      <div className="relative">
+                        <ProductArtwork3D category={product.category} name={product.name} animIndex={idx} />
+                        <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 opacity-0 shadow-sm backdrop-blur-sm transition-all duration-200 group-hover:opacity-100">
+                          <Eye className="h-3 w-3" />
+                          <span>Voir détails</span>
+                        </span>
+                      </div>
 
                       <div className="mt-3.5 flex items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
@@ -584,7 +618,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                         </span>
                       </div>
 
-                      <h3 className="mt-3 line-clamp-2 font-display text-[17px] font-bold leading-snug text-slate-900">
+                      <h3 className="mt-3 line-clamp-2 font-display text-[17px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-indigo-700">
                         {product.name ?? `Produit #${product.id}`}
                       </h3>
 
@@ -609,43 +643,84 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                           </p>
                         </div>
 
-                        {canManageCatalog ? (
-                          <div className="flex items-center gap-1.5">
+                        {(() => {
+                          const isAdded = justAddedId === String(product.id);
+                          const isOwnProduct = !currentSellerId || product.sellerId === currentSellerId;
+                          const canEditThisProduct = isAdmin || (role === 'SELLER' && isOwnProduct);
+
+                          if (canManageCatalog && canEditThisProduct) {
+                            return (
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onEditClick(product);
+                                  }}
+                                  title="Modifier"
+                                  className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                                >
+                                  <Edit3 className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onDeleteClick(product);
+                                  }}
+                                  title="Supprimer"
+                                  className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    if (isAdmin) {
+                                      e.stopPropagation();
+                                      onOrderProduct(product);
+                                    } else {
+                                      triggerAddFromCard(product, e);
+                                    }
+                                  }}
+                                  disabled={stockKnown && stockVal <= 0}
+                                  className={`group/add inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-white transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 ${
+                                    isAdded
+                                      ? 'bg-emerald-600 shadow-[0_8px_20px_-6px_rgba(5,150,105,0.55)]'
+                                      : 'bg-gradient-to-r from-indigo-600 to-sky-600 shadow-sm hover:-translate-y-0.5 hover:scale-[1.04] hover:shadow-[0_10px_24px_-6px_rgba(79,70,229,0.58)] hover:ring-2 hover:ring-indigo-400/40'
+                                  }`}
+                                >
+                                  {isAdded ? (
+                                    <Check className="h-4 w-4" />
+                                  ) : (
+                                    <ShoppingBag className="h-4 w-4 transition-transform duration-200 group-hover/add:-rotate-12 group-hover/add:scale-110" />
+                                  )}
+                                  <span>{isAdmin ? 'Tester' : isAdded ? 'Ajouté' : 'Panier'}</span>
+                                </button>
+                              </div>
+                            );
+                          }
+
+                          return (
                             <button
-                              onClick={() => onEditClick(product)}
-                              title="Modifier"
-                              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
-                            >
-                              <Edit3 className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              onClick={() => onDeleteClick(product)}
-                              title="Supprimer"
-                              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              onClick={() =>
-                                isAdmin ? onOrderProduct(product) : onAddToCart(product)
-                              }
+                              type="button"
+                              onClick={(e) => triggerAddFromCard(product, e)}
                               disabled={stockKnown && stockVal <= 0}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
+                              className={`group/add inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 ${
+                                isAdded
+                                  ? 'bg-emerald-600 shadow-[0_8px_20px_-6px_rgba(5,150,105,0.55)]'
+                                  : 'bg-gradient-to-r from-indigo-600 to-sky-600 shadow-sm hover:-translate-y-0.5 hover:scale-[1.04] hover:from-indigo-500 hover:to-sky-500 hover:shadow-[0_10px_24px_-6px_rgba(79,70,229,0.58)] hover:ring-2 hover:ring-indigo-400/40'
+                              }`}
                             >
-                              <ShoppingBag className="h-4 w-4" />
-                              <span>{isAdmin ? 'Tester' : 'Panier'}</span>
+                              {isAdded ? (
+                                <Check className="h-4 w-4" />
+                              ) : (
+                                <ShoppingCart className="h-4 w-4 transition-transform duration-200 group-hover/add:-rotate-12 group-hover/add:scale-110" />
+                              )}
+                              <span>{isAdded ? 'Ajouté !' : 'Ajouter'}</span>
                             </button>
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => onAddToCart(product)}
-                            disabled={stockKnown && stockVal <= 0}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            <ShoppingCart className="h-4 w-4" />
-                            <span>Ajouter</span>
-                          </button>
-                        )}
+                          );
+                        })()}
                       </div>
                     </div>
                   </div>
@@ -655,6 +730,14 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           })}
         </div>
       )}
+
+      <ProductDetailModal
+        product={selectedProduct}
+        allProducts={products}
+        onClose={() => setSelectedProduct(null)}
+        onSelectProduct={(p) => setSelectedProduct(p)}
+        onAddToCart={onAddToCart}
+      />
     </div>
   );
 };

@@ -131,6 +131,31 @@
   will-change: transform, opacity;
 }
 
+.animate-hero-stage-3d {
+  animation: heroStageFloat3D 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-hero-satellite-a {
+  animation: heroSatelliteA 7.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-hero-satellite-b {
+  animation: heroSatelliteB 8.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-hero-satellite-c {
+  animation: heroSatelliteC 6.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-hero-satellite-d {
+  animation: heroSatelliteD 7.9s ease-in-out infinite;
+  will-change: transform;
+}
+
 /* Show middle benefit strip in auth card only when viewport has comfortable vertical space (>= 820px) so 735px laptops never clip */
 .login-bento-strip {
   display: none;
@@ -244,6 +269,51 @@
   }
 }
 
+@keyframes heroStageFloat3D {
+  0%, 100% {
+    transform: perspective(1200px) scale(1.03) translate3d(0px, 0px, 0px) rotateY(-1deg) rotateX(0.5deg);
+  }
+  50% {
+    transform: perspective(1200px) scale(1.075) translate3d(0px, -6px, 12px) rotateY(1.2deg) rotateX(-0.6deg);
+  }
+}
+
+@keyframes heroSatelliteA {
+  0%, 100% {
+    transform: perspective(900px) translate3d(-4px, 0px, 0px) rotateY(-12deg) rotateZ(-5deg);
+  }
+  50% {
+    transform: perspective(900px) translate3d(6px, -12px, 18px) rotateY(14deg) rotateZ(5deg);
+  }
+}
+
+@keyframes heroSatelliteB {
+  0%, 100% {
+    transform: perspective(900px) translate3d(5px, -3px, 0px) rotateY(12deg) rotateZ(4deg);
+  }
+  50% {
+    transform: perspective(900px) translate3d(-7px, 10px, 16px) rotateY(-14deg) rotateZ(-5deg);
+  }
+}
+
+@keyframes heroSatelliteC {
+  0%, 100% {
+    transform: perspective(900px) translate3d(0px, -6px, 4px) rotateX(-8deg) rotateY(-10deg) rotateZ(-3deg);
+  }
+  50% {
+    transform: perspective(900px) translate3d(6px, 8px, 18px) rotateX(8deg) rotateY(12deg) rotateZ(4deg);
+  }
+}
+
+@keyframes heroSatelliteD {
+  0%, 100% {
+    transform: perspective(900px) translate3d(-5px, 6px, 0px) rotateY(10deg) rotateX(6deg) rotateZ(3deg);
+  }
+  50% {
+    transform: perspective(900px) translate3d(5px, -10px, 16px) rotateY(-12deg) rotateX(-6deg) rotateZ(-4deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-orbit-3d-0,
   .animate-orbit-3d-1,
@@ -254,7 +324,12 @@
   .animate-shadow-orbit-2,
   .animate-shadow-orbit-3,
   .animate-spin-orbit-slow,
-  .animate-sheen-3d {
+  .animate-sheen-3d,
+  .animate-hero-stage-3d,
+  .animate-hero-satellite-a,
+  .animate-hero-satellite-b,
+  .animate-hero-satellite-c,
+  .animate-hero-satellite-d {
     animation: none !important;
   }
 }

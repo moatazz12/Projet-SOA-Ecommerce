@@ -44,6 +44,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [regUsername, setRegUsername] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
+  const [regShopName, setRegShopName] = useState('');
   const [regRole, setRegRole] = useState<'ROLE_CLIENT' | 'ROLE_SELLER'>('ROLE_CLIENT');
   const [showRegPass, setShowRegPass] = useState(false);
 
@@ -81,6 +82,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       setErrorMsg("L'identifiant doit contenir au moins 3 caractères.");
       return;
     }
+    if (regRole === 'ROLE_SELLER' && regShopName.trim().length < 2) {
+      setErrorMsg('Veuillez indiquer le nom de votre boutique (2 caractères min.).');
+      return;
+    }
     if (regPassword.length < 6) {
       setErrorMsg('Le mot de passe doit contenir au moins 6 caractères.');
       return;
@@ -95,6 +100,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         email: regEmail.trim(),
         password: regPassword,
         role: regRole,
+        shopName: regRole === 'ROLE_SELLER' ? regShopName.trim() : undefined,
       },
       apiBaseUrl
     );
@@ -173,8 +179,47 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <img
                   src="/assets/3d/hero-light-3d.jpg"
                   alt="Univers e-commerce MOSAIK Market"
-                  className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                  className="animate-hero-stage-3d absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                 />
+
+                {/* Subtle rotating studio orbital rings */}
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <div className="animate-spin-orbit-slow h-72 w-72 rounded-full border border-dashed border-indigo-300/35 xl:h-96 xl:w-96" />
+                </div>
+
+                {/* Animated Multi-Category 3D Floating Satellites (Mode, Maison, Smartphones, Accessoires) */}
+                <img
+                  src="/assets/3d/prod-lamp-3d.webp"
+                  alt="Maison & Décoration"
+                  title="Maison & Décoration"
+                  className="animate-hero-satellite-a absolute left-[3%] top-[15%] z-10 h-20 w-20 object-contain drop-shadow-[0_14px_18px_rgba(15,23,42,0.16)] transition-transform duration-500 hover:scale-125 sm:h-24 sm:w-24 xl:left-[4%] xl:top-[14%] xl:h-32 xl:w-32"
+                />
+                <img
+                  src="/assets/3d/prod-bag-leather.webp"
+                  alt="Mode & Maroquinerie"
+                  title="Mode & Maroquinerie"
+                  className="animate-hero-satellite-c absolute bottom-[15%] left-[3.5%] z-10 h-20 w-20 object-contain drop-shadow-[0_14px_18px_rgba(15,23,42,0.16)] transition-transform duration-500 hover:scale-125 sm:h-24 sm:w-24 xl:bottom-[14%] xl:left-[4.5%] xl:h-32 xl:w-32"
+                />
+                <img
+                  src="/assets/3d/prod-sneaker-3d.webp"
+                  alt="Mode & Sneakers"
+                  title="Mode & Sneakers"
+                  className="animate-hero-satellite-b absolute right-[4%] top-[8%] z-10 h-20 w-20 object-contain drop-shadow-[0_14px_18px_rgba(15,23,42,0.16)] transition-transform duration-500 hover:scale-125 sm:h-24 sm:w-24 xl:right-[4.5%] xl:top-[9%] xl:h-32 xl:w-32"
+                />
+                <img
+                  src="/assets/3d/prod-phone-galaxy.webp"
+                  alt="Smartphones"
+                  title="Smartphones"
+                  className="animate-hero-satellite-d absolute bottom-[15%] right-[13%] z-10 h-16 w-16 object-contain drop-shadow-[0_14px_18px_rgba(15,23,42,0.18)] transition-transform duration-500 hover:scale-125 sm:h-20 sm:w-20 xl:bottom-[14%] xl:right-[13.5%] xl:h-24 xl:w-24"
+                />
+                <img
+                  src="/assets/3d/prod-sunglasses-3d.webp"
+                  alt="Optique & Accessoires"
+                  title="Optique & Accessoires"
+                  className="animate-hero-satellite-a absolute bottom-[27%] right-[2.5%] z-10 h-16 w-16 object-contain drop-shadow-[0_12px_16px_rgba(15,23,42,0.16)] transition-transform duration-500 hover:scale-125 sm:h-20 sm:w-20 xl:bottom-[26%] xl:right-[3%] xl:h-24 xl:w-24"
+                  style={{ animationDelay: '1.2s' }}
+                />
+
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-900/55 via-slate-900/15 to-transparent" />
                 <div className="pointer-events-none absolute inset-0 animate-sheen-3d opacity-35" />
 
@@ -185,7 +230,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
                 <div className="absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/50 bg-white/85 px-3.5 py-2 shadow-sm backdrop-blur-md">
                   <span className="text-xs font-semibold text-slate-800 xl:text-[13px]">
-                    Nouvelles collections Tech, Audio, Horlogerie, Maison & Mode
+                    Tech, Audio, Smartphones, Accessoires, Maison & Mode
                   </span>
                   <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-emerald-700 xl:text-[13px]">
                     <span className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -329,7 +374,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </div>
               ) : (
                 <div
-                  className="space-y-2.5"
+                  className={regRole === 'ROLE_SELLER' ? 'space-y-1.5' : 'space-y-2.5'}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -379,7 +424,26 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     })}
                   </div>
 
-                  <div className="grid gap-2.5 sm:grid-cols-2">
+                  {regRole === 'ROLE_SELLER' && (
+                    <div>
+                      <label className="mb-0.5 block text-xs font-semibold text-slate-700">
+                        Nom de votre boutique *
+                      </label>
+                      <div className="relative">
+                        <Store className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-sky-600" />
+                        <input
+                          type="text"
+                          autoComplete="off"
+                          value={regShopName}
+                          onChange={(e) => setRegShopName(e.target.value)}
+                          placeholder="Ex: Atelier Lumière Paris"
+                          className="w-full rounded-xl border border-sky-200 bg-sky-50/40 py-1.5 pl-8 pr-3 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid gap-2 sm:grid-cols-2">
                     <div>
                       <label className="mb-1 block text-xs font-semibold text-slate-700">
                         Nom complet

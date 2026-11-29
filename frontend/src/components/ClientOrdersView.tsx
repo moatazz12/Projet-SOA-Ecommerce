@@ -15,6 +15,7 @@ interface ClientOrdersViewProps {
   section: 'orders' | 'notifications';
   role: UserRole;
   username: string;
+  defaultSellerId?: string;
   orders: Order[];
   notifications: NotificationItem[];
   products: Product[];
@@ -27,6 +28,7 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
   section,
   role,
   username,
+  defaultSellerId,
   orders,
   notifications,
   products,
@@ -46,18 +48,27 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
   const belongsToCurrentUser = (customerId: string) =>
     customerId === `client-${username}` || customerId === username;
 
-  const scopedOrders = useMemo(
-    () => (scopeMine ? orders.filter((o) => belongsToCurrentUser(o.customerId)) : orders),
-    [orders, scopeMine, username]
-  );
+  const belongsToCurrentSeller = (productId: string | number) => {
+    if (!defaultSellerId) return true;
+    const p = productMap.get(String(productId));
+    return p?.sellerId === defaultSellerId;
+  };
 
-  const scopedNotifications = useMemo(
-    () =>
-      scopeMine
-        ? notifications.filter((n) => belongsToCurrentUser(n.customerId))
-        : notifications,
-    [notifications, scopeMine, username]
-  );
+  const scopedOrders = useMemo(() => {
+    if (role === 'SELLER') {
+      return orders.filter((o) => belongsToCurrentSeller(o.productId));
+    }
+    return scopeMine ? orders.filter((o) => belongsToCurrentUser(o.customerId)) : orders;
+  }, [orders, role, scopeMine, username, defaultSellerId, productMap]);
+
+  const scopedNotifications = useMemo(() => {
+    if (role === 'SELLER') {
+      return notifications.filter((n) => belongsToCurrentSeller(n.productId));
+    }
+    return scopeMine
+      ? notifications.filter((n) => belongsToCurrentUser(n.customerId))
+      : notifications;
+  }, [notifications, role, scopeMine, username, defaultSellerId, productMap]);
 
   const filteredOrders = scopedOrders.filter((o) => filter === 'ALL' || o.status === filter);
 

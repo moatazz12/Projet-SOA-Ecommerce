@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Loader2, PackagePlus, Save, X } from 'lucide-react';
-import type { Product, ProductPayload } from '../types/soa';
+import { Loader2, PackagePlus, Save, Store, X } from 'lucide-react';
+import { formatVendorName } from '../lib/roles';
+import type { Product, ProductPayload, UserRole } from '../types/soa';
 
 interface ProductFormModalProps {
   open: boolean;
+  role: UserRole;
   editingProduct: Product | null;
   defaultSellerId: string;
+  shopName?: string;
   submitting: boolean;
   onClose: () => void;
   onSubmit: (payload: ProductPayload, editId?: number | string) => Promise<void>;
@@ -17,12 +20,16 @@ const SUGGESTED_SELLERS = ['seller-novatech', 'seller-nordic', 'seller-kinetix',
 
 export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   open,
+  role,
   editingProduct,
   defaultSellerId,
+  shopName,
   submitting,
   onClose,
   onSubmit,
 }) => {
+  const isSellerRestricted = role === 'SELLER';
+  const activeShopLabel = formatVendorName(defaultSellerId, shopName);
   const [name, setName] = useState('');
   const [price, setPrice] = useState('349.00');
   const [stock, setStock] = useState('20');
@@ -64,12 +71,12 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       return;
     }
     setLocalError(null);
-    await onSubmit(
+      await onSubmit(
       {
         name: name.trim(),
         price: numPrice,
         stock: numStock,
-        sellerId: sellerId.trim(),
+        sellerId: isSellerRestricted ? defaultSellerId : sellerId.trim(),
         category: category.trim(),
       },
       editingProduct?.id
@@ -168,15 +175,22 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
               <div className="grid grid-cols-2 gap-3.5">
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                    Nom / ID Boutique
+                    {isSellerRestricted ? 'Votre boutique' : 'Nom / ID Boutique'}
                   </label>
-                  <input
-                    type="text"
-                    value={sellerId}
-                    onChange={(e) => setSellerId(e.target.value)}
-                    required
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
-                  />
+                  {isSellerRestricted ? (
+                    <div className="flex w-full items-center gap-2 rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2.5 text-sm font-semibold text-sky-800">
+                      <Store className="h-4 w-4 shrink-0 text-sky-600" />
+                      <span className="truncate">{activeShopLabel}</span>
+                    </div>
+                  ) : (
+                    <input
+                      type="text"
+                      value={sellerId}
+                      onChange={(e) => setSellerId(e.target.value)}
+                      required
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                    />
+                  )}
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-slate-700">
@@ -209,22 +223,24 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                     </button>
                   ))}
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {SUGGESTED_SELLERS.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => setSellerId(s)}
-                      className={`rounded-full border px-2.5 py-0.5 text-[10px] transition ${
-                        sellerId === s
-                          ? 'border-sky-500 bg-sky-50 font-semibold text-sky-700'
-                          : 'border-slate-200 bg-white text-slate-500 hover:text-slate-900'
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
+                {!isSellerRestricted && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {SUGGESTED_SELLERS.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setSellerId(s)}
+                        className={`rounded-full border px-2.5 py-0.5 text-[10px] transition ${
+                          sellerId === s
+                            ? 'border-sky-500 bg-sky-50 font-semibold text-sky-700'
+                            : 'border-slate-200 bg-white text-slate-500 hover:text-slate-900'
+                        }`}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {localError && (

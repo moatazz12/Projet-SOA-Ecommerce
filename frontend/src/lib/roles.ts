@@ -79,7 +79,23 @@ const VENDOR_DISPLAY_NAMES: Record<string, string> = {
   'seller-atelier': 'Atelier Nord',
 };
 
-export function formatVendorName(sellerId?: string): string {
+export function slugifyVendorId(shopName?: string, fallbackUsername?: string): string {
+  const raw = (shopName && shopName.trim()) || (fallbackUsername && fallbackUsername.trim()) || 'boutique';
+  const normalized = raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (!normalized) {
+    const cleanUser = (fallbackUsername || 'partenaire').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    return `seller-${cleanUser}`;
+  }
+  return normalized.startsWith('seller-') ? normalized : `seller-${normalized}`;
+}
+
+export function formatVendorName(sellerId?: string, customShopName?: string): string {
+  if (customShopName && customShopName.trim()) return customShopName.trim();
   if (!sellerId) return 'Boutique Partenaire';
   if (VENDOR_DISPLAY_NAMES[sellerId]) return VENDOR_DISPLAY_NAMES[sellerId];
   return sellerId

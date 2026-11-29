@@ -15,6 +15,7 @@ export interface AuthSession {
   username: string;
   fullName?: string;
   email?: string;
+  shopName?: string;
   role: string;
   expiresInMs: number;
   issuedAt: number;
@@ -26,6 +27,7 @@ export interface RegisterPayload {
   email: string;
   password: string;
   role: 'ROLE_CLIENT' | 'ROLE_SELLER';
+  shopName?: string;
 }
 
 export interface DecodedJwt {

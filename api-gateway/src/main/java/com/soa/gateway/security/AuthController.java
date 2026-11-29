@@ -63,7 +63,8 @@ public class AuthController {
                 request.fullName(),
                 request.email(),
                 request.password(),
-                request.role()
+                request.role(),
+                request.shopName()
         );
 
         return Mono.just(switch (outcome.status()) {
@@ -82,6 +83,9 @@ public class AuthController {
         body.put("fullName", user.fullName());
         body.put("email", user.email());
         body.put("role", user.role());
+        if (user.shopName() != null && !user.shopName().isBlank()) {
+            body.put("shopName", user.shopName());
+        }
         body.put("expiresInMs", jwtService.getExpirationMs());
         return body;
     }
@@ -99,6 +103,6 @@ public class AuthController {
     public record LoginRequest(String username, String password) {
     }
 
-    public record RegisterRequest(String username, String fullName, String email, String password, String role) {
+    public record RegisterRequest(String username, String fullName, String email, String password, String role, String shopName) {
     }
 }

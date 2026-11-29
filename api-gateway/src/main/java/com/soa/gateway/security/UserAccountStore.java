@@ -1,5 +1,6 @@
 package com.soa.gateway.security;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -56,9 +57,22 @@ public class UserAccountStore {
 
         loadFromDisk();
         boolean seeded = false;
-        seeded |= seedDefaultIfAbsent("admin", "Administrateur Plateforme", "admin@mosaik-market.com", adminPassword, "ROLE_ADMIN");
-        seeded |= seedDefaultIfAbsent("client", "Client Démo", "client@mosaik-market.com", clientPassword, "ROLE_CLIENT");
-        seeded |= seedDefaultIfAbsent("seller", "Vendeur Boutique", "seller@mosaik-market.com", sellerPassword, "ROLE_SELLER");
+        seeded |= seedDefaultIfAbsent("admin", "Administrateur Plateforme", "admin@mosaik-market.com", adminPassword, "ROLE_ADMIN", null);
+        seeded |= seedDefaultIfAbsent("client", "Client Démo", "client@mosaik-market.com", clientPassword, "ROLE_CLIENT", null);
+        seeded |= seedDefaultIfAbsent("seller", "Vendeur Boutique", "seller@mosaik-market.com", sellerPassword, "ROLE_SELLER", "NovaTech Studio");
+        StoredUser demoSeller = users.get("seller");
+        if (demoSeller != null && (demoSeller.shopName() == null || demoSeller.shopName().isBlank())) {
+            users.put("seller", new StoredUser(
+                    demoSeller.username(),
+                    demoSeller.fullName(),
+                    demoSeller.email(),
+                    demoSeller.role(),
+                    demoSeller.salt(),
+                    demoSeller.passwordHash(),
+                    "NovaTech Studio"
+            ));
+            seeded = true;
+        }
         if (seeded) {
             saveToDisk();
         }
@@ -90,6 +104,16 @@ public class UserAccountStore {
             String rawEmail,
             String rawPassword,
             String requestedRole) {
+        return register(rawUsername, rawFullName, rawEmail, rawPassword, requestedRole, null);
+    }
+
+    public RegistrationOutcome register(
+            String rawUsername,
+            String rawFullName,
+            String rawEmail,
+            String rawPassword,
+            String requestedRole,
+            String rawShopName) {
         String key = normalizeUsername(rawUsername);
         if (key.length() < 3 || !key.matches("[a-z0-9._-]+")) {
             return RegistrationOutcome.invalid("L'identifiant doit contenir au moins 3 caractères (lettres, chiffres, . _ -).");
@@ -105,10 +129,16 @@ public class UserAccountStore {
 
         String fullName = (rawFullName != null && !rawFullName.isBlank()) ? rawFullName.trim() : key;
         String email = (rawEmail != null && !rawEmail.isBlank()) ? rawEmail.trim() : key + "@mosaik-market.com";
+        String shopName = null;
+        if ("ROLE_SELLER".equals(normalizedRole)) {
+            shopName = (rawShopName != null && !rawShopName.isBlank())
+                    ? rawShopName.trim()
+                    : "Boutique " + fullName;
+        }
 
         String salt = generateSalt();
         String hash = hashPassword(rawPassword, salt);
-        StoredUser newUser = new StoredUser(key, fullName, email, normalizedRole, salt, hash);
+        StoredUser newUser = new StoredUser(key, fullName, email, normalizedRole, salt, hash, shopName);
 
         StoredUser existing = users.putIfAbsent(key, newUser);
         if (existing != null) {
@@ -124,14 +154,15 @@ public class UserAccountStore {
             String fullName,
             String email,
             String password,
-            String role) {
+            String role,
+            String shopName) {
         String key = normalizeUsername(username);
         if (users.containsKey(key)) {
             return false;
         }
         String salt = generateSalt();
         String hash = hashPassword(password, salt);
-        return users.putIfAbsent(key, new StoredUser(key, fullName, email, role, salt, hash)) == null;
+        return users.putIfAbsent(key, new StoredUser(key, fullName, email, role, salt, hash, shopName)) == null;
     }
 
     private static String normalizeUsername(String username) {
@@ -210,13 +241,15 @@ public class UserAccountStore {
         }
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record StoredUser(
             String username,
             String fullName,
             String email,
             String role,
             String salt,
-            String passwordHash) {
+            String passwordHash,
+            String shopName) {
     }
 
     public record RegistrationOutcome(Status status, StoredUser user, String errorMessage) {
