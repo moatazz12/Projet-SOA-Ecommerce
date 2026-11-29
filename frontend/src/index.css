@@ -25,12 +25,18 @@
     min-height: 100vh;
   }
 
-  h1, h2, h3, h4, .font-display {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
     font-family: 'Space Grotesk', system-ui, sans-serif;
     letter-spacing: -0.02em;
   }
 
-  code, pre, .font-mono {
+  code,
+  pre,
+  .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
 
@@ -131,10 +137,21 @@
   will-change: transform, opacity;
 }
 
+/* Show auth reassurance pills only when viewport has >= 860px height (1080p) so laptops never clip */
+.auth-tall-extras {
+  display: none;
+}
+@media (min-height: 860px) {
+  .auth-tall-extras {
+    display: block;
+  }
+}
+
 /* Show middle benefit strip in auth card only when viewport has comfortable vertical space (>= 820px) so 735px laptops never clip */
 .login-bento-strip {
   display: none;
 }
+
 @media (min-height: 820px) {
   .login-bento-strip {
     display: block;
@@ -142,102 +159,186 @@
 }
 
 @keyframes orbit3dEast {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: perspective(950px) translate3d(-7px, 2px, 0px) rotateY(-10deg) rotateX(4deg) rotateZ(-1.5deg) scale(1);
   }
+
   25% {
     transform: perspective(950px) translate3d(4px, -8px, 14px) rotateY(4deg) rotateX(-5deg) rotateZ(1deg) scale(1.03);
   }
+
   50% {
     transform: perspective(950px) translate3d(8px, -2px, 8px) rotateY(10deg) rotateX(-3deg) rotateZ(1.5deg) scale(1.02);
   }
+
   75% {
     transform: perspective(950px) translate3d(-3px, 6px, 0px) rotateY(-4deg) rotateX(5deg) rotateZ(-0.5deg) scale(1.01);
   }
 }
 
 @keyframes orbit3dWest {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: perspective(950px) translate3d(7px, -4px, 0px) rotateY(10deg) rotateX(-4deg) rotateZ(1.5deg) scale(1);
   }
+
   25% {
     transform: perspective(950px) translate3d(-5px, -8px, 14px) rotateY(-5deg) rotateX(4deg) rotateZ(-1deg) scale(1.035);
   }
+
   50% {
     transform: perspective(950px) translate3d(-8px, 3px, 6px) rotateY(-10deg) rotateX(5deg) rotateZ(-1.5deg) scale(1.01);
   }
+
   75% {
     transform: perspective(950px) translate3d(4px, 6px, 2px) rotateY(4deg) rotateX(-5deg) rotateZ(0.8deg) scale(1.02);
   }
 }
 
 @keyframes orbit3dFigure8 {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: perspective(950px) translate3d(0px, -6px, 10px) rotateY(-8deg) rotateX(4deg) rotateZ(-1deg) scale(1.015);
   }
+
   25% {
     transform: perspective(950px) translate3d(8px, 2px, 4px) rotateY(9deg) rotateX(-4deg) rotateZ(1.5deg) scale(1.03);
   }
+
   50% {
     transform: perspective(950px) translate3d(0px, 6px, 0px) rotateY(7deg) rotateX(5deg) rotateZ(1deg) scale(1);
   }
+
   75% {
     transform: perspective(950px) translate3d(-8px, -2px, 14px) rotateY(-9deg) rotateX(-5deg) rotateZ(-1.5deg) scale(1.035);
   }
 }
 
 @keyframes orbit3dDiagonal {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: perspective(950px) translate3d(-6px, -6px, 6px) rotateY(-9deg) rotateX(-5deg) rotateZ(-1.5deg) scale(1.01);
   }
+
   50% {
     transform: perspective(950px) translate3d(7px, 5px, 14px) rotateY(10deg) rotateX(5deg) rotateZ(1.8deg) scale(1.04);
   }
 }
 
 @keyframes shadowOrbitEast {
-  0%, 100% { transform: translateX(calc(-50% - 6px)) scale(0.96); opacity: 0.34; }
-  25% { transform: translateX(calc(-50% + 4px)) scale(0.8); opacity: 0.2; }
-  50% { transform: translateX(calc(-50% + 7px)) scale(0.92); opacity: 0.28; }
-  75% { transform: translateX(calc(-50% - 3px)) scale(1.02); opacity: 0.42; }
+
+  0%,
+  100% {
+    transform: translateX(calc(-50% - 6px)) scale(0.96);
+    opacity: 0.34;
+  }
+
+  25% {
+    transform: translateX(calc(-50% + 4px)) scale(0.8);
+    opacity: 0.2;
+  }
+
+  50% {
+    transform: translateX(calc(-50% + 7px)) scale(0.92);
+    opacity: 0.28;
+  }
+
+  75% {
+    transform: translateX(calc(-50% - 3px)) scale(1.02);
+    opacity: 0.42;
+  }
 }
 
 @keyframes shadowOrbitWest {
-  0%, 100% { transform: translateX(calc(-50% + 6px)) scale(0.9); opacity: 0.3; }
-  25% { transform: translateX(calc(-50% - 4px)) scale(0.78); opacity: 0.19; }
-  50% { transform: translateX(calc(-50% - 7px)) scale(0.98); opacity: 0.38; }
-  75% { transform: translateX(calc(-50% + 3px)) scale(1.02); opacity: 0.42; }
+
+  0%,
+  100% {
+    transform: translateX(calc(-50% + 6px)) scale(0.9);
+    opacity: 0.3;
+  }
+
+  25% {
+    transform: translateX(calc(-50% - 4px)) scale(0.78);
+    opacity: 0.19;
+  }
+
+  50% {
+    transform: translateX(calc(-50% - 7px)) scale(0.98);
+    opacity: 0.38;
+  }
+
+  75% {
+    transform: translateX(calc(-50% + 3px)) scale(1.02);
+    opacity: 0.42;
+  }
 }
 
 @keyframes shadowOrbitFigure8 {
-  0%, 100% { transform: translateX(-50%) scale(0.82); opacity: 0.22; }
-  25% { transform: translateX(calc(-50% + 7px)) scale(0.94); opacity: 0.32; }
-  50% { transform: translateX(-50%) scale(1.04); opacity: 0.44; }
-  75% { transform: translateX(calc(-50% - 7px)) scale(0.86); opacity: 0.24; }
+
+  0%,
+  100% {
+    transform: translateX(-50%) scale(0.82);
+    opacity: 0.22;
+  }
+
+  25% {
+    transform: translateX(calc(-50% + 7px)) scale(0.94);
+    opacity: 0.32;
+  }
+
+  50% {
+    transform: translateX(-50%) scale(1.04);
+    opacity: 0.44;
+  }
+
+  75% {
+    transform: translateX(calc(-50% - 7px)) scale(0.86);
+    opacity: 0.24;
+  }
 }
 
 @keyframes shadowOrbitDiagonal {
-  0%, 100% { transform: translateX(calc(-50% - 6px)) scale(0.84); opacity: 0.24; }
-  50% { transform: translateX(calc(-50% + 6px)) scale(1); opacity: 0.4; }
+
+  0%,
+  100% {
+    transform: translateX(calc(-50% - 6px)) scale(0.84);
+    opacity: 0.24;
+  }
+
+  50% {
+    transform: translateX(calc(-50% + 6px)) scale(1);
+    opacity: 0.4;
+  }
 }
 
 @keyframes spinOrbitSlow {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
 }
 
 @keyframes studioSheen {
-  0%, 72%, 100% {
+
+  0%,
+  72%,
+  100% {
     transform: translateX(-140%) skewX(-22deg);
     opacity: 0;
   }
+
   84% {
     opacity: 0.5;
   }
+
   96% {
     transform: translateX(220%) skewX(-22deg);
     opacity: 0;
@@ -245,6 +346,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .animate-orbit-3d-0,
   .animate-orbit-3d-1,
   .animate-orbit-3d-2,
