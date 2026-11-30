@@ -112,12 +112,12 @@ Ce script vérifie automatiquement :
 
 ### Actions à l’écran
 1. Ajouter un article au panier (noter son **stock actuel** sur la carte produit, ex. `16`).
-2. Dans `Mon Panier`, changer le moyen de paiement pour **`Carte Expirée •••• 0002`**, puis cliquer sur **`Valider & Payer`**.
+2. **Cas 4A — Carte Expirée** : dans `Mon Panier`, choisir **`Carte Expirée •••• 0002`** puis cliquer sur **`Valider & Payer`**.
    - Observer l’alerte client propre, **sans aucun jargon technique** :  
      *« Carte bancaire expirée · Aucun montant débité »*.
-3. *(Optionnel selon le timing)* Répéter avec **`Carte Plafond Atteint •••• 0009`** :  
+3. **Cas 4B — Solde / Plafond Insuffisant** : choisir **`Carte Plafond Atteint •••• 0009`** puis cliquer sur **`Valider & Payer`**.
    - Alerte propre : *« Autorisation refusée par votre banque · Aucun montant débité »*.
-4. Revenir sur le catalogue et rafraîchir : **le stock est intact** (`16` -> réservé puis immédiatement relâché par gRPC `ReleaseStock`), et dans `Mes Commandes` la tentative apparaît en **`Annulée · Remboursée`** (`COMPENSATED`).
+4. Revenir sur le catalogue et rafraîchir : **le stock est intact** (réservé puis immédiatement libéré par gRPC `ReleaseStock`), et dans `Mes Commandes` les tentatives refusées apparaissent en **`Annulée · Remboursée`** (`COMPENSATED`).
 
 ### Discours clé
 > *« Quand le service SOAP renvoie un `SoapFault` métier (`CARD_EXPIRED` ou `INSUFFICIENT_FUNDS`), Order Service déclenche automatiquement l’action compensatoire gRPC `ReleaseStock`, passe la commande en `COMPENSATED` et traduit l’erreur en message clair pour l’acheteur sans exposer de stacktrace. »*
@@ -141,8 +141,9 @@ Ce script vérifie automatiquement :
    ```
 4. Basculer sur le compte **Vendeur Boutique** (`seller` / `seller123`) via le menu profil en haut à droite :
    - Dans **`Ma Boutique`**, montrer l’isolation stricte : **5 articles uniquement** appartenant à *NovaTech Studio*.
-   - Aller dans **`Ventes & Suivi`** : le bandeau ambre signale la/les commande(s) **`En attente de validation`**.
-   - Cliquer sur **`Valider la commande`** (ou montrer la possibilité **`Refuser & Rembourser`**) : une fois `payment-service` UP, la commande passe instantanément en **`Confirmée & Payée`** (`CONFIRMED`), déclenche RabbitMQ -> MongoDB et notifie le client !
+   - Aller dans **`Ventes & Suivi`** : le bandeau ambre signale les commandes **`En attente de validation`**.
+   - **Cas 5A — Accepter une commande (`Valider la commande`)** : clique **`Valider la commande`** sur la 1ʳᵉ commande en attente (`POST /api/v1/orders/{id}/approve`) ➔ passe en **`Confirmée & Payée`** (`CONFIRMED`), déclenche RabbitMQ -> MongoDB et notifie le client !
+   - **Cas 5B — Refuser une commande en attente (`Refuser & Rembourser`)** : sur une autre commande en attente, cliquer sur **`Refuser & Rembourser`** (`POST /api/v1/orders/{id}/cancel`) ➔ libère immédiatement le stock via gRPC `ReleaseStock` et passe la commande en **`Annulée · Remboursée`** (`COMPENSATED`).
 
 ### Discours clé
 > *« Même si le conteneur `payment-service` tombe en pleine charge, la plateforme ne crashe jamais : Resilience4j isole la panne et bascule la commande en mode dégradé `202 PENDING_PAYMENT_RETRY`. Dès que le service revient, le vendeur NovaTech Studio peut valider la commande en un clic depuis son portail isolé. »*
