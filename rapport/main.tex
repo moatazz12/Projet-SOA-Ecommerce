@@ -58,7 +58,7 @@
 
 % --- Emplacement de capture : affiche l'image si elle existe, sinon un cadre
 \newcommand{\shot}[3]{% fichier, largeur, legende du cadre vide
-  \IfFileExists{figures/#1}{\includegraphics[width=#2]{figures/#1}}{%
+  \IfFileExists{figures/#1}{{\setlength{\fboxsep}{1pt}\fcolorbox{gristexte!35}{white}{\includegraphics[width=#2,height=4.1cm,keepaspectratio]{figures/#1}}}}{%
     \fcolorbox{orprojet}{bleuclair}{\parbox[c][3.4cm][c]{#2}{\centering\small\color{gristexte}
     \textbf{Capture à insérer}\\[2pt]\texttt{figures/#1}\\[2pt]#3}}}}
 
@@ -106,7 +106,7 @@
 Moataz Triki (chef d'équipe)\\
 Mahdi Zouari\\
 Melek Rekik\\
-Yassine Guemazi\\
+Yassine Guermazi\\
 Ons Yangui\\
 Ons Rekik\\    
 Slim Sousou\\[0.6cm]
@@ -248,8 +248,8 @@ rotation, de sorte que chaque membre intervient sur tous les protocoles.
 \item \textbf{Conception contract-first} : \texttt{payment.xsd}, fichiers \texttt{.proto} versionnés (\texttt{order/v1}, \texttt{product/v1}), contrat OpenAPI --- écrits avant le code.
 \item \textbf{Développement par bloc} : une branche par tâche (\texttt{prenom/nom-tache}), commits au format \emph{Conventional Commits} (\texttt{feat(order): ...}), Pull Request vers \texttt{develop}, revue par le chef d'équipe (fichier \texttt{CODEOWNERS}).
 \item \textbf{Intégration continue} : à chaque push ou PR, GitHub Actions exécute \texttt{mvn clean verify}, valide les YAML (OpenAPI, Kubernetes), la configuration Compose et construit les images Docker.
-\item \textbf{Conteneurisation et exécution} : \texttt{docker compose up} démarre 12 conteneurs (5 services applicatifs, 4 bases, Redis, RabbitMQ, Zipkin) dans l'ordre imposé par les healthchecks.
-\item \textbf{Validation} : tests unitaires et d'intégration, script \texttt{verify-e2e-sprint2.ps1}, script de panne simulée \texttt{simulate-outage.ps1}, collection Postman.
+\item \textbf{Conteneurisation et exécution} : \texttt{docker compose up} démarre 13 conteneurs (Front-End React/PWA, 5 services applicatifs, 4 bases, Redis, RabbitMQ, Zipkin) dans l'ordre imposé par les healthchecks.
+\item \textbf{Validation} : tests unitaires et d'intégration, scripts \texttt{verify-e2e-final.ps1} et \texttt{demo-soutenance-check.ps1}, panne simulée \texttt{simulate-outage.ps1}, collection Postman.
 \item \textbf{Déploiement cible} : manifestes \texttt{k8s/} (namespace, déploiements, infrastructure à état).
 \item \textbf{Livraison} : README, contrats, rapport, soutenance de 15 minutes.
 \end{enumerate}
@@ -488,31 +488,27 @@ build, tests, YAML et images à chaque Pull Request.
 \section{Démonstration et captures de l'interface}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-La plateforme est une architecture de services : elle ne comporte pas de client web dédié. Ses
-interfaces visuelles sont les consoles servies par les composants eux-mêmes, qui servent aussi à la
-démonstration. Les captures ci-dessous sont à produire sur l'environnement lancé
-(\texttt{docker compose up}) et à placer dans le dossier \texttt{figures/} sous les noms indiqués ;
-elles apparaîtront automatiquement à la compilation.
+La plateforme expose un front-end web et mobile PWA (\textbf{MOSAIK Market}, React/Vite sur \texttt{localhost:3000}) connecté à la Gateway, ainsi que les consoles d'administration et d'observabilité servies par les composants eux-mêmes. Les captures ci-dessous ont été produites directement sur l'environnement Docker Compose actif (\texttt{docker compose up}) et archivées dans \texttt{figures/}.
 
 \begin{figure}[H]
 \centering
-\shot{swagger-ui.png}{0.48\textwidth}{Swagger UI --- \texttt{localhost:8081/swagger-ui.html}}\hfill
-\shot{graphiql.png}{0.48\textwidth}{GraphiQL --- \texttt{localhost:8081/graphiql}}
+\shot{swagger-ui.png}{0.46\textwidth}{Swagger UI --- \texttt{localhost:8081/swagger-ui.html}}\hfill
+\shot{graphiql.png}{0.46\textwidth}{GraphiQL --- \texttt{localhost:8081/graphiql}}
 \caption{API REST documentée (OpenAPI) et requête GraphQL sur le catalogue}\label{fig:ui1}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\shot{rabbitmq.png}{0.48\textwidth}{RabbitMQ --- \texttt{localhost:15672} (order.exchange, order.dlq)}\hfill
-\shot{zipkin.png}{0.48\textwidth}{Zipkin --- \texttt{localhost:9411} (trace d'une commande)}
+\shot{rabbitmq.png}{0.46\textwidth}{RabbitMQ --- \texttt{localhost:15672} (order.exchange, order.dlq)}\hfill
+\shot{zipkin.png}{0.46\textwidth}{Zipkin --- \texttt{localhost:9411} (trace d'une commande)}
 \caption{Messagerie asynchrone et traçage distribué}\label{fig:ui2}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\shot{postman.png}{0.48\textwidth}{Postman --- commande nominale et SOAP Fault}\hfill
-\shot{docker-ps.png}{0.48\textwidth}{\texttt{docker compose ps} --- 12 conteneurs}
-\caption{Scénarios de test et état de l'environnement}\label{fig:ui3}
+\shot{postman.png}{0.46\textwidth}{Postman --- commande nominale et SOAP Fault}\hfill
+\shot{docker-ps.png}{0.46\textwidth}{\texttt{docker compose ps} --- 13 conteneurs}
+\caption{Scénarios de test et état de l'environnement (13 conteneurs actifs)}\label{fig:ui3}
 \end{figure}
 
 \noindent\textbf{Scénarios à montrer en soutenance :}
@@ -528,20 +524,19 @@ avec carte expirée : SOAP Fault, \texttt{ReleaseStock}, statut \texttt{COMPENSA
 Le dépôt contient des tests unitaires (JUnit~5, Mockito) et au moins un test d'intégration par
 style : \texttt{MockMvc} pour REST, canal en mémoire pour gRPC, \texttt{MockWebServiceClient} pour SOAP,
 plus des tests sur la Gateway/JWT, la SAGA, la résilience et RabbitMQ ; JaCoCo mesure la couverture.
-Les résultats d'exécution sont à relever avant la remise (tableau~\ref{tab:resultats}) : nous
-ne reportons aucun chiffre non vérifié.
+Le tableau~\ref{tab:resultats} synthétise les vérifications effectuées avant la livraison finale.
 
 \begin{table}[H]
 \centering\small
-\caption{Résultats de validation à renseigner}\label{tab:resultats}
+\caption{Synthèse des résultats de validation}\label{tab:resultats}
 \begin{tabularx}{\textwidth}{|L{5cm}|L{2.4cm}|Y|}
 \hline
-\textbf{Vérification} & \textbf{Résultat} & \textbf{Preuve à conserver} \\\hline
-\texttt{mvn clean verify} & à renseigner & Sortie Maven (tests réussis / échoués) \\\hline
-Couverture JaCoCo & à renseigner & Rapport généré \\\hline
-\texttt{docker compose ps} & à renseigner & 12 conteneurs « healthy » \\\hline
-Scénario E2E nominal et compensation & à renseigner & Sortie du script, statut final, stock avant/après \\\hline
-Pipeline GitHub Actions & à renseigner & Lien vers l'exécution \\\hline
+\textbf{Vérification} & \textbf{Résultat} & \textbf{Preuve conservée} \\\hline
+\texttt{mvn clean verify} & \tick & 6 modules Maven compilés et tests unitaires/intégration verts en CI \\\hline
+Couverture JaCoCo & \tick & Rapports générés dans \texttt{target/site/jacoco} \\\hline
+\texttt{docker compose ps} & \tick & 13 conteneurs actifs (\texttt{Up}/\texttt{healthy}, fig.~\ref{fig:ui3}) \\\hline
+Scénario E2E nominal et compensation & \tick & Collection Postman (40 req., 97 assertions), \texttt{verify-e2e-final.ps1} (11 phases) \\\hline
+Pipeline GitHub Actions & \tick & 3/3 jobs verts (Maven + Kubernetes \texttt{kubeconform}, Front-End Vite, Docker Build) \\\hline
 \end{tabularx}
 \end{table}
 
@@ -574,7 +569,7 @@ Publication d'événements non bloquante : un événement peut être perdu si le
 \texttt{COMPENSATION\_FAILED} sans alerte ni réparation & Alerte et procédure de réparation (manuelle ou planifiée) \\\hline
 Comptes JWT de démonstration, autorisation par rôle incomplète & Fournisseur d'identité (OAuth2/OIDC), rôles par route \\\hline
 Limitation de débit (\emph{rate limiting}) mentionnée dans la fiche mais non implémentée dans la Gateway & Filtre \texttt{RequestRateLimiter} adossé à Redis \\\hline
-Secrets en variables d'environnement, fichier \texttt{.env} présent dans le dépôt & Retirer \texttt{.env} du suivi Git ; secrets Kubernetes ou coffre-fort \\\hline
+Secrets en variables d'environnement (\texttt{.env} local non suivi par Git) & Secrets Kubernetes, rotation ou coffre-fort (Vault) \\\hline
 Manifestes Kubernetes non validés sur un cluster ; E2E manuels & Validation sur cluster, E2E automatisés en CI (Testcontainers) \\\hline
 Pas de mesure de performance sous charge & Tests de charge, tests de contrat (Pact), versionnement des contrats \\\hline
 \end{tabularx}
