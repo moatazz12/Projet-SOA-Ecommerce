@@ -16,6 +16,7 @@ export interface ModernSelectProps {
   placeholder?: string;
   fullWidth?: boolean;
   openUp?: boolean;
+  alignRight?: boolean;
   className?: string;
 }
 
@@ -27,6 +28,7 @@ export const ModernSelect: React.FC<ModernSelectProps> = ({
   placeholder = 'Sélectionner...',
   fullWidth = false,
   openUp = false,
+  alignRight = false,
   className = '',
 }) => {
   const [open, setOpen] = useState(false);
@@ -87,7 +89,9 @@ export const ModernSelect: React.FC<ModernSelectProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: openUp ? 6 : -6, scale: 0.97 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
-            className={`absolute left-0 z-50 max-h-64 w-full min-w-[230px] overflow-y-auto rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-elevated backdrop-blur-xl ${
+            className={`absolute z-50 max-h-64 w-full min-w-[185px] overflow-y-auto rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-elevated backdrop-blur-xl ${
+              alignRight ? 'right-0' : 'left-0'
+            } ${
               openUp ? 'bottom-full mb-2' : 'top-full mt-2'
             }`}
           >

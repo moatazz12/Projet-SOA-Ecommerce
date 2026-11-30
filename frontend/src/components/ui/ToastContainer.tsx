@@ -46,7 +46,7 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({
   onPause,
 }) => {
   return (
-    <div className="pointer-events-none fixed bottom-5 left-5 z-[60] flex w-full max-w-md flex-col gap-3 px-4 sm:px-0">
+    <div className="pointer-events-none fixed bottom-20 left-3 right-3 z-[60] flex flex-col gap-3 sm:bottom-5 sm:left-5 sm:right-auto sm:w-full sm:max-w-md">
       <AnimatePresence mode="popLayout">
         {toasts.map((toast) => {
           const t = TONE_MAP[toast.tone];

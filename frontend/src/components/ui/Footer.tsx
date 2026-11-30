@@ -167,7 +167,7 @@ export const Footer: React.FC<FooterProps> = ({
   ];
 
   return (
-    <footer className="relative mt-auto border-t border-slate-200/90 bg-white/95 backdrop-blur-md">
+    <footer className="relative mt-auto border-t border-slate-200/90 bg-white/95 pb-20 backdrop-blur-md md:pb-0">
       {/* Subtle top indigo-to-sky hairline gradient */}
       <div className="pointer-events-none h-[2px] w-full bg-gradient-to-r from-indigo-500/80 via-sky-400/80 to-indigo-500/80" />
 

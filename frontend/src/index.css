@@ -39,7 +39,17 @@
   select:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
+    touch-action: manipulation;
   }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @layer utilities {

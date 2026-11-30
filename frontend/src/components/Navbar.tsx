@@ -35,23 +35,23 @@ interface NavbarProps {
 
 const ROLE_NAV_ITEMS: Record<
   UserRole,
-  Array<{ id: ActiveTab; label: string; icon: React.ComponentType<{ className?: string }> }>
+  Array<{ id: ActiveTab; label: string; shortLabel: string; icon: React.ComponentType<{ className?: string }> }>
 > = {
   CLIENT: [
-    { id: 'store', label: 'Boutique', icon: Store },
-    { id: 'orders', label: 'Mes Commandes', icon: PackageCheck },
-    { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'store', label: 'Boutique', shortLabel: 'Boutique', icon: Store },
+    { id: 'orders', label: 'Mes Commandes', shortLabel: 'Commandes', icon: PackageCheck },
+    { id: 'notifications', label: 'Notifications', shortLabel: 'Alertes', icon: Bell },
   ],
   SELLER: [
-    { id: 'seller-studio', label: 'Ma Boutique', icon: ShoppingBag },
-    { id: 'store', label: 'Catalogue Global', icon: Store },
-    { id: 'orders', label: 'Ventes & Suivi', icon: PackageCheck },
+    { id: 'seller-studio', label: 'Ma Boutique', shortLabel: 'Boutique', icon: ShoppingBag },
+    { id: 'store', label: 'Catalogue Global', shortLabel: 'Catalogue', icon: Store },
+    { id: 'orders', label: 'Ventes & Suivi', shortLabel: 'Ventes', icon: PackageCheck },
   ],
   ADMIN: [
-    { id: 'observability', label: 'Supervision', icon: Activity },
-    { id: 'store', label: 'Catalogue', icon: Store },
-    { id: 'saga', label: 'Tunnel SAGA', icon: Workflow },
-    { id: 'security', label: 'Sécurité JWT', icon: ShieldCheck },
+    { id: 'observability', label: 'Supervision', shortLabel: 'Monitor', icon: Activity },
+    { id: 'store', label: 'Catalogue', shortLabel: 'Catalogue', icon: Store },
+    { id: 'saga', label: 'Tunnel SAGA', shortLabel: 'SAGA', icon: Workflow },
+    { id: 'security', label: 'Sécurité JWT', shortLabel: 'Sécurité', icon: ShieldCheck },
   ],
 };
 
@@ -113,8 +113,9 @@ export const Navbar: React.FC<NavbarProps> = ({
       : 'from-emerald-600 to-teal-600';
 
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/90 backdrop-blur-xl">
-      <div className="flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10 xl:px-12">
+      <div className="flex w-full items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-10 xl:px-12">
         {/* Brand */}
         <button onClick={() => onTabChange(navItems[0].id)}>
           <BrandLogo
@@ -128,8 +129,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           />
         </button>
 
-        {/* Center Navigation Pills */}
-        <nav className="flex items-center gap-1 rounded-full border border-slate-200/90 bg-slate-100/80 p-1">
+        {/* Center Navigation Pills (Desktop/Tablet >= md) */}
+        <nav className="hidden items-center gap-1 rounded-full border border-slate-200/90 bg-slate-100/80 p-1 md:flex">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -356,5 +357,52 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
     </header>
+
+    {/* Native-like Fixed Bottom Navigation Bar on Mobile (< md) */}
+    <nav
+      aria-label="Navigation mobile"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 px-2 pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-8px_rgba(15,23,42,0.1)] backdrop-blur-xl md:hidden"
+    >
+      <div className="mx-auto flex max-w-md items-center justify-around gap-1">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onTabChange(item.id)}
+              className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-semibold transition ${
+                active
+                  ? 'bg-indigo-50 text-indigo-700'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <Icon className={`h-5 w-5 ${active ? 'text-indigo-600' : 'text-slate-500'}`} />
+              <span className="truncate">{item.shortLabel}</span>
+            </button>
+          );
+        })}
+
+        {(userRole === 'CLIENT' || activeTab === 'store') && (
+          <button
+            type="button"
+            onClick={onOpenCart}
+            className="relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-semibold text-slate-600 transition hover:text-indigo-700"
+          >
+            <div className="relative">
+              <ShoppingCart className="h-5 w-5 text-indigo-600" />
+              {cartCount > 0 && (
+                <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-indigo-600 px-1 font-mono text-[10px] font-bold text-white">
+                  {cartCount}
+                </span>
+              )}
+            </div>
+            <span>Panier</span>
+          </button>
+        )}
+      </div>
+    </nav>
+    </>
   );
 };

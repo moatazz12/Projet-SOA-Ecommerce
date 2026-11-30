@@ -57,7 +57,9 @@ export const App: React.FC = () => {
   const [savingProduct, setSavingProduct] = useState(false);
   const [seedingCatalog, setSeedingCatalog] = useState(false);
 
-  const [catalogMode, setCatalogMode] = useState<CatalogProtocolMode>('REST');
+  const [catalogMode, setCatalogMode] = useState<CatalogProtocolMode>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 768 ? 'GraphQL' : 'REST'
+  );
   const [gqlFields, setGqlFields] = useState<GraphQLProductField[]>([
     'id',
     'name',
@@ -536,7 +538,7 @@ export const App: React.FC = () => {
       />
 
       {/* Full-Width Edge-to-Edge Main Container */}
-      <main className="w-full flex-1 px-4 pt-6 pb-10 sm:px-6 lg:px-10 xl:px-14">
+      <main className="w-full flex-1 px-4 pt-5 pb-24 sm:px-6 sm:pt-6 md:pb-10 lg:px-10 xl:px-14">
         {activeTab === 'store' && (
           <HeroBanner
             role={userRole}

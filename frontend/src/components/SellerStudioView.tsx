@@ -190,8 +190,79 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
             </button>
           </div>
         ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+        <>
+          {/* Mobile Touch Cards (< md) */}
+          <div className="grid gap-3 md:hidden">
+            {filtered.map((p) => {
+              const stockVal = p.stock ?? 0;
+              return (
+                <div
+                  key={`m-${String(p.id)}`}
+                  className="rounded-2xl border border-slate-200 bg-slate-50/50 p-3.5"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="w-16 shrink-0 overflow-hidden rounded-xl">
+                      <ProductArtwork3D category={p.category} name={p.name} compact />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="font-display text-sm font-bold leading-snug text-slate-900">
+                          {p.name}
+                        </p>
+                        <span className="shrink-0 font-display text-sm font-bold text-slate-900">
+                          {typeof p.price === 'number' ? `${p.price.toFixed(2)} €` : '—'}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                          {p.category}
+                        </span>
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${
+                            stockVal === 0
+                              ? 'border-rose-200 bg-rose-50 text-rose-700'
+                              : stockVal <= 5
+                              ? 'border-amber-200 bg-amber-50 text-amber-700'
+                              : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                          }`}
+                        >
+                          {stockVal} en stock
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex items-center justify-end gap-1.5 border-t border-slate-200/80 pt-2.5">
+                    <button
+                      onClick={() => void handleRestock(p)}
+                      disabled={restockingId === p.id}
+                      className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>{restockingId === p.id ? '...' : '+5 Stock'}</span>
+                    </button>
+                    <button
+                      onClick={() => onEditClick(p)}
+                      className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
+                      title="Modifier"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      onClick={() => onDeleteClick(p)}
+                      className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
+                      title="Supprimer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table (>= md) */}
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
                 <th className="py-3 pr-4">Article</th>
@@ -275,6 +346,7 @@ export const SellerStudioView: React.FC<SellerStudioViewProps> = ({
             </tbody>
           </table>
         </div>
+        </>
         )}
       </div>
     </div>

@@ -465,9 +465,9 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       </div>
 
       {/* Multi-Vendor Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-1 flex-wrap items-center gap-2.5">
-          <div className="relative min-w-[230px] flex-1 sm:max-w-sm">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 flex-1 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="relative w-full sm:min-w-[230px] sm:max-w-sm sm:flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
@@ -478,7 +478,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
             />
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
             {categories.map((cat) => (
               <button
                 key={cat}
@@ -495,11 +495,13 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5">
           <ModernSelect
+            fullWidth
             value={selectedSeller}
             onChange={setSelectedSeller}
             icon={<Store className="h-4 w-4 text-indigo-600" />}
+            className="sm:w-auto sm:min-w-[190px]"
             options={sellers.map((s) => ({
               value: s,
               label: s === 'ALL' ? 'Toutes les boutiques' : formatVendorName(s),
@@ -507,9 +509,12 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           />
 
           <ModernSelect
+            fullWidth
+            alignRight
             value={sortBy}
             onChange={(v) => setSortBy(v as 'featured' | 'price_asc' | 'price_desc' | 'stock_desc')}
             icon={<ArrowUpDown className="h-4 w-4 text-indigo-600" />}
+            className="sm:w-auto sm:min-w-[175px]"
             options={[
               { value: 'featured', label: 'Tri : Pertinence' },
               { value: 'price_asc', label: 'Prix croissant' },

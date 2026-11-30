@@ -34,28 +34,28 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       : 'Administration Catalogue · Protocoles REST & GraphQL';
 
   return (
-    <section className="surface-card relative mb-8 overflow-hidden rounded-3xl p-6 sm:p-8 lg:p-10">
+    <section className="surface-card relative mb-6 overflow-hidden rounded-3xl p-5 sm:mb-8 sm:p-8 lg:p-10">
       <div className="grid-backdrop-light pointer-events-none absolute inset-0 opacity-70" />
       <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-indigo-500/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 right-12 h-72 w-72 rounded-full bg-sky-500/10 blur-3xl" />
 
-      <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+      <div className="relative z-10 grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
+        <div className="min-w-0 lg:col-span-7">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/90 px-3.5 py-1 text-sm font-semibold text-indigo-700"
+            className="mb-3 inline-flex max-w-full items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-xs font-semibold text-indigo-700 sm:mb-4 sm:px-3.5 sm:text-sm"
           >
-            <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
-            <span>{badgeText}</span>
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
+            <span className="truncate">{badgeText}</span>
           </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.05 }}
-            className="font-display text-3xl font-bold leading-[1.08] tracking-tight text-slate-900 sm:text-4xl xl:text-[46px]"
+            className="font-display text-2xl font-bold leading-[1.12] tracking-tight text-slate-900 sm:text-4xl xl:text-[46px]"
           >
             {role === 'ADMIN' ? (
               <>
@@ -162,9 +162,31 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               </div>
             </div>
           </motion.div>
+
+          {/* Compact Mobile KPI Strip */}
+          <div className="mt-5 grid grid-cols-3 gap-2 border-t border-slate-200/80 pt-4 lg:hidden">
+            <div className="rounded-xl bg-slate-50/90 px-3 py-2 text-center">
+              <p className="font-display text-lg font-bold text-slate-900">
+                <AnimatedNumber value={productsCount} />
+              </p>
+              <p className="text-[11px] font-semibold text-slate-500">Articles</p>
+            </div>
+            <div className="rounded-xl bg-indigo-50/70 px-3 py-2 text-center">
+              <p className="font-display text-lg font-bold text-indigo-600">
+                <AnimatedNumber value={sellersCount} />
+              </p>
+              <p className="text-[11px] font-semibold text-indigo-700/80">Boutiques</p>
+            </div>
+            <div className="rounded-xl bg-emerald-50/70 px-3 py-2 text-center">
+              <p className="font-display text-lg font-bold text-emerald-600">
+                <AnimatedNumber value={ordersCount} />
+              </p>
+              <p className="text-[11px] font-semibold text-emerald-700/80">Commandes</p>
+            </div>
+          </div>
         </div>
 
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <Tilt3DCard maxTilt={6} glowColor="rgba(79, 70, 229, 0.16)">
             <HeroShowcase3D compact label="Coups de cœur · MOSAIK" />
           </Tilt3DCard>

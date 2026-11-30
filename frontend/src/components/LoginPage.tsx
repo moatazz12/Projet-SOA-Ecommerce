@@ -128,7 +128,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       <div className="grid-backdrop-light pointer-events-none absolute inset-0 opacity-75" />
 
       {/* Full-Width Compact Top Bar */}
-      <header className="relative z-20 flex w-full shrink-0 items-center justify-between px-6 py-2.5 lg:px-10 xl:px-14 xl:py-3.5">
+      <header className="relative z-20 flex w-full shrink-0 items-center justify-between px-4 py-2.5 sm:px-6 lg:px-10 xl:px-14 xl:py-3.5">
         <BrandLogo subtitle="Marketplace Multi-Vendeurs" />
 
         <div className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
@@ -148,7 +148,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       </header>
 
       {/* Main Edge-to-Edge Split Layout (Full-Viewport Fit & Horizontal Alignment) */}
-      <main className="relative z-10 grid w-full min-h-0 flex-1 items-stretch gap-5 px-6 py-2 lg:grid-cols-12 lg:gap-7 lg:px-10 xl:px-14 xl:py-3">
+      <main className="relative z-10 grid w-full min-h-0 flex-1 items-stretch gap-5 px-4 py-2 sm:px-6 lg:grid-cols-12 lg:gap-7 lg:px-10 xl:px-14 xl:py-3">
         {/* Left Showcase */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
@@ -158,11 +158,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         >
           <div className="space-y-2.5 xl:space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-xs font-semibold text-indigo-700 xl:text-sm">
-              <Sparkles className="h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
               <span>Votre destination shopping & boutiques créateurs</span>
             </div>
 
-            <h1 className="font-display text-3xl font-bold leading-[1.12] tracking-tight text-slate-900 sm:text-4xl xl:text-[48px]">
+            <h1 className="font-display text-[26px] font-bold leading-[1.12] tracking-tight text-slate-900 sm:text-4xl xl:text-[48px]">
               Découvrez, achetez et vendez sur
               <br />
               <span className="whitespace-nowrap text-gradient-brand">MOSAIK Market.</span>
@@ -173,9 +173,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             </p>
           </div>
 
-          <div className="relative min-h-0 flex-1">
-            <Tilt3DCard className="flex h-full min-h-0 flex-col" maxTilt={5} glowColor="rgba(79, 70, 229, 0.16)">
-              <div className="group relative h-full w-full overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-elevated">
+          <div className="relative min-h-[240px] flex-1 sm:min-h-[290px] lg:min-h-0">
+            <Tilt3DCard className="flex h-full min-h-[240px] flex-col sm:min-h-[290px] lg:min-h-0" maxTilt={5} glowColor="rgba(79, 70, 229, 0.16)">
+              <div className="group relative h-full min-h-[240px] w-full overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-elevated sm:min-h-[290px] lg:min-h-0">
                 <img
                   src="/assets/3d/hero-light-3d.jpg"
                   alt="Univers e-commerce MOSAIK Market"
@@ -184,7 +184,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
                 {/* Subtle rotating studio orbital rings */}
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="animate-spin-orbit-slow h-72 w-72 rounded-full border border-dashed border-indigo-300/35 xl:h-96 xl:w-96" />
+                  <div className="animate-spin-orbit-slow h-44 w-44 rounded-full border border-dashed border-indigo-300/35 sm:h-72 sm:w-72 xl:h-96 xl:w-96" />
                 </div>
 
                 {/* Animated Multi-Category 3D Floating Satellites (Mode, Maison, Smartphones, Accessoires) */}
@@ -192,31 +192,31 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   src="/assets/3d/prod-lamp-3d.webp"
                   alt="Maison & Décoration"
                   title="Maison & Décoration"
-                  className="animate-hero-satellite-a absolute left-[3%] top-[15%] z-10 h-20 w-20 object-contain drop-shadow-[0_14px_18px_rgba(15,23,42,0.16)] transition-transform duration-500 hover:scale-125 sm:h-24 sm:w-24 xl:left-[4%] xl:top-[14%] xl:h-32 xl:w-32"
+                  className="animate-hero-satellite-a absolute left-[3%] top-[16%] z-10 h-14 w-14 object-contain drop-shadow-[0_14px_18px_rgba(15,23,42,0.16)] transition-transform duration-500 hover:scale-125 sm:h-24 sm:w-24 xl:left-[4%] xl:top-[14%] xl:h-32 xl:w-32"
                 />
                 <img
                   src="/assets/3d/prod-bag-leather.webp"
                   alt="Mode & Maroquinerie"
                   title="Mode & Maroquinerie"
-                  className="animate-hero-satellite-c absolute bottom-[15%] left-[3.5%] z-10 h-20 w-20 object-contain drop-shadow-[0_14px_18px_rgba(15,23,42,0.16)] transition-transform duration-500 hover:scale-125 sm:h-24 sm:w-24 xl:bottom-[14%] xl:left-[4.5%] xl:h-32 xl:w-32"
+                  className="animate-hero-satellite-c absolute bottom-[18%] left-[3.5%] z-10 h-14 w-14 object-contain drop-shadow-[0_14px_18px_rgba(15,23,42,0.16)] transition-transform duration-500 hover:scale-125 sm:bottom-[15%] sm:h-24 sm:w-24 xl:bottom-[14%] xl:left-[4.5%] xl:h-32 xl:w-32"
                 />
                 <img
                   src="/assets/3d/prod-sneaker-3d.webp"
                   alt="Mode & Sneakers"
                   title="Mode & Sneakers"
-                  className="animate-hero-satellite-b absolute right-[4%] top-[8%] z-10 h-20 w-20 object-contain drop-shadow-[0_14px_18px_rgba(15,23,42,0.16)] transition-transform duration-500 hover:scale-125 sm:h-24 sm:w-24 xl:right-[4.5%] xl:top-[9%] xl:h-32 xl:w-32"
+                  className="animate-hero-satellite-b absolute right-[3.5%] top-[10%] z-10 h-14 w-14 object-contain drop-shadow-[0_14px_18px_rgba(15,23,42,0.16)] transition-transform duration-500 hover:scale-125 sm:right-[4%] sm:top-[8%] sm:h-24 sm:w-24 xl:right-[4.5%] xl:top-[9%] xl:h-32 xl:w-32"
                 />
                 <img
                   src="/assets/3d/prod-phone-galaxy.webp"
                   alt="Smartphones"
                   title="Smartphones"
-                  className="animate-hero-satellite-d absolute bottom-[15%] right-[13%] z-10 h-16 w-16 object-contain drop-shadow-[0_14px_18px_rgba(15,23,42,0.18)] transition-transform duration-500 hover:scale-125 sm:h-20 sm:w-20 xl:bottom-[14%] xl:right-[13.5%] xl:h-24 xl:w-24"
+                  className="animate-hero-satellite-d absolute bottom-[19%] right-[13%] z-10 h-11 w-11 object-contain drop-shadow-[0_14px_18px_rgba(15,23,42,0.18)] transition-transform duration-500 hover:scale-125 sm:bottom-[15%] sm:h-20 sm:w-20 xl:bottom-[14%] xl:right-[13.5%] xl:h-24 xl:w-24"
                 />
                 <img
                   src="/assets/3d/prod-sunglasses-3d.webp"
                   alt="Optique & Accessoires"
                   title="Optique & Accessoires"
-                  className="animate-hero-satellite-a absolute bottom-[27%] right-[2.5%] z-10 h-16 w-16 object-contain drop-shadow-[0_12px_16px_rgba(15,23,42,0.16)] transition-transform duration-500 hover:scale-125 sm:h-20 sm:w-20 xl:bottom-[26%] xl:right-[3%] xl:h-24 xl:w-24"
+                  className="animate-hero-satellite-a absolute bottom-[29%] right-[2.5%] z-10 h-11 w-11 object-contain drop-shadow-[0_12px_16px_rgba(15,23,42,0.16)] transition-transform duration-500 hover:scale-125 sm:bottom-[27%] sm:h-20 sm:w-20 xl:bottom-[26%] xl:right-[3%] xl:h-24 xl:w-24"
                   style={{ animationDelay: '1.2s' }}
                 />
 
@@ -228,13 +228,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <span>Marketplace Multi-Vendeurs · MOSAIK</span>
                 </div>
 
-                <div className="absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/50 bg-white/85 px-3.5 py-2 shadow-sm backdrop-blur-md">
-                  <span className="text-xs font-semibold text-slate-800 xl:text-[13px]">
+                <div className="absolute inset-x-2.5 bottom-2.5 z-10 flex items-center justify-between gap-2 rounded-xl border border-white/50 bg-white/85 px-3 py-1.5 shadow-sm backdrop-blur-md sm:inset-x-3 sm:bottom-3 sm:rounded-2xl sm:px-3.5 sm:py-2">
+                  <span className="truncate text-[11px] font-semibold text-slate-800 sm:text-xs xl:text-[13px]">
                     Tech, Audio, Smartphones, Accessoires, Maison & Mode
                   </span>
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-emerald-700 xl:text-[13px]">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold text-emerald-700 sm:text-xs xl:text-[13px]">
                     <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                    Stocks synchronisés
+                    <span className="hidden sm:inline">Stocks synchronisés</span>
+                    <span className="sm:hidden">En direct</span>
                   </span>
                 </div>
               </div>

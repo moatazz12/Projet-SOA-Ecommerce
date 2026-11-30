@@ -384,7 +384,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
 
             {items.length > 0 && (
-              <div className="border-t border-slate-200 bg-slate-50/80 px-6 py-5">
+              <div className="border-t border-slate-200 bg-slate-50/80 px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-5">
                 <div className="mb-4">
                   <label className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-700">
                     <CreditCard className="h-4 w-4 text-indigo-600" />
