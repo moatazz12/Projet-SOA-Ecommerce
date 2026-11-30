@@ -258,4 +258,68 @@ class OrderSagaServiceTest {
         assertEquals("Stock insuffisant", ex.getStatus().getDescription());
         verifyNoInteractions(orderRepository, resilientPaymentGateway, orderEventPublisher);
     }
+
+    @Test
+    @DisplayName("Annulation & remboursement : restitue le stock gRPC et passe la commande en COMPENSATED")
+    void cancelAndRefundOrderReleasesStockAndMarksCompensated() {
+        Order order = new Order();
+        order.setId(601L);
+        order.setCustomerId("client-1");
+        order.setProductId("7");
+        order.setQuantity(2);
+        order.setTotalAmount(new BigDecimal("498.00"));
+        order.setStatus(OrderSagaService.STATUS_CONFIRMED);
+
+        when(productStockGrpcClient.releaseStock("7", 2)).thenReturn(
+                StockResponse.newBuilder().setSuccess(true).setRemainingStock(22).build());
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Order refunded = sagaService.cancelAndRefundOrder(order);
+
+        assertEquals(OrderSagaService.STATUS_COMPENSATED, refunded.getStatus());
+        verify(productStockGrpcClient).releaseStock("7", 2);
+        verify(orderRepository).save(order);
+    }
+
+    @Test
+    @DisplayName("Annulation sur commande déjà COMPENSATED : rejette avec IllegalStateException")
+    void cancelAndRefundOrderThrowsWhenAlreadyCompensated() {
+        Order order = new Order();
+        order.setId(602L);
+        order.setStatus(OrderSagaService.STATUS_COMPENSATED);
+
+        assertThrows(IllegalStateException.class, () -> sagaService.cancelAndRefundOrder(order));
+        verifyNoInteractions(productStockGrpcClient, orderRepository);
+    }
+
+    @Test
+    @DisplayName("Validation vendeur d'une commande en attente : passe en CONFIRMED et publie OrderPaidEvent")
+    void approvePendingOrderConfirmsAndPublishesOrderPaidEvent() {
+        Order pending = new Order();
+        pending.setId(603L);
+        pending.setCustomerId("client-1");
+        pending.setProductId("4");
+        pending.setQuantity(1);
+        pending.setTotalAmount(new BigDecimal("649.00"));
+        pending.setStatus(OrderSagaService.STATUS_PENDING_PAYMENT_RETRY);
+
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Order confirmed = sagaService.approvePendingOrder(pending);
+
+        assertEquals(OrderSagaService.STATUS_CONFIRMED, confirmed.getStatus());
+        verify(orderEventPublisher).publishOrderPaid(any(OrderPaidEvent.class));
+        verify(orderRepository, times(2)).save(pending);
+    }
+
+    @Test
+    @DisplayName("Validation vendeur sur commande déjà CONFIRMED : rejette avec IllegalStateException")
+    void approvePendingOrderThrowsWhenAlreadyConfirmed() {
+        Order order = new Order();
+        order.setId(604L);
+        order.setStatus(OrderSagaService.STATUS_CONFIRMED);
+
+        assertThrows(IllegalStateException.class, () -> sagaService.approvePendingOrder(order));
+        verifyNoInteractions(orderRepository, orderEventPublisher);
+    }
 }

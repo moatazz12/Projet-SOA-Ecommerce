@@ -1,7 +1,6 @@
 package com.soa.gateway.security;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,67 +14,95 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Contrôleur WebFlux d'authentification délivrant des jetons JWT HMAC-SHA256.
+ * Contrôleur WebFlux d'authentification et d'inscription délivrant des jetons JWT HMAC-SHA256.
  */
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
 
     private final JwtService jwtService;
-    private final Map<String, DemoUser> demoUsers;
+    private final UserAccountStore userAccountStore;
 
     @Autowired
-    public AuthController(
-            JwtService jwtService,
-            @Value("${auth.demo.admin-password:${AUTH_ADMIN_PASSWORD:admin123}}") String adminPassword,
-            @Value("${auth.demo.client-password:${AUTH_CLIENT_PASSWORD:client123}}") String clientPassword,
-            @Value("${auth.demo.seller-password:${AUTH_SELLER_PASSWORD:seller123}}") String sellerPassword) {
+    public AuthController(JwtService jwtService, UserAccountStore userAccountStore) {
         this.jwtService = jwtService;
-        this.demoUsers = Map.of(
-                "admin", new DemoUser("admin", adminPassword, "ROLE_ADMIN"),
-                "client", new DemoUser("client", clientPassword, "ROLE_CLIENT"),
-                "seller", new DemoUser("seller", sellerPassword, "ROLE_SELLER")
-        );
+        this.userAccountStore = userAccountStore;
     }
 
     public AuthController(JwtService jwtService) {
-        this(jwtService, "admin123", "client123", "seller123");
+        this(jwtService, new UserAccountStore("admin123", "client123", "seller123"));
     }
 
     @PostMapping("/login")
     public Mono<ResponseEntity<Map<String, Object>>> login(@RequestBody(required = false) LoginRequest request) {
         if (request == null || request.username() == null || request.password() == null) {
-            return Mono.just(unauthorizedResponse("Identifiants manquants"));
+            return Mono.just(errorResponse(HttpStatus.UNAUTHORIZED, "Identifiants manquants", "/api/v1/auth/login"));
         }
 
-        DemoUser user = demoUsers.get(request.username().trim());
-        if (user == null || !user.password().equals(request.password())) {
-            return Mono.just(unauthorizedResponse("Nom d'utilisateur ou mot de passe invalide"));
+        return Mono.just(userAccountStore.authenticate(request.username(), request.password())
+                .map(user -> ResponseEntity.ok(buildAuthPayload(user)))
+                .orElseGet(() -> errorResponse(
+                        HttpStatus.UNAUTHORIZED,
+                        "Nom d'utilisateur ou mot de passe invalide",
+                        "/api/v1/auth/login"
+                )));
+    }
+
+    @PostMapping("/register")
+    public Mono<ResponseEntity<Map<String, Object>>> register(@RequestBody(required = false) RegisterRequest request) {
+        if (request == null || request.username() == null || request.password() == null) {
+            return Mono.just(errorResponse(
+                    HttpStatus.BAD_REQUEST,
+                    "Identifiant et mot de passe obligatoires",
+                    "/api/v1/auth/register"
+            ));
         }
 
+        UserAccountStore.RegistrationOutcome outcome = userAccountStore.register(
+                request.username(),
+                request.fullName(),
+                request.email(),
+                request.password(),
+                request.role(),
+                request.shopName()
+        );
+
+        return Mono.just(switch (outcome.status()) {
+            case CREATED -> ResponseEntity.status(HttpStatus.CREATED).body(buildAuthPayload(outcome.user()));
+            case CONFLICT -> errorResponse(HttpStatus.CONFLICT, outcome.errorMessage(), "/api/v1/auth/register");
+            case INVALID -> errorResponse(HttpStatus.BAD_REQUEST, outcome.errorMessage(), "/api/v1/auth/register");
+        });
+    }
+
+    private Map<String, Object> buildAuthPayload(UserAccountStore.StoredUser user) {
         String token = jwtService.generateToken(user.username(), user.role());
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("token", token);
         body.put("tokenType", "Bearer");
         body.put("username", user.username());
+        body.put("fullName", user.fullName());
+        body.put("email", user.email());
         body.put("role", user.role());
+        if (user.shopName() != null && !user.shopName().isBlank()) {
+            body.put("shopName", user.shopName());
+        }
         body.put("expiresInMs", jwtService.getExpirationMs());
-        return Mono.just(ResponseEntity.ok(body));
+        return body;
     }
 
-    private ResponseEntity<Map<String, Object>> unauthorizedResponse(String message) {
+    private ResponseEntity<Map<String, Object>> errorResponse(HttpStatus status, String message, String path) {
         Map<String, Object> error = new LinkedHashMap<>();
         error.put("timestamp", Instant.now().toString());
-        error.put("status", HttpStatus.UNAUTHORIZED.value());
-        error.put("error", HttpStatus.UNAUTHORIZED.getReasonPhrase());
+        error.put("status", status.value());
+        error.put("error", status.getReasonPhrase());
         error.put("message", message);
-        error.put("path", "/api/v1/auth/login");
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+        error.put("path", path);
+        return ResponseEntity.status(status).body(error);
     }
 
     public record LoginRequest(String username, String password) {
     }
 
-    private record DemoUser(String username, String password, String role) {
+    public record RegisterRequest(String username, String fullName, String email, String password, String role, String shopName) {
     }
 }

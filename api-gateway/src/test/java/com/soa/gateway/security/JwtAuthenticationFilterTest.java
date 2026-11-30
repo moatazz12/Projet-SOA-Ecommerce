@@ -213,6 +213,33 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
+    void optionsPreflightRequests_onProtectedRoutes_withoutToken_shouldPassThrough() {
+        String[] protectedPaths = {
+                "/api/v1/orders",
+                "/api/v1/orders/resilience/status",
+                "/api/v1/notifications",
+                "/api/v1/products"
+        };
+
+        for (String path : protectedPaths) {
+            MockServerWebExchange exchange = MockServerWebExchange.from(
+                    MockServerHttpRequest.options(path)
+                            .header(HttpHeaders.ORIGIN, "http://localhost:3000")
+                            .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
+                            .build());
+            AtomicReference<ServerWebExchange> forwarded = new AtomicReference<>();
+
+            filter.filter(exchange, ex -> {
+                forwarded.set(ex);
+                return Mono.empty();
+            }).block();
+
+            assertNotNull(forwarded.get(), "Requête OPTIONS preflight devrait passer sans 401 : " + path);
+            assertNull(exchange.getResponse().getStatusCode());
+        }
+    }
+
+    @Test
     void disabledJwt_shouldPassThroughEvenOnProtectedRoute() {
         jwtProperties.setEnabled(false);
         MockServerWebExchange exchange = MockServerWebExchange.from(
