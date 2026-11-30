@@ -1,5 +1,6 @@
 server:
   port: ${NOTIFICATION_SERVICE_PORT:8083}
+  forward-headers-strategy: framework
 
 spring:
   application:
@@ -7,11 +8,21 @@ spring:
   data:
     mongodb:
       uri: mongodb://${NOTIFICATION_DB_HOST:localhost}:${NOTIFICATION_DB_PORT:27017}/${NOTIFICATION_DB_NAME:notifications_db}
+      auto-index-creation: true
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USER:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        observation-enabled: true
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+          multiplier: 2.0
 
 management:
   endpoints:
@@ -21,3 +32,13 @@ management:
   endpoint:
     health:
       show-details: always
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_URL:http://localhost:9411}/api/v2/spans
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"

@@ -1,0 +1,590 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2.3cm,right=2.3cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.07}
+\usepackage{fancyhdr}
+\usepackage{longtable}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{12pt}{5pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes,fit,calc}
+\usepackage{listings}
+
+\definecolor{bleunuit}{HTML}{142B4A}
+\definecolor{bleuclair}{HTML}{EAF1F8}
+\definecolor{orprojet}{HTML}{C49A45}
+\definecolor{gristexte}{HTML}{465365}
+\definecolor{vert}{HTML}{2E7D4F}
+\definecolor{rouge}{HTML}{B3402F}
+
+\hypersetup{colorlinks=true,linkcolor=bleunuit,urlcolor=blue!60!black,
+  pdftitle={Plateforme E-Commerce Multi-Vendeurs -- Rapport SOA 2026},
+  pdfauthor={Equipe projet SOA 2026}}
+
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+  showstringspaces=false,columns=fullflexible,backgroundcolor=\color{bleuclair!50}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{5pt}
+
+\titleformat{\section}{\Large\bfseries\color{bleunuit}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{bleunuit}}{\thesubsection}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Projet SOA 2026}
+\fancyhead[R]{\small Plateforme E-Commerce Multi-Vendeurs}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+
+% --- Emplacement de capture : affiche l'image si elle existe, sinon un cadre
+\newcommand{\shot}[3]{% fichier, largeur, legende du cadre vide
+  \IfFileExists{figures/#1}{{\setlength{\fboxsep}{1pt}\fcolorbox{gristexte!35}{white}{\includegraphics[width=#2,height=4.1cm,keepaspectratio]{figures/#1}}}}{%
+    \fcolorbox{orprojet}{bleuclair}{\parbox[c][3.4cm][c]{#2}{\centering\small\color{gristexte}
+    \textbf{Capture à insérer}\\[2pt]\texttt{figures/#1}\\[2pt]#3}}}}
+
+\newcommand{\tick}{\textcolor{vert}{\textbf{OK}}}
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PAGE DE GARDE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[bleunuit] (current page.north west) rectangle ([xshift=0.55cm]current page.south west);
+  \fill[orprojet] ([xshift=0.55cm]current page.north west) rectangle ([xshift=0.72cm]current page.south west);
+  \fill[bleuclair] ([xshift=-1.1cm,yshift=-1.1cm]current page.north east) circle (1.45cm);
+  \fill[orprojet] ([xshift=-1.1cm,yshift=-1.1cm]current page.north east) circle (0.32cm);
+\end{tikzpicture}
+
+% Logo IIT positionné en haut à droite sous les cercles décoratifs
+\begin{flushright}
+  \vspace*{-0.6cm}
+  \includegraphics[width=2.5cm]{iit.jpg}
+\end{flushright}
+
+\vspace*{0.4cm}
+\begin{center}
+{\large\color{bleunuit}\textsc{Mini-projet d'Architecture SOA et Services Web}\par}
+\vspace{0.2cm}
+{\normalsize\color{gristexte}Année universitaire 2025--2026\par}
+\vspace{1.4cm}
+{\color{orprojet}\rule{0.72\textwidth}{1.2pt}}\\[0.6cm]
+{\Huge\bfseries\color{bleunuit}Plateforme E-Commerce\\[0.2cm]Multi-Vendeurs\par}
+\vspace{0.5cm}
+{\Large\color{gristexte}Microservices polyglottes, orchestration SAGA\\et résilience cloud-native\par}
+\vspace{0.5cm}
+{\color{orprojet}\rule{0.42\textwidth}{1.2pt}}\\[0.9cm]
+\colorbox{bleuclair}{\parbox{0.76\textwidth}{\centering\vspace{0.3cm}
+{\large\bfseries\color{bleunuit}Rapport technique}\\[0.1cm]
+{\color{gristexte}REST \textbullet{} GraphQL \textbullet{} gRPC \textbullet{} SOAP \textbullet{} RabbitMQ}\vspace{0.3cm}}}
+\end{center}
+\vfill
+\begin{center}
+{\large\bfseries\color{bleunuit}Équipe du projet}\\[0.3cm]
+Moataz Triki (chef d'équipe)\\
+Mahdi Zouari\\
+Melek Rekik\\
+Yassine Guermazi\\
+Ons Yangui\\
+Ons Rekik\\    
+Slim Sousou\\[0.6cm]
+\textbf{\color{bleunuit}Encadrante :} Dr. Ing. Ghada Feki\\[0.3cm]
+\textbf{\color{bleunuit}Dépôt Git :}\\[0.25cm]
+\IfFileExists{qr.png}{\includegraphics[width=2.3cm]{qr.png}}{}
+\end{center}
+
+\end{titlepage}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% RESUME + SOMMAIRE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pagenumbering{roman}
+\section*{Résumé}
+\setlength{\parindent}{1cm}  % taille du retrait (la "tabulation")
+
+\indent Ce projet consiste à concevoir et réaliser une plateforme
+e-commerce multi-vendeurs fondée sur une architecture de microservices (Java~17, Spring Boot~3.3).
+Dans une application monolithique, le catalogue, le stock, les commandes, les paiements et les
+notifications partagent la même base et le même cycle de déploiement : une panne du paiement peut
+alors paralyser tout le site. Nous avons donc réparti ces responsabilités entre cinq composants
+autonomes --- API Gateway, Product Service, Order Service, Payment Service et Notification Service
+--- dont chacun possède son propre stockage (PostgreSQL, MySQL, MongoDB, avec Redis pour le cache).
+La difficulté centrale est de valider une commande qui traverse plusieurs services et plusieurs bases,
+sans transaction globale, tout en traitant correctement les pannes.
+
+\medskip
+\indent Chaque échange utilise le protocole le mieux adapté,
+et chaque choix est justifié dans le rapport. Le catalogue est exposé aux clients web et mobiles en
+\textbf{REST} (OpenAPI, versionnement \texttt{/api/v1}) et en \textbf{GraphQL}, qui permet de ne
+récupérer que les champs utiles. L'Order Service et le Product Service dialoguent en \textbf{gRPC}
+(contrat Protobuf, deadline, statuts précis) pour réserver ou libérer le stock, et un RPC de
+streaming serveur permet de suivre l'état d'une commande en direct ; gRPC repose sur HTTP/2, adapté
+à notre réseau Docker interne stable. Le paiement est exposé en \textbf{SOAP}, selon une approche
+contract-first (XSD puis WSDL) avec des SOAP Faults typées, afin de simuler l'interopérabilité avec
+un système bancaire hérité. Enfin, \textbf{RabbitMQ} (AMQP) transmet l'événement de commande payée
+au Notification Service, sans ralentir l'achat, avec une Dead Letter Queue pour les messages en
+échec ; ce courtier a été préféré à Kafka ou Pulsar, surdimensionnés pour des notifications.
+
+\medskip
+\indent La création d'une commande est pilotée par une
+\textbf{SAGA orchestrée} dans l'Order Service : réservation du stock (gRPC), enregistrement de la
+commande, paiement (SOAP), publication de l'événement, puis confirmation. Si le paiement est rejeté
+pour une raison métier (carte expirée, fonds insuffisants), une action de compensation libère le stock
+et la commande passe à l'état \texttt{COMPENSATED}. L'appel de paiement est protégé par
+\textbf{Resilience4j} (circuit breaker, retry avec backoff exponentiel, méthode de repli) : une panne
+technique place la commande en \texttt{PENDING\_PAYMENT\_RETRY}, tandis que les erreurs métier ne
+sont pas rejouées. Le rapport distingue clairement cette orchestration \emph{applicative} (SAGA) de
+l'orchestration \emph{d'infrastructure} assurée par Docker.
+
+\medskip
+\indent L'ensemble démarre avec \texttt{docker compose up}
+(Dockerfiles multi-stage, réseau dédié, volumes, healthchecks, ordre de démarrage) et s'accompagne de
+manifestes Kubernetes. La passerelle authentifie les requêtes par JWT ; Actuator et Zipkin assurent la
+supervision et le traçage distribué ; la configuration est externalisée par variables d'environnement.
+Le projet a été conduit en cinq sprints, avec un workflow Git par branches et Pull Requests, des tests
+unitaires et d'intégration, et un pipeline GitHub Actions. Le rapport présente aussi les difficultés
+rencontrées, les limites actuelles (Outbox, reprise des paiements différés, sécurité de production) et
+les pistes d'amélioration.
+
+\bigskip
+\noindent\textbf{Mots-clés :} SOA, microservices, REST, GraphQL, gRPC, SOAP, RabbitMQ, SAGA,
+Docker, résilience.
+
+\clearpage
+\renewcommand{\contentsname}{Sommaire}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Problème traité}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Contexte et problématique}
+Une plateforme de vente en ligne doit gérer des domaines qui évoluent à des rythmes différents :
+catalogue, stock, commandes, paiements, notifications. Dans un monolithe, ces domaines
+partagent la même base et le même cycle de déploiement ; une panne du paiement peut alors
+bloquer tout le site. Nous avons donc découpé le domaine en services autonomes, chacun avec
+son stockage et son contrat d'interface.
+
+La difficulté centrale est la suivante : \emph{comment valider une commande qui touche plusieurs
+services et plusieurs bases de données, sans transaction ACID globale (2PC), tout en traitant
+proprement les pannes ?} S'y ajoutent des questions secondaires : choisir un protocole adapté à
+chaque échange, découpler les notifications du parcours d'achat, sécuriser les accès, rendre le
+système observable et le déployer de façon reproductible.
+
+\subsection{Objectifs et conformité à l'énoncé}
+Le tableau~\ref{tab:conformite} rapproche les exigences du mini-projet de ce qui a été réalisé.
+
+\begin{table}[H]
+\center.ing\small
+\caption{Exigences de l'énoncé et réalisation}\label{tab:conformite}
+\begin{tabularx}{\textwidth}{|L{4.1cm}|Y|}
+\hline
+\textbf{Exigence} & \textbf{Réalisation dans le projet} \\\hline
+$\geq$ 3 services métier, 1 gateway & Product, Order, Payment, Notification + Spring Cloud Gateway \\\hline
+Service REST (OpenAPI, \texttt{/api/v1}) & Product Service : CRUD, \texttt{@RestControllerAdvice}, Swagger UI, contrat \texttt{product-openapi.yaml} \\\hline
+Service gRPC (unaire + streaming) & Order Service : \texttt{CreateOrder}/\texttt{GetOrder}, \texttt{StreamOrderStatus} ; deadline de 3~s côté client \\\hline
+Service SOAP (contract-first, Fault) & Payment Service : \texttt{payment.xsd} puis WSDL, opérations \texttt{processPayment} et \texttt{refundPayment}, SOAP Faults typées \\\hline
+$\geq$ 2 appels inter-services, 2 protocoles & Order $\rightarrow$ Product (gRPC) et Order $\rightarrow$ Payment (SOAP via \texttt{WebServiceTemplate}) \\\hline
+Docker, Compose, healthchecks & Un Dockerfile multi-stage par service ; Compose avec réseau \texttt{soa-network}, volumes, healthchecks, \texttt{depends\_on} \\\hline
+Résilience & Resilience4j : circuit breaker, retry exponentiel, repli \texttt{PENDING\_PAYMENT\_RETRY} \\\hline
+Bonus & RabbitMQ (+DLQ), JWT, traçage Zipkin, Kubernetes, GitHub Actions \\\hline
+\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Cycle de vie du projet}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Le projet a suivi une démarche agile en cinq sprints, du cadrage (17 octobre) à la soutenance.
+Chaque sprint est découpé en quatre blocs (trois binômes et un développeur seul) attribués en
+rotation, de sorte que chaque membre intervient sur tous les protocoles.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  sp/.style={draw=bleunuit,rounded corners=4pt,fill=bleuclair,align=center,text width=3.05cm,minimum height=2.5cm,font=\scriptsize,inner sep=4pt},
+  hd/.style={font=\scriptsize\bfseries,text=white,fill=bleunuit,rounded corners=3pt,minimum width=3.05cm,minimum height=0.55cm},
+  ar/.style={-{Stealth[length=2mm]},thick,draw=orprojet!80!black}]
+\node[sp] (s0) at (0,0) {Fondation\\Walking skeleton,\\contrats, Docker\\Compose, CI};
+\node[sp,right=0.35cm of s0] (s1) {Métier de base\\Entités, DTO, CRUD\\REST + OpenAPI,\\Gateway, Redis};
+\node[sp,right=0.35cm of s1] (s2) {Inter-services\\gRPC, SOAP + Fault,\\RabbitMQ, GraphQL,\\SAGA + compensation};
+\node[sp,right=0.35cm of s2] (s3) {Robustesse\\Resilience4j, JWT,\\tests, Actuator,\\Zipkin, DLQ};
+\node[sp,right=0.35cm of s3] (s4) {Livraison\\Postman, K8s,\\rapport, démo,\\soutenance};
+\foreach \i/\t in {0/{Sprint 0 -- 17/10 au 08/11},1/{Sprint 1 -- 09/11 au 22/11},2/{Sprint 2 -- 23/11 au 29/11},3/{Sprint 3 -- 30/11 au 13/12},4/{Sprint 4 -- 14/12 $\rightarrow$}}
+  \node[hd,above=0.08cm of s\i] {\t};
+\foreach \a/\b in {0/1,1/2,2/3,3/4} \draw[ar] (s\a) -- (s\b);
+\end{tikzpicture}}
+\caption{Les cinq sprints du projet et leurs livrables principaux}\label{fig:sprints}
+\end{figure}
+
+\subsection{Du besoin au déploiement : les phases}
+\begin{enumerate}
+\item \textbf{Cadrage} : choix du sujet, fiche d'une page (services, styles, justification), schéma d'architecture.
+\item \textbf{Conception contract-first} : \texttt{payment.xsd}, fichiers \texttt{.proto} versionnés (\texttt{order/v1}, \texttt{product/v1}), contrat OpenAPI --- écrits avant le code.
+\item \textbf{Développement par bloc} : une branche par tâche (\texttt{prenom/nom-tache}), commits au format \emph{Conventional Commits} (\texttt{feat(order): ...}), Pull Request vers \texttt{develop}, revue par le chef d'équipe (fichier \texttt{CODEOWNERS}).
+\item \textbf{Intégration continue} : à chaque push ou PR, GitHub Actions exécute \texttt{mvn clean verify}, valide les YAML (OpenAPI, Kubernetes), la configuration Compose et construit les images Docker.
+\item \textbf{Conteneurisation et exécution} : \texttt{docker compose up} démarre 13 conteneurs (Front-End React/PWA, 5 services applicatifs, 4 bases, Redis, RabbitMQ, Zipkin) dans l'ordre imposé par les healthchecks.
+\item \textbf{Validation} : tests unitaires et d'intégration, scripts \texttt{verify-e2e-final.ps1} et \texttt{demo-soutenance-check.ps1}, panne simulée \texttt{simulate-outage.ps1}, collection Postman.
+\item \textbf{Déploiement cible} : manifestes \texttt{k8s/} (namespace, déploiements, infrastructure à état).
+\item \textbf{Livraison} : README, contrats, rapport, soutenance de 15 minutes.
+\end{enumerate}
+Les branches \texttt{main} (versions stables) et \texttt{develop} (intégration) structurent le flux ;
+le dépôt compte plus de 130 commits répartis sur les branches de chaque binôme.
+
+\subsection{Cycle de vie d'une commande}
+Au sein de l'application, une commande suit une machine à états pilotée par l'orchestrateur
+(figure~\ref{fig:etats}). Ces états sont aussi émis en continu par le RPC \texttt{StreamOrderStatus}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  st/.style={draw=bleunuit,rounded corners=4pt,fill=bleuclair,align=center,font=\scriptsize,minimum height=0.8cm,minimum width=3.9cm},
+  ok/.style={st,fill=vert!15,draw=vert},
+  ko/.style={st,fill=rouge!12,draw=rouge},
+  ar/.style={-{Stealth[length=2mm]},thick,draw=bleunuit},
+  lb/.style={font=\tiny,fill=white,inner sep=1.5pt}]
+\node[st] (p) at (0,0) {PENDING};
+\node[st] (r) at (5.4,0) {STOCK\_RESERVED};
+\node[st] (pa) at (10.8,0) {PAID};
+\node[ok] (c) at (16.2,0) {CONFIRMED};
+\node[st] (rt) at (1.9,-2.3) {PENDING\_PAYMENT\_RETRY};
+\node[ko] (cp) at (10.8,-2.3) {COMPENSATED};
+\node[ko] (cf) at (16.2,-2.3) {COMPENSATION\_FAILED};
+\draw[ar] (p) -- node[lb,above]{gRPC} (r);
+\draw[ar] (r) -- node[lb,above]{SOAP OK} (pa);
+\draw[ar] (pa) -- node[lb,above]{AMQP} (c);
+\draw[ar] ([xshift=-0.9cm]r.south) |- node[lb,pos=0.25,left]{panne technique (repli)} (rt.east);
+\draw[ar] ([xshift=0.9cm]r.south) |- node[lb,pos=0.25,right]{SOAP Fault métier} (cp.west);
+\draw[ar] (cp) -- node[lb,above]{release KO} (cf);
+\end{tikzpicture}}
+\caption{Machine à états d'une commande (vert : succès, rouge : échec métier)}\label{fig:etats}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Choix d'architecture et justification des protocoles}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Découpage en services}
+Le découpage suit les ressources métier (produit, commande, paiement, notification). Chaque service possède sa base : aucune requête SQL ne traverse une frontière de service, et la cohérence globale repose sur la SAGA (section~\ref{sec:saga}).
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  layer/.style={rounded corners=6pt,draw=gristexte!40,fill=#1,line width=0.6pt},
+  ltitle/.style={font=\scriptsize\bfseries\color{gristexte},anchor=north west},
+  cli/.style={draw=gristexte,rounded corners=4pt,fill=white,align=center,text width=9cm,minimum height=0.8cm,font=\small},
+  gw/.style={draw=bleunuit,rounded corners=5pt,fill=bleunuit,text=white,align=center,text width=11cm,minimum height=1cm,font=\small},
+  app/.style={draw=bleunuit,rounded corners=4pt,fill=bleuclair,align=center,text width=3.7cm,minimum height=1.7cm,font=\scriptsize},
+  db/.style={draw=orprojet!80!black,rounded corners=4pt,fill=orprojet!20,align=center,text width=3.7cm,minimum height=0.65cm,font=\scriptsize\bfseries},
+  bus/.style={draw=orprojet!80!black,rounded corners=4pt,fill=orprojet!20,align=center,text width=10.2cm,minimum height=0.95cm,font=\small},
+  obs/.style={draw=gristexte,rounded corners=4pt,fill=white,align=center,text width=3.7cm,minimum height=0.95cm,font=\scriptsize},
+  lk/.style={-{Stealth[length=2.3mm]},thick,draw=bleunuit},
+  as/.style={-{Stealth[length=2.3mm]},thick,dashed,draw=orprojet!80!black},
+  lb/.style={font=\scriptsize\bfseries,fill=white,inner sep=1.5pt}]
+
+% --- Couches (arrière-plan)
+\draw[layer=bleuclair!35] (-2.4,-1.45) rectangle (17.4,3.45);
+\draw[layer=orprojet!10]  (-2.4,-5.5) rectangle (17.4,-2.55);
+\node[ltitle] at (-2.25,3.35) {COUCHE SERVICES MÉTIER \,(une base de données par service)};
+\node[ltitle] at (-2.25,-2.65) {COUCHE INFRASTRUCTURE TRANSVERSE};
+
+% --- Entrée
+\node[cli] (cl) at (7.5,9.0) {\textbf{Clients} : web, mobile, partenaires\\HTTPS / JSON};
+\node[gw]  (g)  at (7.5,6.9) {\textbf{API Gateway} :8080\\Routage dynamique \textbullet{} filtre JWT \textbullet{} point d'entrée unique};
+\draw[lk] (cl.south) -- node[lb,right]{REST / GraphQL} (g.north);
+
+% --- Services + base propre
+\node[app] (pr) at (0,1.2)  {\textbf{Product Service}\\REST / GraphQL :8081\\gRPC stock :9091};
+\node[app] (or) at (5,1.2)  {\textbf{Order Service}\\REST :8084 \textbullet{} gRPC :9090\\Orchestrateur SAGA};
+\node[app] (pa) at (10,1.2) {\textbf{Payment Service}\\SOAP / WSDL :8082\\Contract-first};
+\node[app] (no) at (15,1.2) {\textbf{Notification Service}\\REST :8083\\Consommateur AMQP};
+\node[db,below=0pt of pr] {PostgreSQL + Redis};
+\node[db,below=0pt of or] {PostgreSQL};
+\node[db,below=0pt of pa] {MySQL};
+\node[db,below=0pt of no] {MongoDB};
+
+% --- Passerelle vers les services (bus de distribution)
+\coordinate (b) at (7.5,5.0);
+\draw (g.south) -- (b);
+\draw[lk] (b) -| (pr.north);
+\draw[lk] (b) -| (or.north);
+\draw[lk] (b) -| (pa.north);
+\draw[lk] (b) -| (no.north);
+
+% --- Appels synchrones entre services
+\draw[lk] (or.west) -- node[lb,above]{gRPC} (pr.east);
+\draw[lk] (or.east) -- node[lb,above]{SOAP} (pa.west);
+
+% --- Infrastructure : broker et traçage
+\node[bus] (rb) at (10,-3.95) {\textbf{RabbitMQ} --- \texttt{order.exchange} \textbullet{} \texttt{order.dlq}};
+\node[obs] (zk) at (0,-3.95)  {\textbf{Zipkin} :9411\\traces distribuées};
+\draw[as] (or.south |- 0,-0.1) -- node[lb,left]{AMQP} (or.south |- rb.north);
+\draw[as] (no.south |- rb.north) -- node[lb,right]{order.paid} (no.south |- 0,-0.1);
+\end{tikzpicture}}
+\caption{Architecture en couches : appels synchrones (trait plein) et événements asynchrones (pointillés)}\label{fig:archi}
+\end{figure}
+
+\subsection{Justification de chaque protocole}
+\textbf{REST (Product, Gateway).} Il est destiné aux clients web et mobiles : ressources et URI
+cohérentes (\texttt{/api/v1/products}), verbes et codes HTTP justes, validation Jakarta, erreurs
+centralisées, contrat OpenAPI. C'est le style le plus répandu côté client, d'où son choix à la
+frontière du système.
+
+\textbf{GraphQL (Product).} Il complète REST pour les écrans qui n'ont besoin que de certains
+champs : le client choisit les attributs et évite le \emph{sur-chargement} de données. Il est
+exposé sur \texttt{/graphql}, avec la console GraphiQL pour l'exploration.
+
+\textbf{gRPC (Order $\leftrightarrow$ Product).} Échange \emph{interne} où la latence compte : contrat
+Protobuf typé, messages binaires compacts, codes de statut précis (\texttt{NOT\_FOUND},
+\texttt{FAILED\_PRECONDITION}, \texttt{DEADLINE\_EXCEEDED}) et streaming serveur pour suivre une
+commande en direct. Une \emph{deadline} de 3 secondes borne chaque appel.
+
+\textbf{SOAP (Payment).} Le paiement simule un système bancaire hérité avec lequel
+l'interopérabilité passe par un contrat formel : XSD écrit d'abord, WSDL généré, et SOAP Faults
+typées (carte expirée, fonds insuffisants, montant invalide\ldots) que l'orchestrateur sait
+interpréter.
+
+\textbf{AMQP / RabbitMQ (Order $\rightarrow$ Notification).} Une notification ne doit ni ralentir ni
+faire échouer l'achat : l'événement \texttt{order.paid} est publié sur \texttt{order.exchange} et
+consommé plus tard par le Notification Service, avec une \emph{Dead Letter Queue}
+(\texttt{order.dlq}) pour les messages en échec.
+
+\subsubsection*{Pourquoi gRPC sur HTTP/2 et pas sur HTTP/3 ?}
+La spécification officielle de gRPC repose sur HTTP/2, qui apporte déjà le multiplexage (plusieurs
+appels sur une connexion), la compression des en-têtes et le \emph{server streaming} utilisé par
+\texttt{StreamOrderStatus}. HTTP/3 (QUIC, au-dessus d'UDP) vise surtout les clients mobiles sur
+réseau instable. Or nos échanges ont lieu dans le réseau Docker interne \texttt{soa-network}, stable ;
+HTTP/2 y est mature, rapide et pris en charge nativement par \texttt{grpc-java} avec Spring Boot~3,
+alors que HTTP/3 ne l'est pas par défaut.
+
+\subsubsection*{Pourquoi RabbitMQ et pas Kafka ou Apache Pulsar ?}
+RabbitMQ est un courtier de messages (AMQP) fait pour du routage léger : exchanges, accusés de
+réception par message, files d'attente et Dead Letter Queues natives, le tout dans un seul
+conteneur léger. Cela correspond à nos événements métier (« commande payée $\rightarrow$ envoyer une
+notification »). Kafka et Pulsar sont conçus pour le \emph{streaming} à très grand volume
+(journaux, télémétrie, analytique) avec une infrastructure plus lourde (cluster, partitions,
+stockage) : les employer pour de simples notifications serait du sur-dimensionnement.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Comparaison des styles d'intégration utilisés}\label{tab:protocoles}
+\begin{tabularx}{\textwidth}{|L{2.0cm}|Y|Y|Y|Y|}
+\hline
+ & \textbf{REST / GraphQL} & \textbf{gRPC} & \textbf{SOAP} & \textbf{AMQP} \\\hline
+Format & JSON & Protobuf (binaire) & XML & Message (JSON) \\\hline
+Contrat & OpenAPI / schéma GraphQL & \texttt{.proto} & XSD + WSDL & Exchange, clés de routage \\\hline
+Transport & HTTP/1.1 & HTTP/2 & HTTP & TCP (AMQP 0-9-1) \\\hline
+Usage ici & Catalogue, clients & Stock, suivi streaming & Paiement & Notifications \\\hline
+Atout & Simple, universel & Rapide, typé, streaming & Contrat strict, Faults & Découplage temporel \\\hline
+Limite & Contrat moins strict & Hors navigateur sans proxy & Verbeux & Livraison à traiter (outbox) \\\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Persistance polyglotte}
+Product : PostgreSQL (données relationnelles) et Redis (cache-aside sur les lectures) ; Order :
+PostgreSQL ; Payment : MySQL (transactions) ; Notification : MongoDB (documents d'audit sans
+schéma rigide). Le choix suit la nature des données, et surtout garantit l'autonomie de chaque service.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{SAGA et Docker : deux « orchestrations » différentes}\label{sec:saga}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Le mot « orchestration » désigne ici deux choses distinctes : la SAGA coordonne une
+opération \emph{métier} répartie sur plusieurs services, tandis que Docker (Compose)
+orchestre des \emph{conteneurs}. Le tableau~\ref{tab:sagadocker} les distingue.
+
+\begin{longtable}{|L{2.6cm}|L{6.2cm}|L{6.2cm}|}
+\caption{Différences entre la SAGA et Docker / Docker Compose}\label{tab:sagadocker}\\
+\hline
+\textbf{Critère} & \textbf{SAGA (Order Service)} & \textbf{Docker / Docker Compose} \\\hline
+\endfirsthead
+\hline
+\endhead
+\hline
+\endfoot
+\endlastfoot
+Définition & Enchaînement de transactions locales, chacune avec une action de compensation & Emballage des services en images et lancement des conteneurs qui les exécutent \\\hline
+Niveau & Application (logique métier) & Infrastructure (système et réseau) \\\hline
+Problème résolu & Cohérence d'une commande répartie sur plusieurs bases, sans transaction globale (2PC) & Reproductibilité, isolation, démarrage et liaison des services \\\hline
+Qui pilote & \texttt{OrderSagaService} (orchestrateur applicatif) & Moteur Docker et \texttt{docker-compose.yml} \\\hline
+Moment d'action & À l'exécution, à chaque commande & Au build et au déploiement \\\hline
+Connaissance du métier & Connaît les étapes : stock, paiement, notification & Aucune : ne voit que des processus et des ports \\\hline
+Gestion de l'échec & Compensation (\texttt{ReleaseStock}), états \texttt{COMPENSATED} ou \texttt{COMPENSATION\_FAILED} & Healthchecks, \texttt{depends\_on}, redémarrage du conteneur \\\hline
+Panne du paiement & Repli \texttt{PENDING\_PAYMENT\_RETRY} ou compensation du stock & Détecte un conteneur défaillant, sans annuler la commande en cours \\\hline
+Protocoles concernés & gRPC (stock), SOAP (paiement), AMQP (événement) & Réseau \texttt{soa-network}, DNS de Compose, volumes \\\hline
+Artefacts dans le projet & \texttt{OrderSagaService}, contrats \texttt{.proto} et XSD & \texttt{Dockerfile} multi-stage, \texttt{docker-compose.yml}, \texttt{k8s/} \\\hline
+Limite & L'Order Service devient un point de coordination & Des conteneurs sains ne garantissent pas la cohérence des données \\\hline
+\end{longtable}
+
+Les deux sont complémentaires et non interchangeables : Docker garantit que les services
+tournent et communiquent, la SAGA garantit que le résultat métier reste cohérent quand l'un
+d'eux échoue.
+
+\paragraph{Orchestration ou chorégraphie.} Une SAGA peut être \emph{chorégraphiée} (chaque service
+réagit aux événements des autres) ou \emph{orchestrée} (un coordinateur central pilote les étapes).
+Notre implémentation est \emph{orchestrée} : l'Order Service décide de la suite et de la compensation.
+Seule la notification est chorégraphiée (événement RabbitMQ consommé en autonomie). Ce choix rend
+le flux lisible et testable ; en contrepartie, l'Order Service devient un point de coordination.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Réalisation : résilience, sécurité, observabilité, déploiement}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\paragraph{Résilience du paiement.} L'appel SOAP passe par \texttt{ResilientPaymentGateway}
+(Resilience4j) : \emph{circuit breaker} \texttt{paymentService} (fenêtre de 10 appels, seuil
+d'échec 50\,\%, 10~s en état ouvert) et \emph{retry} avec backoff exponentiel (3 tentatives, 500~ms
+puis $\times2$). Seules les erreurs \emph{techniques} sont comptées et réessayées ; les erreurs
+\emph{métier} (carte expirée, fonds insuffisants) en sont exclues, car les rejouer n'aurait aucun
+sens, et déclenchent la compensation. En cas d'indisponibilité, le repli place la commande en
+\texttt{PENDING\_PAYMENT\_RETRY} sans bloquer le système. Le script \texttt{simulate-outage.ps1}
+démontre ce comportement en coupant le conteneur \texttt{payment-service}.
+
+\paragraph{Sécurité.} La Gateway valide des jetons JWT (HMAC-SHA256) et transmet l'identité aux services
+aval ; les lectures du catalogue sont publiques, les écritures et les routes de commande exigent un jeton.
+Les comptes de démonstration sont définis par configuration : mécanisme pédagogique à remplacer par un
+fournisseur d'identité en production.
+
+\paragraph{Observabilité.} Actuator expose \texttt{/actuator/health} et les métriques (dont l'état
+des circuit breakers). Micrometer Tracing envoie les spans à Zipkin et ajoute \texttt{traceId} et
+\texttt{spanId} aux logs ; le contexte W3C est propagé à travers HTTP, gRPC et SOAP.
+
+\paragraph{Configuration et cloud-native.} Les URL, ports et identifiants sont injectés par variables
+d'environnement (\texttt{.env}, avec \texttt{.env.example} comme modèle), les services sont sans état et
+journalisent sur la sortie standard. La découverte de services s'appuie sur le DNS de Compose.
+
+\paragraph{Déploiement.} \texttt{docker compose up} lance l'ensemble ; le dossier \texttt{k8s/} fournit
+les manifestes (namespace, déploiements, infrastructure à état) et GitHub Actions valide
+build, tests, YAML et images à chaque Pull Request.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Démonstration et captures de l'interface}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+La plateforme expose un front-end web et mobile PWA (\textbf{MOSAIK Market}, React/Vite sur \texttt{localhost:3000}) connecté à la Gateway, ainsi que les consoles d'administration et d'observabilité servies par les composants eux-mêmes. Les captures ci-dessous ont été produites directement sur l'environnement Docker Compose actif (\texttt{docker compose up}) et archivées dans \texttt{figures/}.
+
+\begin{figure}[H]
+\centering
+\shot{swagger-ui.png}{0.46\textwidth}{Swagger UI --- \texttt{localhost:8081/swagger-ui.html}}\hfill
+\shot{graphiql.png}{0.46\textwidth}{GraphiQL --- \texttt{localhost:8081/graphiql}}
+\caption{API REST documentée (OpenAPI) et requête GraphQL sur le catalogue}\label{fig:ui1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{rabbitmq.png}{0.46\textwidth}{RabbitMQ --- \texttt{localhost:15672} (order.exchange, order.dlq)}\hfill
+\shot{zipkin.png}{0.46\textwidth}{Zipkin --- \texttt{localhost:9411} (trace d'une commande)}
+\caption{Messagerie asynchrone et traçage distribué}\label{fig:ui2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{postman.png}{0.46\textwidth}{Postman --- commande nominale et SOAP Fault}\hfill
+\shot{docker-ps.png}{0.46\textwidth}{\texttt{docker compose ps} --- 13 conteneurs}
+\caption{Scénarios de test et état de l'environnement (13 conteneurs actifs)}\label{fig:ui3}
+\end{figure}
+
+\noindent\textbf{Scénarios à montrer en soutenance :}
+(1)~création d'un produit via la Gateway avec un jeton JWT ; (2)~requête GraphQL ; (3)~commande
+nominale (stock diminué, paiement enregistré, notification en base, états streamés) ; (4)~commande
+avec carte expirée : SOAP Fault, \texttt{ReleaseStock}, statut \texttt{COMPENSATED} et stock restitué ;
+(5)~arrêt de \texttt{payment-service} : ouverture du circuit breaker et repli \texttt{PENDING\_PAYMENT\_RETRY}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Tests et validation}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Le dépôt contient des tests unitaires (JUnit~5, Mockito) et au moins un test d'intégration par
+style : \texttt{MockMvc} pour REST, canal en mémoire pour gRPC, \texttt{MockWebServiceClient} pour SOAP,
+plus des tests sur la Gateway/JWT, la SAGA, la résilience et RabbitMQ ; JaCoCo mesure la couverture.
+Le tableau~\ref{tab:resultats} synthétise les vérifications effectuées avant la livraison finale.
+
+\begin{table}[H]
+\centering\small
+\caption{Synthèse des résultats de validation}\label{tab:resultats}
+\begin{tabularx}{\textwidth}{|L{5cm}|L{2.4cm}|Y|}
+\hline
+\textbf{Vérification} & \textbf{Résultat} & \textbf{Preuve conservée} \\\hline
+\texttt{mvn clean verify} & \tick & 6 modules Maven compilés et tests unitaires/intégration verts en CI \\\hline
+Couverture JaCoCo & \tick & Rapports générés dans \texttt{target/site/jacoco} \\\hline
+\texttt{docker compose ps} & \tick & 13 conteneurs actifs (\texttt{Up}/\texttt{healthy}, fig.~\ref{fig:ui3}) \\\hline
+Scénario E2E nominal et compensation & \tick & Collection Postman (40 req., 97 assertions), \texttt{verify-e2e-final.ps1} (11 phases) \\\hline
+Pipeline GitHub Actions & \tick & 3/3 jobs verts (Maven + Kubernetes \texttt{kubeconform}, Front-End Vite, Docker Build) \\\hline
+\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Difficultés rencontrées}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+L'historique Git documente les obstacles rencontrés et leur résolution :
+\begin{itemize}
+\item \textbf{Génération gRPC} : les sources Protobuf n'étaient pas reconnues à la compilation (résolu avec \texttt{build-helper-maven-plugin}), puis une dépendance \texttt{grpc-inprocess} redondante provoquait une incompatibilité \texttt{grpc-core}/\texttt{netty} (supprimée).
+\item \textbf{Cache Redis} : la sérialisation des \emph{listes} de produits échouait ; la configuration du sérialiseur a été corrigée.
+\item \textbf{GraphiQL} : les ressources chargées depuis un CDN non épinglé étaient fragiles ; la version 3.7.0 est fixée, avec un repli hors ligne.
+\item \textbf{Derrière la Gateway} : les URL générées étaient incorrectes tant que \texttt{forward-headers-strategy} n'était pas activée.
+\item \textbf{Erreur métier ou technique ?} Il a fallu typer les SOAP Faults dans le XSD et exclure les erreurs métier du circuit breaker et du retry, sans quoi une carte expirée aurait ouvert le circuit.
+\item \textbf{Traçage multi-protocole} : propager le contexte W3C à travers SOAP et gRPC (pas seulement HTTP) a demandé une configuration dédiée.
+\item \textbf{Travail à sept} : conflits de fusion (notamment \texttt{docker-compose.yml}) et tests de la Gateway sensibles à la configuration JWT, résolus par des PR régulières vers \texttt{develop} et une configuration de test isolée.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Limites et pistes d'amélioration}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{|L{4.6cm}|Y|}
+\hline
+\textbf{Limite} & \textbf{Piste d'amélioration} \\\hline
+Publication d'événements non bloquante : un événement peut être perdu si le processus s'arrête après la mise à jour de la commande & Pattern \emph{Outbox} transactionnel et consommateurs idempotents \\\hline
+\texttt{PENDING\_PAYMENT\_RETRY} sans reprise automatique & Tâche de reprise ou de réconciliation avec expiration \\\hline
+\texttt{COMPENSATION\_FAILED} sans alerte ni réparation & Alerte et procédure de réparation (manuelle ou planifiée) \\\hline
+Comptes JWT de démonstration, autorisation par rôle incomplète & Fournisseur d'identité (OAuth2/OIDC), rôles par route \\\hline
+Limitation de débit (\emph{rate limiting}) mentionnée dans la fiche mais non implémentée dans la Gateway & Filtre \texttt{RequestRateLimiter} adossé à Redis \\\hline
+Secrets en variables d'environnement (\texttt{.env} local non suivi par Git) & Secrets Kubernetes, rotation ou coffre-fort (Vault) \\\hline
+Manifestes Kubernetes non validés sur un cluster ; E2E manuels & Validation sur cluster, E2E automatisés en CI (Testcontainers) \\\hline
+Pas de mesure de performance sous charge & Tests de charge, tests de contrat (Pact), versionnement des contrats \\\hline
+\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+La plateforme montre qu'un même système peut combiner plusieurs styles d'intégration en
+attribuant à chacun un rôle justifié : REST et GraphQL pour les clients, gRPC pour l'échange interne
+performant et le streaming, SOAP pour l'interopérabilité contractuelle, AMQP pour le découplage.
+La SAGA orchestrée traite la cohérence métier distribuée ; Docker et Compose assurent, à un autre niveau,
+un déploiement reproductible ; Resilience4j sépare les pannes techniques des rejets métier. Les limites
+identifiées (Outbox, reprise des paiements, sécurité de production) constituent la feuille de route naturelle
+vers un système exploitable en production.
+
+\end{document}

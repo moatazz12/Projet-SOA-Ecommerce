@@ -13,7 +13,7 @@ jobs:
 
     steps:
       - name: Checkout Source Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -25,5 +25,51 @@ jobs:
       - name: Validate Maven Projects
         run: mvn validate --batch-mode
 
-      - name: Compile Skeletons
-        run: mvn clean compile -DskipTests --batch-mode
+      - name: Build & Run Unit Tests
+        run: mvn clean verify --batch-mode
+
+      - name: Validate OpenAPI & Kubernetes YAML
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 -c "
+          import pathlib, yaml
+          for p in list(pathlib.Path('docs/contracts').glob('*.yaml')) + list(pathlib.Path('k8s').glob('*.yaml')):
+              list(yaml.safe_load_all(p.read_text(encoding='utf-8')))
+              print('YAML OK:', p)
+          "
+
+      - name: Validate Kubernetes manifests (kubeconform)
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          ./kubeconform -strict -summary k8s/
+
+  build-frontend:
+    name: Build Front-End (React/Vite)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies & Build Front-End
+        working-directory: frontend
+        run: npm ci && npm run build
+
+  docker-build:
+    name: Docker Compose & Image Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v5
+
+      - name: Validate Docker Compose Config
+        run: docker compose --env-file .env.example config --quiet
+
+      - name: Build Microservice Docker Images
+        run: docker compose --env-file .env.example build

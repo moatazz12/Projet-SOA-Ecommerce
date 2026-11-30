@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:tns="http://soa.com/payment"
+           targetNamespace="http://soa.com/payment"
+           elementFormDefault="qualified">
+
+    <!-- === Opération 1 : Traitement du paiement (processPayment) === -->
+    <xs:element name="processPaymentRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="orderId" type="xs:string"/>
+                <xs:element name="customerId" type="xs:string"/>
+                <xs:element name="amount" type="xs:double"/>
+                <xs:element name="paymentMethod" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="processPaymentResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="paymentId" type="xs:string"/>
+                <xs:element name="orderId" type="xs:string"/>
+                <xs:element name="status" type="xs:string"/>
+                <xs:element name="transactionDate" type="xs:string"/>
+                <xs:element name="message" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="processPaymentFault">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="errorCode" type="tns:ProcessPaymentErrorCode"/>
+                <xs:element name="message" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:simpleType name="ProcessPaymentErrorCode">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="INVALID_PAYMENT_AMOUNT"/>
+            <xs:enumeration value="CARD_EXPIRED"/>
+            <xs:enumeration value="INSUFFICIENT_FUNDS"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- === Opération 2 : Remboursement (refundPayment) === -->
+    <xs:element name="refundPaymentRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="paymentId" type="xs:string"/>
+                <xs:element name="reason" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="refundPaymentResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="paymentId" type="xs:string"/>
+                <xs:element name="status" type="xs:string"/>
+                <xs:element name="message" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="refundPaymentFault">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="errorCode" type="tns:RefundPaymentErrorCode"/>
+                <xs:element name="message" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:simpleType name="RefundPaymentErrorCode">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="PAYMENT_NOT_FOUND"/>
+            <xs:enumeration value="PAYMENT_ALREADY_REFUNDED"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>

@@ -1,5 +1,10 @@
 server:
   port: ${PRODUCT_SERVICE_PORT:8081}
+  forward-headers-strategy: framework
+
+grpc:
+  server:
+    port: ${PRODUCT_GRPC_PORT:9091}
 
 spring:
   application:
@@ -7,7 +12,7 @@ spring:
   datasource:
     url: jdbc:postgresql://${PRODUCT_DB_HOST:localhost}:${PRODUCT_DB_PORT:5432}/${PRODUCT_DB_NAME:products_db}
     username: ${PRODUCT_DB_USER:postgres}
-    password: ${PRODUCT_DB_PASSWORD:changeme_product}
+    password: ${PRODUCT_DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: update
@@ -15,6 +20,10 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
   graphql:
     graphiql:
       enabled: true
@@ -30,9 +39,24 @@ management:
   endpoint:
     health:
       show-details: always
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_URL:http://localhost:9411}/api/v2/spans
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
 
 springdoc:
   api-docs:
     path: /api-docs
+    enabled: true
   swagger-ui:
     path: /swagger-ui.html
+    enabled: true
+    operationsSorter: method
+    tagsSorter: alpha
+    display-request-duration: true

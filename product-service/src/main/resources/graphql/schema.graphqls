@@ -1,58 +1,30 @@
 # ==============================================================================
 # GraphQL Schema - Product Service (Catalogue & Recherche Avancée)
-# Style moderne déclaratif permettant aux clients d'éviter l'over-fetching
+# Aligné avec l'entité JPA Product (id, name, price, stock, sellerId, category)
 # ==============================================================================
 
 type Query {
     # Récupérer l'intégralité du catalogue
     allProducts: [Product!]!
-    
+
     # Rechercher un produit par son identifiant unique
     productById(id: ID!): Product
-    
-    # Filtrer par catégorie avec pagination
-    productsByCategory(category: String!, limit: Int = 10, offset: Int = 0): [Product!]!
-    
-    # Vérification rapide de disponibilité de stock
-    checkAvailability(productId: ID!, quantity: Int!): StockAvailability!
-}
 
-type Mutation {
-    # Création d'un produit (réservé aux vendeurs / admins)
-    createProduct(input: CreateProductInput!): Product!
-    
-    # Mise à jour du stock
-    updateStock(productId: ID!, newQuantity: Int!): Product!
+    # Filtrer par catégorie
+    productsByCategory(category: String!): [Product!]!
+
+    # Filtrer par vendeur (multi-vendeurs)
+    productsBySeller(sellerId: String!): [Product!]!
+
+    # Récupérer uniquement les produits disponibles en stock (stock > 0)
+    availableProducts: [Product!]!
 }
 
 type Product {
     id: ID!
-    sku: String!
     name: String!
-    description: String
     price: Float!
-    stockQuantity: Int!
-    category: String!
-    status: ProductStatus!
-}
-
-type StockAvailability {
-    productId: ID!
-    available: Boolean!
-    remainingStock: Int!
-}
-
-enum ProductStatus {
-    AVAILABLE
-    OUT_OF_STOCK
-    DISCONTINUED
-}
-
-input CreateProductInput {
-    sku: String!
-    name: String!
-    description: String
-    price: Float!
-    stockQuantity: Int!
+    stock: Int!
+    sellerId: String!
     category: String!
 }

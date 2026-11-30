@@ -1,9 +1,14 @@
 server:
   port: ${ORDER_REST_PORT:8084}
+  forward-headers-strategy: framework
 
 grpc:
   server:
     port: ${ORDER_SERVICE_PORT:9090}
+  client:
+    product-service:
+      address: static://${PRODUCT_GRPC_HOST:localhost}:${PRODUCT_GRPC_PORT:9091}
+      negotiationType: plaintext
 
 spring:
   application:
@@ -11,7 +16,7 @@ spring:
   datasource:
     url: jdbc:postgresql://${ORDER_DB_HOST:localhost}:${ORDER_DB_PORT:5432}/${ORDER_DB_NAME:orders_db}
     username: ${ORDER_DB_USER:postgres}
-    password: ${ORDER_DB_PASSWORD:changeme_order}
+    password: ${ORDER_DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: update
@@ -21,12 +26,75 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USER:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+    template:
+      observation-enabled: true
+
+payment:
+  service:
+    url: ${PAYMENT_SERVICE_URL:http://localhost:8082/ws}
+
+order:
+  stream:
+    interval-ms: ${ORDER_STREAM_INTERVAL_MS:400}
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,circuitbreakers,circuitbreakerevents,retries,retryevents
   endpoint:
     health:
       show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_URL:http://localhost:9411}/api/v2/spans
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+
+resilience4j:
+  circuitbreaker:
+    circuitBreakerAspectOrder: 1
+    instances:
+      paymentService:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 4
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        recordExceptions:
+          - com.soa.order.client.payment.exception.PaymentIntegrationException
+        ignoreExceptions:
+          - com.soa.order.client.payment.exception.PaymentCardExpiredException
+          - com.soa.order.client.payment.exception.PaymentInsufficientFundsException
+          - com.soa.order.client.payment.exception.PaymentInvalidAmountException
+          - com.soa.order.client.payment.exception.PaymentNotFoundException
+          - com.soa.order.client.payment.exception.PaymentAlreadyRefundedException
+          - com.soa.order.client.payment.exception.PaymentGeneralBankingException
+  retry:
+    retryAspectOrder: 2
+    instances:
+      paymentService:
+        maxAttempts: 3
+        waitDuration: 500ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        retryExceptions:
+          - com.soa.order.client.payment.exception.PaymentIntegrationException
+        ignoreExceptions:
+          - com.soa.order.client.payment.exception.PaymentCardExpiredException
+          - com.soa.order.client.payment.exception.PaymentInsufficientFundsException
+          - com.soa.order.client.payment.exception.PaymentInvalidAmountException
+          - com.soa.order.client.payment.exception.PaymentNotFoundException
+          - com.soa.order.client.payment.exception.PaymentAlreadyRefundedException
+          - com.soa.order.client.payment.exception.PaymentGeneralBankingException
