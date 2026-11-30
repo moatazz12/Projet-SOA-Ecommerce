@@ -9,8 +9,47 @@ metadata:
   name: soa-global-config
   namespace: soa-ecommerce
 data:
+  # Ports des microservices (identiques à docker-compose.yml / .env.example)
   GATEWAY_PORT: "8080"
   PRODUCT_SERVICE_PORT: "8081"
+  PRODUCT_GRPC_PORT: "9091"
   ORDER_SERVICE_PORT: "9090"
+  ORDER_REST_PORT: "8084"
   PAYMENT_SERVICE_PORT: "8082"
   NOTIFICATION_SERVICE_PORT: "8083"
+
+  # Découverte DNS interne Kubernetes & intégration inter-services
+  # Note : PAYMENT_SERVICE_URL est défini individuellement dans api-gateway (sans /ws) et order-service (avec /ws)
+  PRODUCT_GRPC_HOST: "product-service"
+  PRODUCT_SERVICE_URL: "http://product-service:8081"
+  ORDER_SERVICE_URL: "http://order-service:8084"
+  NOTIFICATION_SERVICE_URL: "http://notification-service:8083"
+  ORDER_STREAM_INTERVAL_MS: "400"
+
+  # Infrastructure (Redis, RabbitMQ, Zipkin)
+  SPRING_DATA_REDIS_HOST: "redis"
+  SPRING_DATA_REDIS_PORT: "6379"
+  RABBITMQ_HOST: "rabbitmq"
+  RABBITMQ_PORT: "5672"
+  ZIPKIN_URL: "http://zipkin:9411"
+  LOGGING_PATTERN_LEVEL: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+
+  # Sécurité JWT (paramètres non sensibles)
+  JWT_ENABLED: "true"
+  JWT_EXPIRATION_MS: "86400000"
+---
+# Secret centralisé pour les mots de passe DB/RabbitMQ et la clé de signature JWT.
+# En production, surcharger ce Secret via `kubectl create secret` ou un gestionnaire externe (SealedSecrets / Vault).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: soa-secrets
+  namespace: soa-ecommerce
+type: Opaque
+stringData:
+  PRODUCT_DB_PASSWORD: "changeme_product"
+  ORDER_DB_PASSWORD: "changeme_order"
+  PAYMENT_DB_PASSWORD: "changeme_payment"
+  RABBITMQ_USER: "guest"
+  RABBITMQ_PASSWORD: "guest"
+  JWT_SECRET: "your-256-bit-secret-key-change-this-in-production-minimum-32-chars"

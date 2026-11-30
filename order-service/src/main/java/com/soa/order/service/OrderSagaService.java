@@ -133,6 +133,42 @@ public class OrderSagaService {
         return confirmed;
     }
 
+    public Order cancelAndRefundOrder(Order order) {
+        if (STATUS_COMPENSATED.equals(order.getStatus())) {
+            throw new IllegalStateException("Cette commande est déjà annulée et remboursée.");
+        }
+        try {
+            StockResponse releaseResponse = productStockGrpcClient.releaseStock(
+                    order.getProductId(), order.getQuantity());
+            if (releaseResponse != null && releaseResponse.getSuccess()) {
+                log.info("Stock restitué pour annulation commande #{} : produit={}, quantité={}, stock={}",
+                        order.getId(), order.getProductId(), order.getQuantity(), releaseResponse.getRemainingStock());
+            } else {
+                log.warn("Restitution du stock non appliquée pour commande #{} (produit={})",
+                        order.getId(), order.getProductId());
+            }
+        } catch (RuntimeException ex) {
+            log.warn("Impossible de restituer le stock via gRPC pour la commande #{} : {}",
+                    order.getId(), ex.getMessage());
+        }
+        order.setStatus(STATUS_COMPENSATED);
+        return orderRepository.save(order);
+    }
+
+    public Order approvePendingOrder(Order order) {
+        String status = order.getStatus();
+        if (!STATUS_PENDING_PAYMENT_RETRY.equals(status)
+                && !STATUS_PENDING.equals(status)
+                && !STATUS_STOCK_RESERVED.equals(status)) {
+            throw new IllegalStateException("Seules les commandes en attente peuvent être validées.");
+        }
+        order.setStatus(STATUS_PAID);
+        Order paid = orderRepository.save(order);
+        publishOrderPaidSafely(paid);
+        paid.setStatus(STATUS_CONFIRMED);
+        return orderRepository.save(paid);
+    }
+
     private OrderSagaPaymentException compensateAfterPaymentFailure(Order saved, PaymentClientException paymentEx) {
         log.warn("Échec paiement SOAP pour la commande #{} [faultCode={}]: {} — déclenchement compensation SAGA ReleaseStock(productId={}, quantity={})",
                 saved.getId(), paymentEx.getFaultCode(), paymentEx.getMessage(),

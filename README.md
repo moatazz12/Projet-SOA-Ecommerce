@@ -14,8 +14,8 @@ Elle combine cinq styles d'intégration complémentaires derrière une passerell
 
 ```text
                     ┌──────────────────────────────────────────┐
-                    │   Front-End React (Port 3000 - optionnel) │
-                    │   ou Client Postman / curl / grpcurl      │
+                    │   Front-End React / PWA (Port 3000)      │
+                    │   MOSAIK Market + Postman / curl / grpcurl│
                     └─────────────────────┬────────────────────┘
                                           │ HTTP / REST / GraphQL / SOAP
                                           ▼
@@ -63,7 +63,7 @@ Elle combine cinq styles d'intégration complémentaires derrière une passerell
 
 | Composant | Protocole / Rôle | Port | URL / Endpoint Principal | Stockage / Infra |
 |---|---|---:|---|---|
-| **Front-End React** *(branche séparée)* | UI Web E-Commerce | `3000` | `http://localhost:3000` | — |
+| **Front-End React (MOSAIK Market)** | UI Web + **PWA Mobile** (Nginx) | `3000` | `http://localhost:3000` (`FRONTEND_PORT`) | — |
 | **API Gateway** | Spring Cloud Gateway + **JWT HS256** | `8080` | `http://localhost:8080` (`/api/v1/auth/login`) | — |
 | **Product Service (HTTP)** | REST OpenAPI + **GraphQL** | `8081` | `/api/v1/products`, `/swagger-ui.html`, `/graphql`, `/graphiql` | PostgreSQL (`5432`) + Redis (`6379`) |
 | **Product Service (gRPC)** | Stock interne (`ReserveStock`/`ReleaseStock`) | `9091` | `localhost:9091` (`product.v1.ProductStockGrpcService`) | PostgreSQL (`products_db`) |
@@ -104,7 +104,7 @@ Copy-Item .env.example .env
 # 2. Compiler et executer tous les tests unitaires des 5 microservices (6 modules)
 mvn clean verify --batch-mode
 
-# 3. Construire et demarrer les 12 conteneurs (5 services + 4 BDD + RabbitMQ + Redis + Zipkin)
+# 3. Construire et demarrer les 13 conteneurs (Front-End + 5 services + 4 BDD + RabbitMQ + Redis + Zipkin)
 docker compose up -d --build
 
 # 4. Verifier que tous les conteneurs sont Up / healthy
@@ -297,15 +297,68 @@ curl -u guest:guest -H "content-type:application/json" -X POST \
 
 ### Traçabilité des Contributions par Sprint
 
-| Sprint / Bloc | Périmètre | Binôme / Solo |
-|---|---|---|
-| **Sprint 1 — Bloc A** | Payment Service SOAP (XSD/JAXB, entité `Payment`, `PaymentService`, `WebServiceConfig`, `PaymentEndpoint`, tests) | Moataz Triki & Ons Yangui |
-| **Sprint 1 — Bloc B** | Order Service gRPC (entité `Order`, `OrderGrpcServiceImpl`, tests) | Slim Sousou & Ons Rekik |
-| **Sprint 1 — Bloc C** | Product Service REST/GraphQL (CRUD, DTOs, OpenAPI, Redis, tests) | Mahdi Zouari & Yassine Guermazi |
-| **Sprint 1 — Bloc D** | API Gateway, Docker Compose, CI et sécurisation des configs | Melek Rekik |
-| **Sprint 2** | Appels inter-services gRPC (`:9091`), SOAP (`WebServiceTemplate` + SOAP Faults), RabbitMQ + MongoDB, Orchestration SAGA & Streaming gRPC | Toute l'équipe (Blocs A–D) |
-| **Sprint 3** | Sécurité JWT HS256 (`api-gateway`), Resilience4j (Circuit Breaker + Retry + Fallback), Observabilité Zipkin & RabbitMQ DLQ, Couverture JaCoCo | Toute l'équipe |
-| **Sprint 4 — Kit Final** | Collection Postman automatisée (`pm.test` + auto-login JWT), script `verify-e2e-final.ps1` et `README.md` final | **Yassine Guermazi & Slim Sousou** |
+| Sprint / Bloc | Périmètre | Binôme / Solo | Pull Request / Référence |
+|---|---|---|---|
+| **Sprint 1 — Bloc A** | Payment Service SOAP (XSD/JAXB, entité `Payment`, `PaymentService`, `WebServiceConfig`, `PaymentEndpoint`, tests) | Moataz Triki & Ons Yangui | #9 (Closes #5) |
+| **Sprint 1 — Bloc B** | Order Service gRPC (entité `Order`, `OrderGrpcServiceImpl`, tests) | Slim Sousou & Ons Rekik | #11 (Closes #6) |
+| **Sprint 1 — Bloc C** | Product Service REST/GraphQL (CRUD, DTOs, OpenAPI, Redis, tests) | Mahdi Zouari & Yassine Guermazi | #10, #12 (Closes #7) |
+| **Sprint 1 — Bloc D** | API Gateway, Docker Compose, CI et sécurisation des configs | Melek Rekik | #13 (Closes #8) |
+| **Sprint 2** | Appels inter-services gRPC (`:9091`), SOAP (`WebServiceTemplate` + SOAP Faults), RabbitMQ + MongoDB, Orchestration SAGA & Streaming gRPC | Toute l'équipe (Blocs A–D) | Sprint 2 |
+| **Sprint 3** | Sécurité JWT HS256 (`api-gateway`), Resilience4j (Circuit Breaker + Retry + Fallback), Observabilité Zipkin & RabbitMQ DLQ, Couverture JaCoCo | Toute l'équipe | Sprint 3 |
+| **Sprint 4 — Bloc A** | Collection Postman automatisée (`pm.test` + auto-login JWT), script `verify-e2e-final.ps1`, `README.md` final & `docs/Validation_Tests_SOA_Ecommerce.pdf` | **Yassine Guermazi & Slim Sousou** | #39 (Closes #33) |
+| **Sprint 4 — Bloc B** | Manifestes Kubernetes (`k8s/`), sondes/ressources, CI/CD `kubeconform` & `build-frontend` | **Mahdi Zouari & Ons Rekik** | #38 (Closes #34) |
+| **Sprint 4 — Bloc C** | Rapport technique final (`rapport/main.tex` & `rapport/projet_soa.pdf`) & conducteur démo | **Melek Rekik & Ons Yangui** | #40 (Closes #35) |
+| **Sprint 4 — Bloc D** | Front-End React/Vite **MOSAIK Market**, PWA Mobile + GraphQL auto, isolation vendeur `shopName`, parcours SAGA/annulation/validation & `scripts/demo-soutenance-check.ps1` | **Moataz Triki** | #41 (Closes #36) |
+
+---
+
+## ☸️ Déploiement Kubernetes (`k8s/`)
+
+Les manifestes sont dans `k8s/` (namespace `soa-ecommerce`, ConfigMap `soa-global-config`, Secret `soa-secrets`).
+Aucun mot de passe ni `JWT_SECRET` n'est écrit en dur dans les Deployments : tout passe par `secretKeyRef`.
+
+### 1. Construire les images locales (`soa/<service>:latest`)
+
+```bash
+docker build -t soa/api-gateway:latest          -f api-gateway/Dockerfile .
+docker build -t soa/product-service:latest      -f product-service/Dockerfile .
+docker build -t soa/order-service:latest        -f order-service/Dockerfile .
+docker build -t soa/payment-service:latest      -f payment-service/Dockerfile .
+docker build -t soa/notification-service:latest -f notification-service/Dockerfile .
+docker build -t soa/frontend:latest             ./frontend
+
+# Kind uniquement (Docker Desktop Kubernetes partage déjà le démon Docker) :
+# kind load docker-image soa/api-gateway:latest soa/product-service:latest soa/order-service:latest soa/payment-service:latest soa/notification-service:latest soa/frontend:latest
+# Minikube uniquement : minikube image load soa/<service>:latest
+```
+
+### 2. Valider et déployer
+
+```bash
+# Validation locale des manifestes (sans rien créer)
+kubectl apply --dry-run=client -f k8s/
+
+# Déploiement réel (00-namespace.yaml est appliqué en premier grâce à l'ordre alphabétique)
+kubectl apply -f k8s/
+
+# Vérifier l'état des pods et des services
+kubectl get pods,svc -n soa-ecommerce
+kubectl get pods -n soa-ecommerce -w
+```
+
+### 3. Accès et diagnostic
+
+```bash
+kubectl port-forward -n soa-ecommerce svc/api-gateway-service 8080:8080
+kubectl port-forward -n soa-ecommerce svc/frontend 3000:3000
+curl http://localhost:8080/actuator/health
+
+kubectl logs -n soa-ecommerce deploy/order-service
+kubectl describe pod -n soa-ecommerce <nom-du-pod>
+
+# Nettoyage complet
+kubectl delete namespace soa-ecommerce
+```
 
 ---
 

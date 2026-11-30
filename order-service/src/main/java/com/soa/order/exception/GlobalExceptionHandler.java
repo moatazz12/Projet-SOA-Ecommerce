@@ -24,6 +24,11 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalState(IllegalStateException ex) {
+        return buildErrorResponse(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
     @ExceptionHandler(OrderSagaPaymentException.class)
     public ResponseEntity<Map<String, Object>> handleSagaPaymentFailure(OrderSagaPaymentException ex) {
         HttpStatus httpStatus = resolvePaymentHttpStatus(ex.getCause());
