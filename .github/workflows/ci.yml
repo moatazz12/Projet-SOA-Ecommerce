@@ -38,6 +38,11 @@ jobs:
               print('YAML OK:', p)
           "
 
+      - name: Validate Kubernetes manifests (kubeconform)
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          ./kubeconform -strict -summary k8s/
+
   build-frontend:
     name: Build Front-End (React/Vite)
     runs-on: ubuntu-latest
