@@ -307,7 +307,7 @@ curl -u guest:guest -H "content-type:application/json" -X POST \
 | **Sprint 3** | Sécurité JWT HS256 (`api-gateway`), Resilience4j (Circuit Breaker + Retry + Fallback), Observabilité Zipkin & RabbitMQ DLQ, Couverture JaCoCo | Toute l'équipe | Sprint 3 |
 | **Sprint 4 — Bloc A** | Collection Postman automatisée (`pm.test` + auto-login JWT), script `verify-e2e-final.ps1`, `README.md` final & `docs/Validation_Tests_SOA_Ecommerce.pdf` | **Yassine Guermazi & Slim Sousou** | #39 (Closes #33) |
 | **Sprint 4 — Bloc B** | Manifestes Kubernetes (`k8s/`), sondes/ressources, CI/CD `kubeconform` & `build-frontend` | **Mahdi Zouari & Ons Rekik** | #38 (Closes #34) |
-| **Sprint 4 — Bloc C** | Rapport technique final (`rapport/main.tex` & `rapport/projet_soa.pdf`) & conducteur démo | **Melek Rekik & Ons Yangui** | #40 (Closes #35) |
+| **Sprint 4 — Bloc C** | Rapport technique final (`rapport/main.tex` & `rapport/Rapport_Technique_SOA_2026.pdf`, 12 pages) & conducteur démo | **Melek Rekik & Ons Yangui** | #40 (Closes #35) |
 | **Sprint 4 — Bloc D** | Front-End React/Vite **MOSAIK Market**, PWA Mobile + GraphQL auto, isolation vendeur `shopName`, parcours SAGA/annulation/validation & `scripts/demo-soutenance-check.ps1` | **Moataz Triki** | #41 (Closes #36) |
 
 ---
