@@ -58,7 +58,7 @@
 
 % --- Emplacement de capture : affiche l'image si elle existe, sinon un cadre
 \newcommand{\shot}[3]{% fichier, largeur, legende du cadre vide
-  \IfFileExists{figures/#1}{{\setlength{\fboxsep}{1pt}\fcolorbox{gristexte!35}{white}{\includegraphics[width=#2,height=4.1cm,keepaspectratio]{figures/#1}}}}{%
+  \IfFileExists{figures/#1}{{\setlength{\fboxsep}{1pt}\fcolorbox{gristexte!35}{white}{\includegraphics[width=#2,height=3.4cm,keepaspectratio]{figures/#1}}}}{%
     \fcolorbox{orprojet}{bleuclair}{\parbox[c][3.4cm][c]{#2}{\centering\small\color{gristexte}
     \textbf{Capture à insérer}\\[2pt]\texttt{figures/#1}\\[2pt]#3}}}}
 
@@ -160,13 +160,13 @@ l'orchestration \emph{d'infrastructure} assurée par Docker.
 
 \medskip
 \indent L'ensemble démarre avec \texttt{docker compose up}
-(Dockerfiles multi-stage, réseau dédié, volumes, healthchecks, ordre de démarrage) et s'accompagne de
-manifestes Kubernetes. La passerelle authentifie les requêtes par JWT ; Actuator et Zipkin assurent la
-supervision et le traçage distribué ; la configuration est externalisée par variables d'environnement.
-Le projet a été conduit en cinq sprints, avec un workflow Git par branches et Pull Requests, des tests
-unitaires et d'intégration, et un pipeline GitHub Actions. Le rapport présente aussi les difficultés
-rencontrées, les limites actuelles (Outbox, reprise des paiements différés, sécurité de production) et
-les pistes d'amélioration.
+(13 conteneurs incluant le front-end React/Vite PWA \textbf{MOSAIK Market}, Dockerfiles multi-stage,
+réseau dédié, volumes, healthchecks) et a également été validé sur un cluster \textbf{Kubernetes} local
+(16 pods \texttt{Running}, sondes, quotas et secrets). La passerelle authentifie les requêtes par JWT ;
+Actuator et Zipkin assurent la supervision et le traçage distribué ; la configuration est externalisée
+par variables d'environnement. Le projet a été conduit en cinq sprints, avec un workflow Git par branches
+et Pull Requests, des tests unitaires et d'intégration, et un pipeline GitHub Actions. Le rapport présente
+aussi les difficultés rencontrées, les limites actuelles et les perspectives d'évolution.
 
 \bigskip
 \noindent\textbf{Mots-clés :} SOA, microservices, REST, GraphQL, gRPC, SOAP, RabbitMQ, SAGA,
@@ -199,7 +199,7 @@ système observable et le déployer de façon reproductible.
 Le tableau~\ref{tab:conformite} rapproche les exigences du mini-projet de ce qui a été réalisé.
 
 \begin{table}[H]
-\center.ing\small
+\centering\small
 \caption{Exigences de l'énoncé et réalisation}\label{tab:conformite}
 \begin{tabularx}{\textwidth}{|L{4.1cm}|Y|}
 \hline
@@ -211,7 +211,7 @@ Service SOAP (contract-first, Fault) & Payment Service : \texttt{payment.xsd} pu
 $\geq$ 2 appels inter-services, 2 protocoles & Order $\rightarrow$ Product (gRPC) et Order $\rightarrow$ Payment (SOAP via \texttt{WebServiceTemplate}) \\\hline
 Docker, Compose, healthchecks & Un Dockerfile multi-stage par service ; Compose avec réseau \texttt{soa-network}, volumes, healthchecks, \texttt{depends\_on} \\\hline
 Résilience & Resilience4j : circuit breaker, retry exponentiel, repli \texttt{PENDING\_PAYMENT\_RETRY} \\\hline
-Bonus & RabbitMQ (+DLQ), JWT, traçage Zipkin, Kubernetes, GitHub Actions \\\hline
+Bonus & Front-End React/PWA (MOSAIK Market), Kubernetes validé (16 pods), RabbitMQ (+DLQ), JWT, Zipkin, GitHub Actions \\\hline
 \end{tabularx}
 \end{table}
 
@@ -234,7 +234,7 @@ rotation, de sorte que chaque membre intervient sur tous les protocoles.
 \node[sp,right=0.35cm of s0] (s1) {Métier de base\\Entités, DTO, CRUD\\REST + OpenAPI,\\Gateway, Redis};
 \node[sp,right=0.35cm of s1] (s2) {Inter-services\\gRPC, SOAP + Fault,\\RabbitMQ, GraphQL,\\SAGA + compensation};
 \node[sp,right=0.35cm of s2] (s3) {Robustesse\\Resilience4j, JWT,\\tests, Actuator,\\Zipkin, DLQ};
-\node[sp,right=0.35cm of s3] (s4) {Livraison\\Postman, K8s,\\rapport, démo,\\soutenance};
+\node[sp,right=0.35cm of s3] (s4) {Livraison\\Front-End PWA,\\K8s (16 pods),\\Postman, rapport};
 \foreach \i/\t in {0/{Sprint 0 -- 17/10 au 08/11},1/{Sprint 1 -- 09/11 au 22/11},2/{Sprint 2 -- 23/11 au 29/11},3/{Sprint 3 -- 30/11 au 13/12},4/{Sprint 4 -- 14/12 $\rightarrow$}}
   \node[hd,above=0.08cm of s\i] {\t};
 \foreach \a/\b in {0/1,1/2,2/3,3/4} \draw[ar] (s\a) -- (s\b);
@@ -480,9 +480,13 @@ des circuit breakers). Micrometer Tracing envoie les spans à Zipkin et ajoute \
 d'environnement (\texttt{.env}, avec \texttt{.env.example} comme modèle), les services sont sans état et
 journalisent sur la sortie standard. La découverte de services s'appuie sur le DNS de Compose.
 
-\paragraph{Déploiement.} \texttt{docker compose up} lance l'ensemble ; le dossier \texttt{k8s/} fournit
-les manifestes (namespace, déploiements, infrastructure à état) et GitHub Actions valide
-build, tests, YAML et images à chaque Pull Request.
+\paragraph{Déploiement Docker \& Kubernetes.} \texttt{docker compose up} lance les 13 conteneurs en
+un seul geste ; le dossier \texttt{k8s/} déploie la plateforme complète sur \textbf{Kubernetes}
+(namespace \texttt{soa-ecommerce}, \texttt{ConfigMap} \texttt{soa-global-config}, \texttt{Secret}
+\texttt{soa-secrets} via \texttt{secretKeyRef}, sondes \texttt{startup}/\texttt{readiness}/\texttt{liveness},
+limites CPU/RAM et \textbf{16 pods} dont \texttt{replicas: 2} sur Product, Order et Payment). La procédure
+(\texttt{commandes\_k8s\_start.md}) a été validée en direct sur Kind et Docker Desktop Kubernetes, et
+GitHub Actions valide build Maven, \texttt{kubeconform}, front-end Vite et images Docker à chaque PR.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Démonstration et captures de l'interface}
@@ -508,7 +512,14 @@ La plateforme expose un front-end web et mobile PWA (\textbf{MOSAIK Market}, Rea
 \centering
 \shot{postman.png}{0.46\textwidth}{Postman --- commande nominale et SOAP Fault}\hfill
 \shot{docker-ps.png}{0.46\textwidth}{\texttt{docker compose ps} --- 13 conteneurs}
-\caption{Scénarios de test et état de l'environnement (13 conteneurs actifs)}\label{fig:ui3}
+\caption{Scénarios de test et état Docker Compose (13 conteneurs actifs)}\label{fig:ui3}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{frontend-mosaik.png}{0.46\textwidth}{Front-End MOSAIK Market --- \texttt{localhost:3000}}\hfill
+\shot{k8s-pods.png}{0.46\textwidth}{\texttt{kubectl get pods -n soa-ecommerce} --- 16 pods}
+\caption{Front-End React/PWA (20 articles chargés depuis Kubernetes) et cluster K8s (16/16 Running)}\label{fig:ui4}
 \end{figure}
 
 \noindent\textbf{Scénarios à montrer en soutenance :}
@@ -535,6 +546,7 @@ Le tableau~\ref{tab:resultats} synthétise les vérifications effectuées avant 
 \texttt{mvn clean verify} & \tick & 6 modules Maven compilés et tests unitaires/intégration verts en CI \\\hline
 Couverture JaCoCo & \tick & Rapports générés dans \texttt{target/site/jacoco} \\\hline
 \texttt{docker compose ps} & \tick & 13 conteneurs actifs (\texttt{Up}/\texttt{healthy}, fig.~\ref{fig:ui3}) \\\hline
+Déploiement Kubernetes (\texttt{k8s/}) & \tick & 16/16 pods \texttt{Running}, 20 articles sur MOSAIK Market (fig.~\ref{fig:ui4}) \\\hline
 Scénario E2E nominal et compensation & \tick & Collection Postman (40 req., 97 assertions), \texttt{verify-e2e-final.ps1} (11 phases) \\\hline
 Pipeline GitHub Actions & \tick & 3/3 jobs verts (Maven + Kubernetes \texttt{kubeconform}, Front-End Vite, Docker Build) \\\hline
 \end{tabularx}
@@ -570,10 +582,40 @@ Publication d'événements non bloquante : un événement peut être perdu si le
 Comptes JWT de démonstration, autorisation par rôle incomplète & Fournisseur d'identité (OAuth2/OIDC), rôles par route \\\hline
 Limitation de débit (\emph{rate limiting}) mentionnée dans la fiche mais non implémentée dans la Gateway & Filtre \texttt{RequestRateLimiter} adossé à Redis \\\hline
 Secrets en variables d'environnement (\texttt{.env} local non suivi par Git) & Secrets Kubernetes, rotation ou coffre-fort (Vault) \\\hline
-Manifestes Kubernetes non validés sur un cluster ; E2E manuels & Validation sur cluster, E2E automatisés en CI (Testcontainers) \\\hline
-Pas de mesure de performance sous charge & Tests de charge, tests de contrat (Pact), versionnement des contrats \\\hline
+Déploiement Kubernetes local (sans HPA ni stockage persistant PVC) ; E2E hors CI & Autoscaling HPA, \texttt{StatefulSet}/PVC, \texttt{Ingress} TLS et E2E automatisés en CI (Testcontainers) \\\hline
+Pas de mesure de performance sous charge & Tests de charge (k6 / Gatling), tests de contrat (Pact), versionnement des contrats \\\hline
 \end{tabularx}
 \end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Perspectives}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Les limites identifiées à la section précédente orientent l'évolution naturelle de la plateforme,
+structurée en trois horizons complémentaires.
+
+\subsection{À court terme : fiabiliser l'existant}
+\begin{itemize}
+\item \textbf{Fiabilité des événements} : adopter le pattern \emph{Outbox} transactionnel afin que la mise à jour de la commande et la publication de \texttt{order.paid} soient atomiques, et rendre les consommateurs idempotents pour tolérer les doublons.
+\item \textbf{Reprise des paiements différés} : ajouter une tâche planifiée qui relance les commandes en \texttt{PENDING\_PAYMENT\_RETRY}, avec expiration et compensation automatique du stock au-delà d'un délai.
+\item \textbf{Tests E2E intégrés à la CI} : exécuter les scénarios nominal, de compensation et de panne directement dans GitHub Actions avec Testcontainers, en complément des scripts PowerShell et Postman/Newman.
+\item \textbf{Sécurité de la passerelle} : ajouter la limitation de débit (\emph{rate limiting}) adossée à Redis et automatiser la rotation des secrets.
+\end{itemize}
+
+\subsection{À moyen terme : préparer la production}
+\begin{itemize}
+\item \textbf{Identité et autorisation} : remplacer le magasin JWT de démonstration par un fournisseur d'identité (OAuth2 / OpenID Connect, ex. Keycloak) avec contrôle fin des rôles client, vendeur et administrateur par route.
+\item \textbf{Déploiement Kubernetes de production} : étendre le cluster déjà validé (16 pods, sondes \texttt{startup}/\texttt{readiness}/\texttt{liveness}, \texttt{Secret}) avec la mise à l'échelle automatique (\textbf{HPA}), des \texttt{Ingress} TLS, des volumes persistants (\texttt{StatefulSet}/PVC) et un coffre-fort de secrets (Vault / Sealed Secrets).
+\item \textbf{Supervision} : compléter Zipkin par la collecte de métriques (Prometheus) et des tableaux de bord/alertes (Grafana) sur les circuit breakers et les commandes en \texttt{COMPENSATION\_FAILED}.
+\item \textbf{Contrats et performance} : mettre en place des tests de contrat (Pact), une politique de versionnement commune et des tests de charge (k6 ou Gatling) pour calibrer les seuils Resilience4j.
+\end{itemize}
+
+\subsection{À long terme : enrichir la plateforme}
+\begin{itemize}
+\item \textbf{Interface utilisateur (MOSAIK Market)} : enrichir le front-end React/PWA existant (espaces client, vendeur et administrateur) avec la recherche plein texte, les avis vérifiés, le suivi temps réel WebSocket/SSE et une distribution mobile native.
+\item \textbf{Fonctions multi-vendeurs} : gestion des commissions, commandes multi-paniers réparties entre plusieurs vendeurs et suivi des livraisons.
+\item \textbf{Paiement réel et découpage fin} : brancher un prestataire bancaire externe derrière un adaptateur conservant le contrat SOAP, puis extraire si nécessaire des services dédiés (stock, avis, recommandations) en faisant évoluer la SAGA.
+\end{itemize}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Conclusion}
