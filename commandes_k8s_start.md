@@ -139,7 +139,40 @@ docker rmi soa/api-gateway:latest soa/product-service:latest soa/order-service:l
 
 ---
 
-## 5. Rappel — Basculer sur Docker Compose
+## 5. Variante Windows (PowerShell + Docker Desktop Kubernetes ou Kind)
+
+> Sous Windows avec **Docker Desktop**, activez simplement **Settings → Kubernetes → Enable Kubernetes** : `kubectl` est déjà installé et le cluster partage directement les images Docker locales (inutile de faire `kind load`). Arrêtez d'abord Docker Compose (`docker compose stop`) pour libérer les ports `3000`, `8080`, `9411` et `15672`.
+
+```powershell
+# 1. (Optionnel, uniquement si vous préférez Kind au lieu de Docker Desktop K8s)
+# winget install Kubernetes.kind
+# kind create cluster --name soa-ecommerce
+
+# 2. Construire les 6 images locales
+foreach ($svc in @("api-gateway","product-service","order-service","payment-service","notification-service")) {
+  docker build -t "soa/${svc}:latest" -f "${svc}/Dockerfile" .
+}
+docker build -t soa/frontend:latest ./frontend
+
+# 3. Valider et déployer les 16 pods dans le namespace soa-ecommerce
+kubectl apply --dry-run=client -f k8s/
+kubectl apply -f k8s/
+kubectl get pods -n soa-ecommerce -w
+
+# 4. Exposer les interfaces (dans des terminaux PowerShell séparés)
+kubectl port-forward -n soa-ecommerce svc/frontend 3000:3000
+kubectl port-forward -n soa-ecommerce svc/api-gateway-service 8080:8080
+kubectl port-forward -n soa-ecommerce svc/zipkin 9411:9411
+kubectl port-forward -n soa-ecommerce svc/rabbitmq 15672:15672
+
+# 5. Arrêter les port-forward et nettoyer le namespace
+Get-Process kubectl -ErrorAction SilentlyContinue | Stop-Process -Force
+kubectl delete namespace soa-ecommerce
+```
+
+---
+
+## 6. Rappel — Basculer sur Docker Compose
 
 > Toujours arrêter les `port-forward` Kubernetes (ou supprimer le cluster Kind) avant de lancer Docker Compose afin d'éviter tout conflit de ports (`3000`, `8080`, `9411`, `15672`).
 
