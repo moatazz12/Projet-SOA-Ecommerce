@@ -37,6 +37,8 @@ spec:
                 secretKeyRef:
                   name: soa-secrets
                   key: PRODUCT_DB_PASSWORD
+            - name: APP_CATALOG_SEED_ENABLED
+              value: "true"
           resources:
             requests:
               cpu: "250m"
