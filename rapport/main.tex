@@ -8,6 +8,7 @@
 \usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2.3cm,right=2.3cm]{geometry}
 \usepackage{setspace}
 \setstretch{1.07}
+\emergencystretch=1.5em
 \usepackage{fancyhdr}
 \usepackage{longtable}
 \usepackage{enumitem}
@@ -245,11 +246,11 @@ rotation, de sorte que chaque membre intervient sur tous les protocoles.
 \subsection{Du besoin au déploiement : les phases}
 \begin{enumerate}
 \item \textbf{Cadrage} : choix du sujet, fiche d'une page (services, styles, justification), schéma d'architecture.
-\item \textbf{Conception contract-first} : \texttt{payment.xsd}, fichiers \texttt{.proto} versionnés (\texttt{order/v1}, \texttt{product/v1}), contrat OpenAPI --- écrits avant le code.
+\item \textbf{Conception contract-first} : \texttt{payment.xsd}, contrats \texttt{.proto} (\texttt{order/v1}, \texttt{product/v1}) et OpenAPI --- écrits avant le code.
 \item \textbf{Développement par bloc} : une branche par tâche (\texttt{prenom/nom-tache}), commits au format \emph{Conventional Commits} (\texttt{feat(order): ...}), Pull Request vers \texttt{develop}, revue par le chef d'équipe (fichier \texttt{CODEOWNERS}).
 \item \textbf{Intégration continue} : à chaque push ou PR, GitHub Actions exécute \texttt{mvn clean verify}, valide les YAML (OpenAPI, Kubernetes), la configuration Compose et construit les images Docker.
 \item \textbf{Conteneurisation et exécution} : \texttt{docker compose up} démarre 13 conteneurs (Front-End React/PWA, 5 services applicatifs, 4 bases, Redis, RabbitMQ, Zipkin) dans l'ordre imposé par les healthchecks.
-\item \textbf{Validation} : tests unitaires et d'intégration, scripts \texttt{verify-e2e-final.ps1} et \texttt{demo-soutenance-check.ps1}, panne simulée \texttt{simulate-outage.ps1}, collection Postman.
+\item \textbf{Validation} : tests unitaires et d'intégration, collection Postman et scripts E2E (\texttt{verify-e2e-final.ps1}, \texttt{demo-\allowbreak soutenance-\allowbreak check.ps1}, \texttt{simulate-outage.ps1}).
 \item \textbf{Déploiement cible} : manifestes \texttt{k8s/} (namespace, déploiements, infrastructure à état).
 \item \textbf{Livraison} : README, contrats, rapport, soutenance de 15 minutes.
 \end{enumerate}
@@ -482,8 +483,8 @@ journalisent sur la sortie standard. La découverte de services s'appuie sur le 
 
 \paragraph{Déploiement Docker \& Kubernetes.} \texttt{docker compose up} lance les 13 conteneurs en
 un seul geste ; le dossier \texttt{k8s/} déploie la plateforme complète sur \textbf{Kubernetes}
-(namespace \texttt{soa-ecommerce}, \texttt{ConfigMap} \texttt{soa-global-config}, \texttt{Secret}
-\texttt{soa-secrets} via \texttt{secretKeyRef}, sondes \texttt{startup}/\texttt{readiness}/\texttt{liveness},
+(namespace \texttt{soa-ecommerce}, ConfigMap \texttt{soa-global-config}, Secret \texttt{soa-secrets}
+via \texttt{secretKeyRef}, sondes \texttt{startup}, \texttt{readiness} et \texttt{liveness},
 limites CPU/RAM et \textbf{16 pods} dont \texttt{replicas: 2} sur Product, Order et Payment). La procédure
 (\texttt{commandes\_k8s\_start.md}) a été validée en direct sur Kind et Docker Desktop Kubernetes, et
 GitHub Actions valide build Maven, \texttt{kubeconform}, front-end Vite et images Docker à chaque PR.
@@ -561,7 +562,7 @@ L'historique Git documente les obstacles rencontrés et leur résolution :
 \item \textbf{Génération gRPC} : les sources Protobuf n'étaient pas reconnues à la compilation (résolu avec \texttt{build-helper-maven-plugin}), puis une dépendance \texttt{grpc-inprocess} redondante provoquait une incompatibilité \texttt{grpc-core}/\texttt{netty} (supprimée).
 \item \textbf{Cache Redis} : la sérialisation des \emph{listes} de produits échouait ; la configuration du sérialiseur a été corrigée.
 \item \textbf{GraphiQL} : les ressources chargées depuis un CDN non épinglé étaient fragiles ; la version 3.7.0 est fixée, avec un repli hors ligne.
-\item \textbf{Derrière la Gateway} : les URL générées étaient incorrectes tant que \texttt{forward-headers-strategy} n'était pas activée.
+\item \textbf{Derrière la Gateway} : les URL générées nécessitaient l'activation de la propriété \texttt{forward-\allowbreak headers-\allowbreak strategy}.
 \item \textbf{Erreur métier ou technique ?} Il a fallu typer les SOAP Faults dans le XSD et exclure les erreurs métier du circuit breaker et du retry, sans quoi une carte expirée aurait ouvert le circuit.
 \item \textbf{Traçage multi-protocole} : propager le contexte W3C à travers SOAP et gRPC (pas seulement HTTP) a demandé une configuration dédiée.
 \item \textbf{Travail à sept} : conflits de fusion (notamment \texttt{docker-compose.yml}) et tests de la Gateway sensibles à la configuration JWT, résolus par des PR régulières vers \texttt{develop} et une configuration de test isolée.
@@ -605,7 +606,7 @@ structurée en trois horizons complémentaires.
 \subsection{À moyen terme : préparer la production}
 \begin{itemize}
 \item \textbf{Identité et autorisation} : remplacer le magasin JWT de démonstration par un fournisseur d'identité (OAuth2 / OpenID Connect, ex. Keycloak) avec contrôle fin des rôles client, vendeur et administrateur par route.
-\item \textbf{Déploiement Kubernetes de production} : étendre le cluster déjà validé (16 pods, sondes \texttt{startup}/\texttt{readiness}/\texttt{liveness}, \texttt{Secret}) avec la mise à l'échelle automatique (\textbf{HPA}), des \texttt{Ingress} TLS, des volumes persistants (\texttt{StatefulSet}/PVC) et un coffre-fort de secrets (Vault / Sealed Secrets).
+\item \textbf{Déploiement Kubernetes de production} : étendre le cluster déjà validé (16 pods, sondes \texttt{startup}, \texttt{readiness} et \texttt{liveness}, \texttt{Secret}) avec la mise à l'échelle automatique (\textbf{HPA}), des \texttt{Ingress} TLS, des volumes persistants (\texttt{StatefulSet}/PVC) et un coffre-fort de secrets (Vault / Sealed Secrets).
 \item \textbf{Supervision} : compléter Zipkin par la collecte de métriques (Prometheus) et des tableaux de bord/alertes (Grafana) sur les circuit breakers et les commandes en \texttt{COMPENSATION\_FAILED}.
 \item \textbf{Contrats et performance} : mettre en place des tests de contrat (Pact), une politique de versionnement commune et des tests de charge (k6 ou Gatling) pour calibrer les seuils Resilience4j.
 \end{itemize}
