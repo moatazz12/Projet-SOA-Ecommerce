@@ -314,6 +314,8 @@ curl -u guest:guest -H "content-type:application/json" -X POST \
 
 ## ☸️ Déploiement Kubernetes (`k8s/`)
 
+> 📖 Guide opérationnel complet (Linux Kind, Windows PowerShell / Docker Desktop Kubernetes, `port-forward`, smoke tests et nettoyage) : **[commandes_k8s_start.md](commandes_k8s_start.md)**.
+
 Les manifestes sont dans `k8s/` (namespace `soa-ecommerce`, ConfigMap `soa-global-config`, Secret `soa-secrets`).
 Aucun mot de passe ni `JWT_SECRET` n'est écrit en dur dans les Deployments : tout passe par `secretKeyRef`.
 
