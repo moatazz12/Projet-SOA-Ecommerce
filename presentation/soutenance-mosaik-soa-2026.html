@@ -618,12 +618,33 @@
     .kpi-big .num { font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 1; }
     .kpi-big .lbl { font-size: 13px; font-weight: 700; color: var(--ink-2); }
 
-    /* SLIDE 12 TIGHT DEMO 3x2 */
-    .demo-bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    /* SLIDE 12 TIGHT DEMO 3x2 + RELAY STRIP */
+    .relay-strip {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+      margin-bottom: 10px;
+    }
+    .relay-step {
+      display: flex; align-items: center; gap: 10px; padding: 9px 13px;
+      background: rgba(255,255,255,0.92); border: 1.5px solid rgba(165,180,252,0.55);
+      border-radius: 14px; box-shadow: var(--shadow-card);
+    }
+    .relay-step.current {
+      background: linear-gradient(135deg, #EEF2FF 0%, #E0F2FE 100%);
+      border-color: var(--indigo);
+    }
+    .relay-num {
+      width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-weight: 800; font-size: 13px;
+      color: #FFFFFF; background: linear-gradient(135deg, #4F46E5, #0284C7);
+    }
+    .relay-step.step-ons .relay-num { background: linear-gradient(135deg, #7C3AED, #6366F1); }
+    .relay-step.step-yassine .relay-num { background: linear-gradient(135deg, #059669, #0284C7); }
+    .demo-bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
     .demo-tile {
       background: var(--glass-bg); backdrop-filter: blur(18px);
-      border: 1.5px solid var(--glass-border); border-radius: 18px; padding: 18px;
-      display: flex; flex-direction: column; gap: 11px;
+      border: 1.5px solid var(--glass-border); border-radius: 17px; padding: 14px 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
       box-shadow: var(--shadow-card); transition: all 0.35s ease;
     }
     .demo-tile.auto-glow {
@@ -685,8 +706,57 @@
     .qr-box {
       background: #FFFFFF; border: 1.5px solid rgba(165,180,252,0.65);
       border-radius: 18px; padding: 12px 14px; text-align: center;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 7px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px;
       box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .qr-box:hover {
+      transform: translateY(-4px);
+      border-color: var(--indigo);
+      box-shadow: 0 18px 36px -10px rgba(79, 70, 229, 0.30);
+    }
+    .qr-zoom-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10.2px; font-weight: 700; color: var(--indigo);
+      background: #EEF2FF; padding: 2px 8px; border-radius: 999px;
+    }
+    .qr-zoom-modal {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 120;
+      display: none; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .qr-zoom-modal.open { display: flex; }
+    .qr-zoom-card {
+      background: rgba(255, 255, 255, 0.98);
+      border: 2px solid rgba(165, 180, 252, 0.85);
+      border-radius: 28px;
+      padding: 26px 34px;
+      max-width: 520px; width: 100%;
+      box-shadow: 0 32px 80px rgba(15, 23, 42, 0.45);
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;
+      animation: zoomInPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes zoomInPop {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .qr-zoom-svg {
+      width: min(50vh, 380px); height: min(50vh, 380px);
+      background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 20px;
+      padding: 12px; box-shadow: 0 10px 28px -8px rgba(30, 27, 75, 0.16);
+    }
+    .qr-zoom-svg svg { width: 100%; height: 100%; display: block; }
+    .qr-zoom-close {
+      position: absolute; top: 22px; right: 26px;
+      width: 44px; height: 44px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.45);
+      background: rgba(255, 255, 255, 0.92); color: #0F172A; font-size: 22px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.22);
     }
     .qr-svg-wrap {
       width: 146px; height: 146px; border-radius: 12px; border: 1px solid #E2E8F0;
@@ -1025,7 +1095,7 @@
       </div>
 
       <div class="arch-wrap a2">
-        <svg class="arch-svg" viewBox="0 0 1200 500" xmlns="http://www.w3.org/2000/svg">
+        <svg class="arch-svg" viewBox="0 0 1280 540" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <marker id="mIndigo" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#2563EB"/></marker>
             <marker id="mViolet" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#7C3AED"/></marker>
@@ -1044,128 +1114,141 @@
             </filter>
           </defs>
 
+          <!-- Clean 4-Zone Architectural Backdrops -->
+          <rect x="8"   y="8" width="212" height="474" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="5 4"/>
+          <text x="114" y="27" text-anchor="middle" font-size="10.5" font-weight="800" fill="#64748B" letter-spacing="0.8">1. CLIENTS &amp; OUTILS</text>
+
+          <rect x="236" y="8" width="224" height="474" rx="18" fill="#EEF2FF" fill-opacity="0.55" stroke="#A5B4FC" stroke-dasharray="5 4"/>
+          <text x="348" y="27" text-anchor="middle" font-size="10.5" font-weight="800" fill="#4338CA" letter-spacing="0.8">2. PASSERELLE UNIQUE</text>
+
+          <rect x="492" y="8" width="308" height="474" rx="18" fill="#F0F9FF" fill-opacity="0.6" stroke="#BAE6FD" stroke-dasharray="5 4"/>
+          <text x="646" y="27" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0369A1" letter-spacing="0.8">3. MICROSERVICES MÉTIER</text>
+
+          <rect x="822" y="8" width="450" height="474" rx="18" fill="#ECFDF5" fill-opacity="0.5" stroke="#A7F3D0" stroke-dasharray="5 4"/>
+          <text x="1047" y="27" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065F46" letter-spacing="0.8">4. BUS ASYNCHRONE &amp; PERSISTANCE POLYGLOTTE</text>
+
           <!-- Subtle Pulsing Node Halos -->
-          <rect x="257" y="115" width="190" height="215" rx="24" stroke="#4F46E5" class="node-halo"/>
-          <rect x="519" y="11"  width="242" height="124" rx="20" stroke="#06B6D4" class="node-halo" style="animation-delay:0.4s;"/>
-          <rect x="519" y="161" width="242" height="132" rx="20" stroke="#4F46E5" class="node-halo" style="animation-delay:0.8s;"/>
-          <rect x="519" y="319" width="242" height="116" rx="20" stroke="#D97706" class="node-halo" style="animation-delay:1.2s;"/>
-          <rect x="809" y="163" width="170" height="128" rx="20" stroke="#10B981" class="node-halo" style="animation-delay:1.6s;"/>
-          <rect x="1019" y="163" width="172" height="128" rx="20" stroke="#059669" class="node-halo" style="animation-delay:2.0s;"/>
+          <rect x="251" y="130" width="194" height="236" rx="22" stroke="#4F46E5" class="node-halo"/>
+          <rect x="511" y="42"  width="270" height="114" rx="18" stroke="#06B6D4" class="node-halo" style="animation-delay:0.4s;"/>
+          <rect x="511" y="200" width="270" height="124" rx="18" stroke="#4F46E5" class="node-halo" style="animation-delay:0.8s;"/>
+          <rect x="511" y="366" width="270" height="106" rx="18" stroke="#D97706" class="node-halo" style="animation-delay:1.2s;"/>
+          <rect x="835" y="212" width="190" height="118" rx="18" stroke="#10B981" class="node-halo" style="animation-delay:1.6s;"/>
+          <rect x="1059" y="212" width="198" height="118" rx="18" stroke="#059669" class="node-halo" style="animation-delay:2.0s;"/>
 
           <!-- Clients -->
-          <rect x="14" y="135" width="188" height="175" rx="18" fill="#EEF2FF" stroke="#818CF8" stroke-width="2" filter="url(#softSh)"/>
-          <text x="108" y="166" text-anchor="middle" font-size="15" font-weight="800" fill="#312E81">Clients &amp; Interfaces</text>
-          <rect x="28" y="182" width="160" height="50" rx="12" fill="#FFFFFF" stroke="#C7D2FE"/>
-          <text x="108" y="204" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F172A">MOSAIK Web &amp; PWA</text>
-          <text x="108" y="222" text-anchor="middle" font-size="11.5" fill="#64748B">React/Vite + Nginx</text>
-          <rect x="28" y="244" width="160" height="50" rx="12" fill="#FFFFFF" stroke="#C7D2FE"/>
-          <text x="108" y="266" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">Swagger / GraphiQL</text>
-          <text x="108" y="284" text-anchor="middle" font-size="11.5" fill="#64748B">Postman (97 tests auto.)</text>
+          <rect x="20" y="148" width="188" height="200" rx="18" fill="#FFFFFF" stroke="#818CF8" stroke-width="2" filter="url(#softSh)"/>
+          <text x="114" y="180" text-anchor="middle" font-size="15" font-weight="800" fill="#312E81">Clients &amp; Interfaces</text>
+          <rect x="34" y="198" width="160" height="58" rx="12" fill="#EEF2FF" stroke="#C7D2FE"/>
+          <text x="114" y="223" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F172A">MOSAIK Web &amp; PWA</text>
+          <text x="114" y="242" text-anchor="middle" font-size="11.5" fill="#475569">React/Vite + Nginx</text>
+          <rect x="34" y="270" width="160" height="58" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+          <text x="114" y="295" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">Swagger / GraphiQL</text>
+          <text x="114" y="314" text-anchor="middle" font-size="11.5" fill="#475569">Postman (97 assertions)</text>
 
           <!-- API Gateway -->
-          <rect x="262" y="120" width="180" height="205" rx="20" fill="url(#gwGrad)" filter="url(#softSh)"/>
-          <text x="352" y="156" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">API Gateway</text>
-          <text x="352" y="177" text-anchor="middle" font-size="12" fill="#C7D2FE">Spring Cloud Gateway</text>
-          <rect x="280" y="196" width="144" height="29" rx="9" fill="rgba(255,255,255,0.16)"/>
-          <text x="352" y="215" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">Port :8080 Unique</text>
-          <rect x="280" y="236" width="144" height="29" rx="9" fill="rgba(255,255,255,0.16)"/>
-          <text x="352" y="255" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FDE68A">Sécurité JWT HS256</text>
-          <rect x="280" y="276" width="144" height="29" rx="9" fill="rgba(255,255,255,0.16)"/>
-          <text x="352" y="295" text-anchor="middle" font-size="12" font-weight="700" fill="#BAE6FD">Routage • CORS • Trace</text>
+          <rect x="256" y="135" width="184" height="226" rx="20" fill="url(#gwGrad)" filter="url(#softSh)"/>
+          <text x="348" y="174" text-anchor="middle" font-size="17" font-weight="800" fill="#FFFFFF">API Gateway</text>
+          <text x="348" y="196" text-anchor="middle" font-size="12" fill="#C7D2FE">Spring Cloud Gateway</text>
+          <rect x="274" y="218" width="148" height="32" rx="9" fill="rgba(255,255,255,0.16)"/>
+          <text x="348" y="239" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">Port :8080 Unique</text>
+          <rect x="274" y="262" width="148" height="32" rx="9" fill="rgba(255,255,255,0.16)"/>
+          <text x="348" y="283" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FDE68A">Sécurité JWT HS256</text>
+          <rect x="274" y="306" width="148" height="32" rx="9" fill="rgba(255,255,255,0.16)"/>
+          <text x="348" y="327" text-anchor="middle" font-size="12" font-weight="700" fill="#BAE6FD">Routage • CORS • Trace</text>
 
           <!-- Product Service -->
-          <rect x="524" y="16" width="232" height="114" rx="16" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.2" filter="url(#softSh)"/>
-          <text x="640" y="44" text-anchor="middle" font-size="15.5" font-weight="800" fill="#0369A1">Product Service</text>
-          <text x="640" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">REST :8081 • GraphQL • gRPC :9091</text>
-          <text x="640" y="86" text-anchor="middle" font-size="11.5" fill="#64748B">Catalogue 20 produits / 5 boutiques</text>
-          <rect x="546" y="96" width="188" height="24" rx="7" fill="#E0F2FE"/>
-          <text x="640" y="112" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0369A1">ReserveStock / ReleaseStock</text>
+          <rect x="516" y="47" width="260" height="104" rx="16" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.2" filter="url(#softSh)"/>
+          <text x="646" y="73" text-anchor="middle" font-size="15.5" font-weight="800" fill="#0369A1">Product Service</text>
+          <text x="646" y="93" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">REST :8081 • GraphQL • gRPC :9091</text>
+          <text x="646" y="111" text-anchor="middle" font-size="11.2" fill="#64748B">Catalogue 20 produits / 5 boutiques</text>
+          <rect x="550" y="120" width="192" height="22" rx="7" fill="#E0F2FE"/>
+          <text x="646" y="135" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0369A1">ReserveStock / ReleaseStock</text>
 
           <!-- Order Service -->
-          <rect x="524" y="166" width="232" height="122" rx="16" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.5" filter="url(#softSh)"/>
-          <text x="640" y="194" text-anchor="middle" font-size="15.5" font-weight="800" fill="#312E81">Order Service (SAGA)</text>
-          <text x="640" y="216" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">REST :8084 • gRPC :9090</text>
-          <text x="640" y="236" text-anchor="middle" font-size="11.5" fill="#64748B">Orchestrateur + Resilience4j</text>
-          <rect x="540" y="248" width="200" height="28" rx="8" fill="#EEF2FF"/>
-          <text x="640" y="266" text-anchor="middle" font-size="11.5" font-weight="800" fill="#4338CA">Cancel • Approve • StreamStatus</text>
+          <rect x="516" y="205" width="260" height="114" rx="16" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.5" filter="url(#softSh)"/>
+          <text x="646" y="232" text-anchor="middle" font-size="15.5" font-weight="800" fill="#312E81">Order Service (SAGA)</text>
+          <text x="646" y="253" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">REST :8084 • gRPC :9090</text>
+          <text x="646" y="272" text-anchor="middle" font-size="11.5" fill="#64748B">Orchestrateur + Resilience4j</text>
+          <rect x="544" y="284" width="204" height="25" rx="8" fill="#EEF2FF"/>
+          <text x="646" y="301" text-anchor="middle" font-size="11.5" font-weight="800" fill="#4338CA">Cancel • Approve • StreamStatus</text>
 
           <!-- Payment Service -->
-          <rect x="524" y="324" width="232" height="106" rx="16" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2" filter="url(#softSh)"/>
-          <text x="640" y="352" text-anchor="middle" font-size="15.5" font-weight="800" fill="#B45309">Payment Service</text>
-          <text x="640" y="373" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">SOAP 1.1 / WSDL :8082</text>
-          <text x="640" y="392" text-anchor="middle" font-size="11.5" fill="#64748B">Contract-First (payment.xsd)</text>
-          <rect x="552" y="401" width="176" height="21" rx="6" fill="#FEF3C7"/>
-          <text x="640" y="416" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400E">5 SOAP Faults Typées</text>
+          <rect x="516" y="371" width="260" height="96" rx="16" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2" filter="url(#softSh)"/>
+          <text x="646" y="396" text-anchor="middle" font-size="15.5" font-weight="800" fill="#B45309">Payment Service</text>
+          <text x="646" y="416" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">SOAP 1.1 / WSDL :8082</text>
+          <text x="646" y="434" text-anchor="middle" font-size="11.2" fill="#64748B">Contract-First (payment.xsd)</text>
+          <rect x="556" y="442" width="180" height="20" rx="6" fill="#FEF3C7"/>
+          <text x="646" y="456" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400E">5 SOAP Faults Typées</text>
 
-          <!-- RabbitMQ -->
-          <rect x="814" y="168" width="160" height="118" rx="16" fill="#FFF7ED" stroke="#EA580C" stroke-width="2" filter="url(#softSh)"/>
-          <text x="894" y="196" text-anchor="middle" font-size="15" font-weight="800" fill="#C2410C">RabbitMQ</text>
-          <text x="894" y="218" text-anchor="middle" font-size="12" fill="#7C2D12">AMQP :5672 / :15672</text>
-          <text x="894" y="241" text-anchor="middle" font-size="12" font-weight="800" fill="#9A3412">order.exchange</text>
-          <text x="894" y="263" text-anchor="middle" font-size="11.5" fill="#9A3412">order.paid • order.dlq</text>
+          <!-- Zone 4: Databases + RabbitMQ + Notification aligned orthogonally -->
+          <rect x="840" y="47" width="202" height="54" rx="12" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.8"/>
+          <text x="941" y="70" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0369A1">PostgreSQL (product)</text>
+          <text x="941" y="88" text-anchor="middle" font-size="11" fill="#0284C7">:5432 • Produits &amp; Stock</text>
 
-          <!-- Notification Service -->
-          <rect x="1024" y="168" width="162" height="118" rx="16" fill="#FFFFFF" stroke="#059669" stroke-width="2.2" filter="url(#softSh)"/>
-          <text x="1105" y="196" text-anchor="middle" font-size="15" font-weight="800" fill="#047857">Notification</text>
-          <text x="1105" y="218" text-anchor="middle" font-size="12" fill="#334155">REST :8083 + AMQP</text>
-          <text x="1105" y="239" text-anchor="middle" font-size="11.5" fill="#64748B">Chorégraphie Asynchrone</text>
-          <rect x="1038" y="250" width="134" height="24" rx="7" fill="#D1FAE5"/>
-          <text x="1105" y="266" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065F46">Alertes persistées</text>
+          <rect x="1064" y="47" width="190" height="54" rx="12" fill="#FFE4E6" stroke="#FB7185" stroke-width="1.8"/>
+          <text x="1159" y="70" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9F1239">Redis Cache (:6379)</text>
+          <text x="1159" y="88" text-anchor="middle" font-size="11" fill="#BE123C">Accélération catalogue</text>
 
-          <!-- Databases -->
-          <rect x="814" y="20" width="174" height="50" rx="12" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.6"/>
-          <text x="901" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0369A1">PostgreSQL (product)</text>
-          <text x="901" y="59" text-anchor="middle" font-size="11" fill="#0284C7">:5432 • Produits &amp; Stock</text>
+          <rect x="840" y="130" width="202" height="54" rx="12" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.8"/>
+          <text x="941" y="153" text-anchor="middle" font-size="12.5" font-weight="800" fill="#312E81">PostgreSQL (order)</text>
+          <text x="941" y="171" text-anchor="middle" font-size="11" fill="#4338CA">:5433 • États SAGA</text>
 
-          <rect x="1008" y="20" width="178" height="50" rx="12" fill="#FFE4E6" stroke="#FB7185" stroke-width="1.6"/>
-          <text x="1097" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9F1239">Redis Cache (:6379)</text>
-          <text x="1097" y="59" text-anchor="middle" font-size="11" fill="#BE123C">Accélération catalogue</text>
+          <rect x="840" y="217" width="180" height="108" rx="16" fill="#FFF7ED" stroke="#EA580C" stroke-width="2" filter="url(#softSh)"/>
+          <text x="930" y="245" text-anchor="middle" font-size="15" font-weight="800" fill="#C2410C">RabbitMQ</text>
+          <text x="930" y="267" text-anchor="middle" font-size="12" fill="#7C2D12">AMQP :5672 / :15672</text>
+          <text x="930" y="289" text-anchor="middle" font-size="12" font-weight="800" fill="#9A3412">order.exchange</text>
+          <text x="930" y="310" text-anchor="middle" font-size="11.5" fill="#9A3412">order.paid • order.dlq</text>
 
-          <rect x="814" y="88" width="174" height="50" rx="12" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.6"/>
-          <text x="901" y="110" text-anchor="middle" font-size="12.5" font-weight="800" fill="#312E81">PostgreSQL (order)</text>
-          <text x="901" y="127" text-anchor="middle" font-size="11" fill="#4338CA">:5433 • États SAGA</text>
+          <rect x="1064" y="217" width="190" height="108" rx="16" fill="#FFFFFF" stroke="#059669" stroke-width="2.2" filter="url(#softSh)"/>
+          <text x="1159" y="245" text-anchor="middle" font-size="15" font-weight="800" fill="#047857">Notification</text>
+          <text x="1159" y="266" text-anchor="middle" font-size="12" fill="#334155">REST :8083 + AMQP</text>
+          <text x="1159" y="286" text-anchor="middle" font-size="11.5" fill="#64748B">Chorégraphie Asynchrone</text>
+          <rect x="1084" y="295" width="150" height="22" rx="7" fill="#D1FAE5"/>
+          <text x="1159" y="310" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065F46">Alertes persistées</text>
 
-          <rect x="814" y="352" width="174" height="52" rx="12" fill="#FEF3C7" stroke="#FBBF24" stroke-width="1.6"/>
-          <text x="901" y="375" text-anchor="middle" font-size="12.5" font-weight="800" fill="#92400E">MySQL 8 (payment)</text>
-          <text x="901" y="393" text-anchor="middle" font-size="11" fill="#B45309">:3306 • Transactions</text>
+          <rect x="840" y="392" width="180" height="54" rx="12" fill="#FEF3C7" stroke="#FBBF24" stroke-width="1.8"/>
+          <text x="930" y="415" text-anchor="middle" font-size="12.5" font-weight="800" fill="#92400E">MySQL 8 (payment)</text>
+          <text x="930" y="433" text-anchor="middle" font-size="11" fill="#B45309">:3306 • Transactions</text>
 
-          <rect x="1024" y="340" width="162" height="54" rx="12" fill="#D1FAE5" stroke="#34D399" stroke-width="1.6"/>
-          <text x="1105" y="364" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065F46">MongoDB 7 (notifs)</text>
-          <text x="1105" y="382" text-anchor="middle" font-size="11" fill="#047857">:27017 • Documents</text>
+          <rect x="1064" y="392" width="190" height="54" rx="12" fill="#D1FAE5" stroke="#34D399" stroke-width="1.8"/>
+          <text x="1159" y="415" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065F46">MongoDB 7 (notifs)</text>
+          <text x="1159" y="433" text-anchor="middle" font-size="11" fill="#047857">:27017 • Documents</text>
 
           <!-- Zipkin Banner -->
-          <rect x="14" y="450" width="1172" height="38" rx="12" fill="#EDE9FE" stroke="#A78BFA" stroke-width="1.8"/>
-          <text x="600" y="474" text-anchor="middle" font-size="13.5" font-weight="800" fill="#5B21B6">
+          <rect x="8" y="494" width="1264" height="38" rx="12" fill="#EDE9FE" stroke="#A78BFA" stroke-width="1.8"/>
+          <text x="640" y="518" text-anchor="middle" font-size="13.5" font-weight="800" fill="#5B21B6">
             Observabilité Transversale : Micrometer Tracing + Zipkin (:9411) • Propagation W3C traceId/spanId • Spring Actuator /health
           </text>
 
-          <!-- Animated Protocol Paths -->
-          <path id="pClientGw" d="M202 222 L256 222" stroke="#2563EB" stroke-width="3" fill="none" class="flow-dash" marker-end="url(#mIndigo)"/>
-          <text x="230" y="211" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">JWT</text>
+          <!-- Animated Protocol Paths (Clean Open Lanes) -->
+          <path id="pClientGw" d="M208 248 L250 248" stroke="#2563EB" stroke-width="3" fill="none" class="flow-dash" marker-end="url(#mIndigo)"/>
+          <text x="229" y="236" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">JWT</text>
 
-          <path id="pGwProdRest" d="M442 160 L518 64" stroke="#2563EB" stroke-width="2.6" fill="none" class="flow-dash" marker-end="url(#mIndigo)"/>
-          <path id="pGwProdGql"  d="M442 182 Q472 114 518 86" stroke="#7C3AED" stroke-width="2.4" fill="none" class="flow-dash" marker-end="url(#mViolet)"/>
-          <text x="454" y="96" text-anchor="middle" font-size="11" font-weight="800" fill="#5B21B6">REST / GraphQL</text>
+          <path id="pGwProdRest" d="M440 194 C474 176, 474 88, 510 88" stroke="#2563EB" stroke-width="2.6" fill="none" class="flow-dash" marker-end="url(#mIndigo)"/>
+          <path id="pGwProdGql"  d="M440 214 C480 198, 480 118, 510 118" stroke="#7C3AED" stroke-width="2.4" fill="none" class="flow-dash" marker-end="url(#mViolet)"/>
+          <rect x="442" y="102" width="96" height="20" rx="6" fill="#FFFFFF" stroke="#C4B5FD"/>
+          <text x="490" y="116" text-anchor="middle" font-size="10.8" font-weight="800" fill="#5B21B6">REST / GraphQL</text>
 
-          <path id="pGwOrder" d="M442 226 L518 226" stroke="#2563EB" stroke-width="2.8" fill="none" class="flow-dash" marker-end="url(#mIndigo)"/>
-          <text x="480" y="216" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">REST</text>
+          <path id="pGwOrder" d="M440 258 L510 258" stroke="#2563EB" stroke-width="2.8" fill="none" class="flow-dash" marker-end="url(#mIndigo)"/>
+          <text x="475" y="248" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">REST</text>
 
-          <path id="pGwPay" d="M442 282 L518 372" stroke="#D97706" stroke-width="2.4" fill="none" class="flow-dash" marker-end="url(#mAmber)"/>
-          <text x="462" y="346" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B45309">SOAP</text>
+          <path id="pGwPay" d="M440 316 C474 334, 474 416, 510 416" stroke="#D97706" stroke-width="2.4" fill="none" class="flow-dash" marker-end="url(#mAmber)"/>
+          <text x="472" y="388" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B45309">SOAP</text>
 
-          <path id="pOrderProdGrpc" d="M640 166 L640 136" stroke="#06B6D4" stroke-width="3" fill="none" class="flow-dash" marker-end="url(#mCyan)"/>
-          <rect x="650" y="138" width="76" height="20" rx="6" fill="#ECFEFF" stroke="#22D3EE"/>
-          <text x="688" y="152" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0E7490">gRPC :9091</text>
+          <!-- Wide Clear Vertical Lanes Between Microservices -->
+          <path id="pOrderProdGrpc" d="M646 205 L646 157" stroke="#06B6D4" stroke-width="3" fill="none" class="flow-dash" marker-end="url(#mCyan)"/>
+          <rect x="658" y="170" width="84" height="22" rx="7" fill="#ECFEFF" stroke="#22D3EE"/>
+          <text x="700" y="185" text-anchor="middle" font-size="11" font-weight="800" fill="#0E7490">gRPC :9091</text>
 
-          <path id="pOrderPaySoap" d="M640 288 L640 318" stroke="#D97706" stroke-width="3" fill="none" class="flow-dash" marker-end="url(#mAmber)"/>
-          <rect x="650" y="293" width="126" height="20" rx="6" fill="#FEF3C7" stroke="#FCD34D"/>
-          <text x="713" y="307" text-anchor="middle" font-size="10.5" font-weight="800" fill="#B45309">SOAP + Resilience4j</text>
+          <path id="pOrderPaySoap" d="M646 319 L646 365" stroke="#D97706" stroke-width="3" fill="none" class="flow-dash" marker-end="url(#mAmber)"/>
+          <rect x="658" y="331" width="128" height="22" rx="7" fill="#FEF3C7" stroke="#FCD34D"/>
+          <text x="722" y="346" text-anchor="middle" font-size="11" font-weight="800" fill="#B45309">SOAP + Resilience4j</text>
 
-          <path id="pOrderMq" d="M756 226 L808 226" stroke="#10B981" stroke-width="2.8" fill="none" class="flow-dash" marker-end="url(#mEmerald)"/>
-          <text x="782" y="216" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">AMQP</text>
+          <path id="pOrderMq" d="M776 271 L834 271" stroke="#10B981" stroke-width="2.8" fill="none" class="flow-dash" marker-end="url(#mEmerald)"/>
+          <text x="805" y="261" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">AMQP</text>
 
-          <path id="pMqNotif" d="M974 226 L1018 226" stroke="#10B981" stroke-width="2.8" fill="none" class="flow-dash" marker-end="url(#mEmerald)"/>
-          <text x="996" y="216" text-anchor="middle" font-size="10.5" font-weight="800" fill="#047857">Event</text>
+          <path id="pMqNotif" d="M1020 271 L1058 271" stroke="#10B981" stroke-width="2.8" fill="none" class="flow-dash" marker-end="url(#mEmerald)"/>
+          <text x="1039" y="261" text-anchor="middle" font-size="10.5" font-weight="800" fill="#047857">Event</text>
 
           <!-- Color-Coded Glowing Data Packets -->
           <circle r="4.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.3" filter="url(#pktGlow)">
@@ -1196,12 +1279,12 @@
             <animateMotion dur="1.5s" begin="0.9s" repeatCount="indefinite"><mpath href="#pMqNotif"/></animateMotion>
           </circle>
 
-          <!-- DB Links -->
-          <path d="M756 46 L812 46" stroke="#0284C7" stroke-width="2" stroke-dasharray="5 4"/>
-          <path d="M988 46 L1006 46" stroke="#E11D48" stroke-width="2" stroke-dasharray="5 4"/>
-          <path d="M756 196 L812 114" stroke="#4F46E5" stroke-width="2" stroke-dasharray="5 4"/>
-          <path d="M756 378 L812 378" stroke="#D97706" stroke-width="2" stroke-dasharray="5 4"/>
-          <path d="M1105 286 L1105 338" stroke="#059669" stroke-width="2" stroke-dasharray="5 4"/>
+          <!-- Clean Orthogonal DB Links -->
+          <path d="M776 74 L840 74" stroke="#0284C7" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M1042 74 L1064 74" stroke="#E11D48" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M776 232 L808 232 L808 157 L840 157" stroke="#4F46E5" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+          <path d="M776 419 L840 419" stroke="#D97706" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M1159 325 L1159 392" stroke="#059669" stroke-width="2" stroke-dasharray="5 4"/>
         </svg>
         <div class="arch-legend">
           <span class="arch-legend-item"><span class="arch-dot" style="background:#2563EB;"></span>REST / JWT</span>
@@ -1738,9 +1821,24 @@
     <!-- ==================== SLIDE 12 : CONDUCTEUR DÉMONSTRATION LIVE (SANS TEMPS, WEB MOATAZ & MOBILE ONS) ==================== -->
     <section class="slide" data-slide="12">
       <div class="slide-header a1">
-        <div class="eyebrow amber">Transition Démonstration Live • Web : Moataz Triki &amp; Mobile PWA : Ons Yangui</div>
-        <h2 class="slide-h2">Scénario de la Démonstration Live en 6 Actes</h2>
-        <p class="slide-lead">Validation concrète en temps réel de chaque exigence fonctionnelle, résiliente et Cloud-Native devant le jury.</p>
+        <div class="eyebrow amber">Pause Démonstration Live • Passage de Relais Avant Conclusion</div>
+        <h2 class="slide-h2">Place à la Démonstration Live en 6 Actes</h2>
+        <p class="slide-lead">Validation en direct sur la plateforme avant les slides de perspectives et de bilan final.</p>
+      </div>
+
+      <div class="relay-strip a2">
+        <div class="relay-step current">
+          <span class="relay-num">1</span>
+          <div><strong style="font-size:13.5px; color:var(--indigo-dark);">Moataz Triki — Démo Web</strong><br/><span style="font-size:11.8px; color:var(--ink-2);">Catalogue JWT, SAGA, Chaos &amp; Preuves K8s</span></div>
+        </div>
+        <div class="relay-step step-ons">
+          <span class="relay-num">2</span>
+          <div><strong style="font-size:13.5px; color:#5B21B6;">Ons Yangui — Démo Mobile PWA</strong><br/><span style="font-size:11.8px; color:var(--ink-2);">Smartphone &amp; GraphQL anti over-fetching</span></div>
+        </div>
+        <div class="relay-step step-yassine">
+          <span class="relay-num">3</span>
+          <div><strong style="font-size:13.5px; color:#065F46;">Reprise Yassine — Slides 13 &amp; 14</strong><br/><span style="font-size:11.8px; color:var(--ink-2);">Perspectives, QR Codes Live &amp; Questions</span></div>
+        </div>
       </div>
 
       <div class="demo-bento a2" id="demoBento">
@@ -1924,7 +2022,7 @@
           <div class="a4" style="display:flex; align-items:center; gap:14px;">
             <div style="display:inline-flex; align-items:center; gap:10px; background:linear-gradient(135deg,#3730A3,#0284C7); color:#fff; padding:12px 22px; border-radius:999px; font-weight:800; font-size:14.2px; white-space:nowrap; box-shadow:0 12px 28px -6px rgba(79,70,229,0.45);">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              Merci pour votre attention • Place à la Démonstration &amp; Questions
+              Merci pour votre attention • Place aux Questions du Jury
             </div>
           </div>
         </div>
@@ -1947,8 +2045,11 @@
           <img src="assets/soa-cloud-3d.jpg" alt="MOSAIK Cloud 3D" style="height:156px; width:auto; max-width:100%; margin:0 auto; display:block; border-radius:14px; border:1px solid rgba(165,180,252,0.5);" />
 
           <div class="qr-dual">
-            <div class="qr-box">
-              <span class="tag tag-indigo">1. Tester MOSAIK Live</span>
+            <div class="qr-box" id="qrSiteBox" onclick="openQrZoom('site')" title="Cliquer pour agrandir en plein écran">
+              <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:6px;">
+                <span class="tag tag-indigo">1. Tester MOSAIK Live</span>
+                <span class="qr-zoom-chip">Zoom ↗</span>
+              </div>
               <div class="qr-svg-wrap" id="qrSiteSlot"></div>
               <div style="font-size:12.5px; color:var(--ink-2); line-height:1.3;">
                 <strong>Ouvrir MOSAIK Market</strong><br/>sur votre smartphone (PWA)
@@ -1956,8 +2057,11 @@
               <div class="qr-url-hint" id="qrSiteHint">github.com/moatazz12/Projet-SOA-Ecommerce</div>
             </div>
 
-            <div class="qr-box">
-              <span class="tag tag-amber">2. Noter &amp; Commenter</span>
+            <div class="qr-box" id="qrEvalBox" onclick="openQrZoom('eval')" title="Cliquer pour agrandir en plein écran">
+              <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:6px;">
+                <span class="tag tag-amber">2. Noter &amp; Commenter</span>
+                <span class="qr-zoom-chip">Zoom ↗</span>
+              </div>
               <div class="qr-svg-wrap" id="qrEvalSlot"></div>
               <div style="font-size:12.5px; color:var(--ink-2); line-height:1.3;">
                 <strong>Évaluation Interactive</strong><br/>Note + Avis en direct
@@ -1974,6 +2078,18 @@
     </section>
 
   </main>
+
+  <!-- Fullscreen Blurred Backdrop QR Zoom Lightbox (Click QR card to open, click outside or Esc to close) -->
+  <div class="qr-zoom-modal" id="qrZoomModal" onclick="if (event.target === this) closeQrZoom()">
+    <button class="qr-zoom-close" onclick="closeQrZoom()" aria-label="Fermer le zoom">&times;</button>
+    <div class="qr-zoom-card">
+      <span class="tag tag-indigo" id="qrZoomTag">1. Tester MOSAIK Live</span>
+      <h3 style="font-family:var(--font-display); font-size:23px; color:var(--indigo-dark);" id="qrZoomTitle">Ouvrir MOSAIK Market sur Smartphone</h3>
+      <div class="qr-zoom-svg" id="qrZoomSlot"></div>
+      <div class="qr-url-hint" id="qrZoomUrl" style="font-size:13px; color:var(--ink); background:#EEF2FF; padding:6px 14px; border-radius:999px;"></div>
+      <span style="font-size:12.5px; color:var(--muted); font-weight:600;">Scannez maintenant • Cliquez en dehors ou appuyez sur Échap pour revenir</span>
+    </div>
+  </div>
 
   <!-- Hidden Speaker Notes Drawer (Press N) -->
   <aside class="notes-drawer" id="notesDrawer">
@@ -2446,6 +2562,11 @@
       return String(url || '').replace(/^https?:\/\//i, '');
     }
 
+    let lastQrUrls = {
+      site: 'https://github.com/moatazz12/Projet-SOA-Ecommerce',
+      eval: 'http://localhost:3099/evaluer'
+    };
+
     /* Dynamic Offline QR Loader (localStorage override > ./live-urls.js > /api/live-urls auto-sync) */
     function isStaleTunnelStorage(val) {
       return typeof val === 'string' && /\.trycloudflare\.com\b/i.test(val);
@@ -2460,6 +2581,7 @@
       }
       const siteUrl = savedSite || window.MOSAIK_LIVE_URL || 'https://github.com/moatazz12/Projet-SOA-Ecommerce';
       const evalUrl = savedEval || window.MOSAIK_EVAL_URL || 'http://localhost:3099/evaluer';
+      lastQrUrls = { site: siteUrl, eval: evalUrl };
 
       const siteSlot = document.getElementById('qrSiteSlot');
       const evalSlot = document.getElementById('qrEvalSlot');
@@ -2486,6 +2608,33 @@
           modeTag.textContent = 'Mode Standby';
           modeTag.className = 'tag tag-indigo';
         }
+      }
+    }
+    let activeZoomKind = null;
+    function openQrZoom(kind) {
+      activeZoomKind = kind;
+      const isEval = kind === 'eval';
+      const url = isEval ? lastQrUrls.eval : lastQrUrls.site;
+      const tag = document.getElementById('qrZoomTag');
+      const title = document.getElementById('qrZoomTitle');
+      const slot = document.getElementById('qrZoomSlot');
+      const urlEl = document.getElementById('qrZoomUrl');
+      if (tag) {
+        tag.textContent = isEval ? '2. Noter & Commenter' : '1. Tester MOSAIK Live';
+        tag.className = isEval ? 'tag tag-amber' : 'tag tag-indigo';
+      }
+      if (title) title.textContent = isEval ? 'Évaluation Interactive en Direct' : 'Ouvrir MOSAIK Market (PWA)';
+      if (slot) slot.innerHTML = OfflineQR.renderSvg(url, isEval ? '#0F172A' : '#1E1B4B', '#FFFFFF', 2);
+      if (urlEl) urlEl.textContent = formatUrlHint(url);
+      document.getElementById('qrZoomModal').classList.add('open');
+    }
+    function closeQrZoom() {
+      activeZoomKind = null;
+      document.getElementById('qrZoomModal').classList.remove('open');
+    }
+    function refreshOpenQrZoom() {
+      if (activeZoomKind && document.getElementById('qrZoomModal').classList.contains('open')) {
+        openQrZoom(activeZoomKind);
       }
     }
     function openQrModal() { document.getElementById('qrModal').classList.add('open'); }
@@ -2532,6 +2681,7 @@
           window.MOSAIK_RESULTS_URL = data.resultsUrl;
           window.MOSAIK_LIVE_MODE = data.mode;
           applySavedQrs();
+          refreshOpenQrZoom();
         }
       } catch {}
     }
@@ -2593,6 +2743,10 @@
     function prevSlide() { if (current > 1) { current--; updateUI(); } }
 
     document.addEventListener('keydown', e => {
+      if (document.getElementById('qrZoomModal').classList.contains('open')) {
+        if (e.key === 'Escape' || e.key === ' ') { e.preventDefault(); closeQrZoom(); }
+        return;
+      }
       if (document.getElementById('qrModal').classList.contains('open')) {
         if (e.key === 'Escape') closeQrModal();
         return;

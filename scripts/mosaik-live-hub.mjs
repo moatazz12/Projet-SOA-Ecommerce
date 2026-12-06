@@ -1179,7 +1179,10 @@ function renderResultatsPage() {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Résultats Live — Évaluation MOSAIK Market</title>
+  <title>Mur des Résultats Live — MOSAIK Market SOA 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --ink: #0F172A;
@@ -1196,36 +1199,56 @@ function renderResultatsPage() {
       min-height: 100vh;
       font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
       color: var(--ink);
-      background: linear-gradient(135deg, #DCE7FF 0%, #EAF1FF 35%, #E2F3FE 70%, #EDE9FE 100%);
-      padding: 26px 28px;
+      background:
+        radial-gradient(65% 50% at 8% 8%, rgba(129, 140, 248, 0.28), transparent 65%),
+        radial-gradient(55% 50% at 92% 14%, rgba(56, 189, 248, 0.25), transparent 65%),
+        linear-gradient(135deg, #DCE7FF 0%, #EAF1FF 38%, #E2F3FE 72%, #EDE9FE 100%);
+      padding: 24px 28px 36px;
+      position: relative;
+      overflow-x: hidden;
     }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(79, 70, 229, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(79, 70, 229, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #confettiCanvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 90;
+      width: 100%; height: 100%;
+    }
+    .live-toast {
+      position: fixed; top: 18px; left: 50%; transform: translate(-50%, -130%);
+      z-index: 95;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 22px; border-radius: 999px;
+      background: linear-gradient(135deg, #047857, #059669, #0284C7);
+      color: #FFFFFF; font-weight: 800; font-size: 14.5px;
+      box-shadow: 0 18px 38px -8px rgba(5, 150, 105, 0.55);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      opacity: 0; pointer-events: none; white-space: nowrap;
+    }
+    .live-toast.show { transform: translate(-50%, 0); opacity: 1; }
     .wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
+      position: relative; z-index: 1;
+      max-width: 1220px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 18px;
     }
     .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 14px;
     }
     .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: rgba(5, 150, 105, 0.12);
-      color: #065F46;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 999px;
+      background: rgba(5, 150, 105, 0.12); color: #065F46;
       border: 1px solid rgba(5, 150, 105, 0.3);
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+      font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
     }
     .live-dot {
       width: 8px; height: 8px; border-radius: 50%; background: var(--emerald);
@@ -1237,124 +1260,150 @@ function renderResultatsPage() {
       100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
     }
     h1 {
-      font-size: clamp(26px, 2.8vw, 38px);
-      font-weight: 800;
-      letter-spacing: -0.025em;
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(24px, 2.7vw, 36px); font-weight: 700; letter-spacing: -0.025em;
+      margin-top: 6px;
     }
     .brand {
       background: linear-gradient(120deg, #312E81 0%, #4F46E5 45%, #0284C7 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
     }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ctrl-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 12px; border: 1.5px solid #C7D2FE;
+      background: rgba(255,255,255,0.92); color: var(--indigo-dark);
+      font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 14px -6px rgba(30,27,75,0.14); transition: all 0.2s ease;
+    }
+    .ctrl-btn:hover { transform: translateY(-1px); border-color: var(--indigo); background: #FFFFFF; }
+    .ctrl-btn.on { background: #4F46E5; color: #FFFFFF; border-color: #4F46E5; }
+
     .grid-top {
-      display: grid;
-      grid-template-columns: 0.9fr 1.1fr;
-      gap: 18px;
+      display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 18px;
     }
-    @media (max-width: 840px) { .grid-top { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { .grid-top { grid-template-columns: 1fr; } }
     .glass {
       background: rgba(255, 255, 255, 0.90);
-      backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1.5px solid rgba(255, 255, 255, 0.96);
-      border-radius: 22px;
-      padding: 22px 24px;
-      box-shadow: 0 14px 34px -10px rgba(30, 27, 75, 0.14);
+      border-radius: 22px; padding: 20px 24px;
+      box-shadow: 0 16px 36px -12px rgba(30, 27, 75, 0.14);
     }
-    .score-hero {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-    }
+    .score-hero { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
     .score-num {
-      font-size: clamp(46px, 5vw, 66px);
-      font-weight: 800;
-      line-height: 1;
-      color: var(--indigo-dark);
-      letter-spacing: -0.03em;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(46px, 5vw, 64px); font-weight: 700; line-height: 1;
+      color: var(--indigo-dark); letter-spacing: -0.03em;
+      transition: transform 0.3s ease;
     }
-    .score-sub {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-top: 6px;
-    }
+    .score-num.bump { transform: scale(1.08); color: var(--emerald); }
+    .score-stars { display: inline-flex; gap: 4px; margin-top: 8px; color: #F59E0B; }
+    .score-sub { font-size: 13.5px; font-weight: 700; color: var(--muted); margin-top: 4px; }
     .votes-badge {
-      padding: 12px 18px;
-      border-radius: 16px;
-      background: #EEF2FF;
-      border: 1px solid #C7D2FE;
-      text-align: center;
+      padding: 14px 20px; border-radius: 18px;
+      background: linear-gradient(135deg, #EEF2FF, #E0F2FE);
+      border: 1.5px solid #C7D2FE; text-align: center; min-width: 118px;
     }
-    .votes-badge strong { display: block; font-size: 28px; font-weight: 800; color: var(--indigo); line-height: 1; }
-    .votes-badge span { font-size: 12px; font-weight: 700; color: var(--indigo-dark); }
-    .bar-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; }
+    .votes-badge strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700; color: var(--indigo); line-height: 1; }
+    .votes-badge span { font-size: 12px; font-weight: 800; color: var(--indigo-dark); }
+
+    .bar-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
     .bar-row:last-child { margin-bottom: 0; }
     .bar-lbl { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
-    .bar-track { height: 11px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.55s ease; }
-    .fill-arch { background: linear-gradient(90deg, #4F46E5, #6366F1); }
+    .bar-track { height: 12px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    .fill-arch { background: linear-gradient(90deg, #4F46E5, #818CF8); }
     .fill-ux   { background: linear-gradient(90deg, #0284C7, #38BDF8); }
     .fill-demo { background: linear-gradient(90deg, #059669, #34D399); }
-    .feed-title {
-      font-size: 16px; font-weight: 800; color: var(--ink);
-      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+
+    .feed-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
     }
+    .feed-title { font-size: 16.5px; font-weight: 800; color: var(--ink); }
+    .filter-pills { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .f-pill {
+      padding: 6px 12px; border-radius: 999px; border: 1.5px solid #CBD5E1;
+      background: #FFFFFF; color: var(--ink-2); font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .f-pill.active { background: #312E81; color: #FFFFFF; border-color: #312E81; }
+
     .feed-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 14px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px;
     }
     .comment-card {
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid #E2E8F0;
-      border-radius: 16px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.1);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid #E2E8F0;
+      border-radius: 18px; padding: 15px 17px;
+      display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.1);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .comment-card:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -10px rgba(30, 27, 75, 0.16); }
+    .comment-card.vip-jury {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 55%, #EEF2FF 100%);
+      border: 2px solid #F59E0B;
+      box-shadow: 0 14px 30px -8px rgba(217, 119, 6, 0.22);
+    }
+    .comment-card.is-new {
+      animation: popNewCard 0.55s cubic-bezier(0.22, 1, 0.36, 1), newGlow 3.2s ease-out;
+    }
+    @keyframes popNewCard {
+      from { opacity: 0; transform: translateY(-14px) scale(0.94); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes newGlow {
+      0%   { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45), 0 14px 30px -8px rgba(5, 150, 105, 0.3); border-color: #10B981; }
+      100% { box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.1); }
     }
     .c-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .c-author { font-weight: 800; font-size: 14px; color: var(--ink); }
+    .c-author { font-weight: 800; font-size: 14.5px; color: var(--ink); }
     .c-score {
-      font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      font-size: 12.2px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
       background: #FEF3C7; color: #92400E;
     }
     .c-role {
-      font-size: 11px; font-weight: 700; color: var(--indigo-dark);
-      background: #EEF2FF; padding: 2px 8px; border-radius: 999px; display: inline-block; width: fit-content;
+      font-size: 11px; font-weight: 800; color: var(--indigo-dark);
+      background: #EEF2FF; padding: 3px 9px; border-radius: 999px; display: inline-block; width: fit-content;
     }
-    .c-body { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+    .vip-jury .c-role { background: #FEF3C7; color: #92400E; }
+    .c-body { font-size: 13.5px; color: var(--ink-2); line-height: 1.48; }
     .c-time { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: auto; }
     .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 14.5px;
-      background: rgba(255, 255, 255, 0.7);
-      border-radius: 16px;
+      grid-column: 1 / -1; text-align: center; padding: 40px 18px;
+      color: var(--muted); font-weight: 600; font-size: 14.5px;
+      background: rgba(255, 255, 255, 0.72); border-radius: 16px;
       border: 1.5px dashed #CBD5E1;
     }
   </style>
 </head>
 <body>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="live-toast" id="liveToast">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    <span id="liveToastMsg">Nouvelle évaluation reçue !</span>
+  </div>
+
   <div class="wrap">
     <header class="top-bar">
       <div>
-        <div class="eyebrow"><span class="live-dot"></span>Mur d'Évaluation Live • Soutenance SOA 2026 (Vue Présentateur)</div>
-        <h1><span class="brand">MOSAIK Market</span> — Avis de la Classe &amp; Jury</h1>
+        <div class="eyebrow"><span class="live-dot"></span>Mur d'Évaluation Temps Réel • Soutenance SOA 2026</div>
+        <h1><span class="brand">MOSAIK Market</span> — Retours de la Classe &amp; Jury</h1>
       </div>
-      <span class="eyebrow" style="background:rgba(79,70,229,0.1); color:#312E81; border-color:rgba(79,70,229,0.22);">Accès Local Uniquement</span>
+      <div class="top-actions">
+        <button type="button" class="ctrl-btn" id="soundBtn" onclick="toggleSound()">Son : OFF</button>
+        <button type="button" class="ctrl-btn" onclick="toggleFullscreen()">Plein écran</button>
+        <span class="eyebrow" style="background:rgba(79,70,229,0.1); color:#312E81; border-color:rgba(79,70,229,0.22);">Vue Présentateur</span>
+      </div>
     </header>
 
     <div class="grid-top">
       <div class="glass score-hero">
         <div>
           <div class="score-num" id="avgNum">— / 5</div>
+          <div class="score-stars" id="avgStars"></div>
           <div class="score-sub">Note globale pondérée en direct</div>
         </div>
         <div class="votes-badge">
@@ -1365,24 +1414,32 @@ function renderResultatsPage() {
 
       <div class="glass">
         <div class="bar-row">
-          <div class="bar-lbl"><span>Architecture SOA &amp; Protocoles</span><span id="cArchTxt">0.0 / 5</span></div>
+          <div class="bar-lbl"><span>1. Architecture SOA &amp; Protocoles</span><span id="cArchTxt">0.0 / 5</span></div>
           <div class="bar-track"><div class="bar-fill fill-arch" id="cArchBar" style="width:0%"></div></div>
         </div>
         <div class="bar-row">
-          <div class="bar-lbl"><span>Design UX &amp; Mobile PWA</span><span id="cUxTxt">0.0 / 5</span></div>
+          <div class="bar-lbl"><span>2. Design UX &amp; Mobile PWA</span><span id="cUxTxt">0.0 / 5</span></div>
           <div class="bar-track"><div class="bar-fill fill-ux" id="cUxBar" style="width:0%"></div></div>
         </div>
         <div class="bar-row">
-          <div class="bar-lbl"><span>Démo &amp; Maîtrise Technique</span><span id="cDemoTxt">0.0 / 5</span></div>
+          <div class="bar-lbl"><span>3. Démo &amp; Maîtrise Technique</span><span id="cDemoTxt">0.0 / 5</span></div>
           <div class="bar-track"><div class="bar-fill fill-demo" id="cDemoBar" style="width:0%"></div></div>
         </div>
       </div>
     </div>
 
     <section class="glass">
-      <div class="feed-title">
-        <span>Commentaires &amp; Retours Récents</span>
-        <span style="font-size:12px; font-weight:600; color:var(--muted);" id="lastSync">Actualisation auto (3s)</span>
+      <div class="feed-head">
+        <div>
+          <span class="feed-title">Avis &amp; Commentaires en Direct</span>
+          <span style="font-size:12px; font-weight:600; color:var(--muted); margin-left:10px;" id="lastSync">Synchronisation auto (2 s)</span>
+        </div>
+        <div class="filter-pills" id="filterPills">
+          <button type="button" class="f-pill active" data-filter="ALL">Tous</button>
+          <button type="button" class="f-pill" data-filter="JURY">Encadrante / Jury</button>
+          <button type="button" class="f-pill" data-filter="Étudiant">Étudiants</button>
+          <button type="button" class="f-pill" data-filter="Étudiante">Étudiantes</button>
+        </div>
       </div>
       <div class="feed-grid" id="feedGrid">
         <div class="empty-state">En attente des premières évaluations via le QR Code 2...</div>
@@ -1391,16 +1448,179 @@ function renderResultatsPage() {
   </div>
 
   <script>
+    let initialLoaded = false;
+    const seenIds = new Set();
+    let activeFilter = 'ALL';
+    let lastData = { totalVotes: 0, averageScore: 0, criteria: { arch: 0, ux: 0, demo: 0 }, entries: [] };
+    let soundEnabled = false;
+    let audioCtx = null;
+
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundBtn');
+      btn.textContent = soundEnabled ? 'Son : ON' : 'Son : OFF';
+      btn.classList.toggle('on', soundEnabled);
+      if (soundEnabled && !audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+    }
+
+    function playChime() {
+      if (!soundEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.08, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.35);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.36);
+        });
+      } catch {}
+    }
+
+    /* Pure-JS Confetti Burst on New Vote */
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let confettiParticles = [];
+    let animRunning = false;
+    function launchConfetti() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#4F46E5', '#0284C7', '#10B981', '#F59E0B', '#8B5CF6'];
+      for (let i = 0; i < 65; i++) {
+        confettiParticles.push({
+          x: canvas.width * (0.25 + Math.random() * 0.5),
+          y: 20 + Math.random() * 40,
+          vx: (Math.random() - 0.5) * 9,
+          vy: Math.random() * 4 + 2,
+          size: 5 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.2,
+          color: colors[i % colors.length],
+          life: 1
+        });
+      }
+      if (!animRunning) {
+        animRunning = true;
+        requestAnimationFrame(stepConfetti);
+      }
+    }
+    function stepConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiParticles = confettiParticles.filter(p => p.life > 0.02);
+      for (const p of confettiParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.16;
+        p.rot += p.vr;
+        p.life -= 0.014;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      }
+      if (confettiParticles.length > 0) requestAnimationFrame(stepConfetti);
+      else animRunning = false;
+    }
+
+    let toastTimer = null;
+    function showLiveToast(entry) {
+      const el = document.getElementById('liveToast');
+      const msg = document.getElementById('liveToastMsg');
+      msg.textContent = 'Nouvel avis : ' + entry.author + ' (' + entry.role + ') — ★ ' + Number(entry.average).toFixed(1) + '/5';
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 4200);
+    }
+
+    function renderStarRow(score) {
+      const full = Math.round(score);
+      let out = '';
+      for (let i = 1; i <= 5; i++) {
+        out += '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (i <= full ? '#F59E0B' : '#CBD5E1') + '"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+      }
+      return out;
+    }
+
+    function renderFeed(newIdsSet) {
+      const grid = document.getElementById('feedGrid');
+      const rawEntries = lastData.entries || [];
+      const filtered = rawEntries.filter((e) => {
+        if (activeFilter === 'ALL') return true;
+        if (activeFilter === 'JURY') return String(e.role).includes('Ghada');
+        return e.role === activeFilter;
+      });
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state">' + (rawEntries.length === 0 ? 'En attente des premières évaluations via le QR Code 2...' : 'Aucun avis pour ce filtre pour le moment.') + '</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map((e) => {
+        const isJury = String(e.role).includes('Ghada');
+        const isNew = newIdsSet.has(e.id);
+        const timeStr = new Date(e.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        const commentHtml = e.comment
+          ? '<p class="c-body">' + esc(e.comment) + '</p>'
+          : '<p class="c-body" style="color:var(--muted); font-style:italic;">Évaluation par étoiles uniquement</p>';
+        return '<article class="comment-card' + (isJury ? ' vip-jury' : '') + (isNew ? ' is-new' : '') + '">'
+          + '<div class="c-head"><span class="c-author">' + esc(e.author) + '</span><span class="c-score">★ ' + Number(e.average).toFixed(1) + ' / 5</span></div>'
+          + '<div><span class="c-role">' + esc(e.role || 'Étudiant') + '</span></div>'
+          + commentHtml
+          + '<div class="c-time">Arch ' + e.arch + '/5 · UX ' + e.ux + '/5 · Démo ' + e.demo + '/5 · ' + timeStr + '</div>'
+          + '</article>';
+      }).join('');
+    }
+
+    document.querySelectorAll('.f-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.f-pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        renderFeed(new Set());
+      });
+    });
+
     async function refresh() {
       try {
         const res = await fetch('/api/feedback', { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
+        lastData = data;
+
+        const newEntries = [];
+        const newIds = new Set();
+        for (const e of (data.entries || [])) {
+          if (!seenIds.has(e.id)) {
+            seenIds.add(e.id);
+            if (initialLoaded) {
+              newEntries.push(e);
+              newIds.add(e.id);
+            }
+          }
+        }
+        initialLoaded = true;
+
         document.getElementById('votesCount').textContent = String(data.totalVotes || 0);
-        document.getElementById('avgNum').textContent = data.totalVotes > 0 ? Number(data.averageScore).toFixed(1) + ' / 5' : '— / 5';
+        const avgEl = document.getElementById('avgNum');
+        avgEl.textContent = data.totalVotes > 0 ? Number(data.averageScore).toFixed(1) + ' / 5' : '— / 5';
+        document.getElementById('avgStars').innerHTML = data.totalVotes > 0 ? renderStarRow(data.averageScore) : '';
 
         const arch = Number(data.criteria?.arch || 0);
         const ux   = Number(data.criteria?.ux || 0);
@@ -1414,28 +1634,20 @@ function renderResultatsPage() {
         document.getElementById('cUxBar').style.width   = ((ux / 5) * 100) + '%';
         document.getElementById('cDemoBar').style.width = ((demo / 5) * 100) + '%';
 
-        const grid = document.getElementById('feedGrid');
-        if (!data.entries || data.entries.length === 0) {
-          grid.innerHTML = '<div class="empty-state">En attente des premières évaluations via le QR Code 2...</div>';
-        } else {
-          grid.innerHTML = data.entries.map((e) => {
-            const timeStr = new Date(e.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-            const commentHtml = e.comment
-              ? '<p class="c-body">' + esc(e.comment) + '</p>'
-              : '<p class="c-body" style="color:var(--muted); font-style:italic;">Évaluation par étoiles uniquement</p>';
-            return '<article class="comment-card">'
-              + '<div class="c-head"><span class="c-author">' + esc(e.author) + '</span><span class="c-score">' + Number(e.average).toFixed(1) + ' / 5</span></div>'
-              + '<div><span class="c-role">' + esc(e.role || 'Étudiant') + '</span></div>'
-              + commentHtml
-              + '<div class="c-time">Arch ' + e.arch + '/5 · UX ' + e.ux + '/5 · Démo ' + e.demo + '/5 · ' + timeStr + '</div>'
-              + '</article>';
-          }).join('');
+        if (newEntries.length > 0) {
+          avgEl.classList.add('bump');
+          setTimeout(() => avgEl.classList.remove('bump'), 650);
+          showLiveToast(newEntries[0]);
+          launchConfetti();
+          playChime();
         }
+
+        renderFeed(newIds);
         document.getElementById('lastSync').textContent = 'Mis à jour à ' + new Date().toLocaleTimeString('fr-FR');
       } catch {}
     }
     refresh();
-    setInterval(refresh, 3000);
+    setInterval(refresh, 2000);
   </script>
 </body>
 </html>`;

@@ -1,9 +1,14 @@
 \documentclass[11pt,a4paper]{article}
 
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
 \usepackage[french]{babel}
-\usepackage{lmodern}
 \usepackage{microtype}
 \usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2.3cm,right=2.3cm]{geometry}
 \usepackage{setspace}
@@ -43,6 +48,7 @@
   showstringspaces=false,columns=fullflexible,backgroundcolor=\color{bleuclair!50}}
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \renewcommand{\arraystretch}{1.18}
 \setlength{\tabcolsep}{5pt}
@@ -57,11 +63,17 @@
 \fancyfoot[C]{\small\thepage}
 \setlength{\headheight}{14pt}
 
-% --- Emplacement de capture : affiche l'image si elle existe, sinon un cadre
-\newcommand{\shot}[3]{% fichier, largeur, legende du cadre vide
-  \IfFileExists{figures/#1}{{\setlength{\fboxsep}{1pt}\fcolorbox{gristexte!35}{white}{\includegraphics[width=#2,height=3.4cm,keepaspectratio]{figures/#1}}}}{%
-    \fcolorbox{orprojet}{bleuclair}{\parbox[c][3.4cm][c]{#2}{\centering\small\color{gristexte}
-    \textbf{Capture à insérer}\\[2pt]\texttt{figures/#1}\\[2pt]#3}}}}
+% --- Carte de capture harmonisée : cadre léger bleu, centrage parfait, sous-légende propre
+\newcommand{\shot}[2]{% fichier, sous-legende
+  \begin{minipage}[t]{0.485\textwidth}
+    \centering
+    \fcolorbox{gristexte!35}{bleuclair!25}{%
+      \parbox[c][4.1cm][c]{0.95\linewidth}{\centering
+        \includegraphics[width=0.98\linewidth,height=3.95cm,keepaspectratio]{figures/#1}%
+      }%
+    }\\[4pt]
+    {\footnotesize\color{gristexte}#2}
+  \end{minipage}}
 
 \newcommand{\tick}{\textcolor{vert}{\textbf{OK}}}
 
@@ -497,56 +509,58 @@ La plateforme expose un front-end web et mobile PWA (\textbf{MOSAIK Market}, Rea
 
 \begin{figure}[H]
 \centering
-\shot{swagger-ui.png}{0.46\textwidth}{Swagger UI --- \texttt{localhost:8081/swagger-ui.html}}\hfill
-\shot{graphiql.png}{0.46\textwidth}{GraphiQL --- \texttt{localhost:8081/graphiql}}
+\shot{swagger-ui.png}{\textbf{(a)} Swagger UI --- \texttt{localhost:8081/swagger-ui.html}}\hfill
+\shot{graphiql.png}{\textbf{(b)} GraphiQL --- \texttt{localhost:8081/graphiql}}
 \caption{API REST documentée (OpenAPI) et requête GraphQL sur le catalogue}\label{fig:ui1}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\shot{rabbitmq.png}{0.46\textwidth}{RabbitMQ --- \texttt{localhost:15672} (order.exchange, order.dlq)}\hfill
-\shot{zipkin.png}{0.46\textwidth}{Zipkin --- \texttt{localhost:9411} (trace d'une commande)}
+\shot{rabbitmq.png}{\textbf{(a)} RabbitMQ --- \texttt{:15672} (\texttt{order.exchange}, \texttt{dlq})}\hfill
+\shot{zipkin.png}{\textbf{(b)} Zipkin --- \texttt{localhost:9411} (trace distribuée)}
 \caption{Messagerie asynchrone et traçage distribué}\label{fig:ui2}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\shot{postman.png}{0.46\textwidth}{Postman --- commande nominale et SOAP Fault}\hfill
-\shot{docker-ps.png}{0.46\textwidth}{\texttt{docker compose ps} --- 13 conteneurs}
+\shot{postman.png}{\textbf{(a)} Postman --- commande nominale et SOAP Fault}\hfill
+\shot{docker-ps.png}{\textbf{(b)} \texttt{docker compose ps} --- 13 conteneurs actifs}
 \caption{Scénarios de test et état Docker Compose (13 conteneurs actifs)}\label{fig:ui3}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\shot{frontend-mosaik.png}{0.46\textwidth}{Front-End MOSAIK Market --- \texttt{localhost:3000}}\hfill
-\shot{k8s-pods.png}{0.46\textwidth}{\texttt{kubectl get pods -n soa-ecommerce} --- 16 pods}
+\shot{frontend-mosaik.png}{\textbf{(a)} Front-End MOSAIK Market --- \texttt{localhost:3000}}\hfill
+\shot{k8s-pods.png}{\textbf{(b)} \texttt{kubectl get pods -n soa-ecommerce} --- 16 pods}
 \caption{Front-End React/PWA (20 articles chargés depuis Kubernetes) et cluster K8s (16/16 Running)}\label{fig:ui4}
 \end{figure}
 
-\noindent\textbf{Scénarios à montrer en soutenance :}
-(1)~création d'un produit via la Gateway avec un jeton JWT ; (2)~requête GraphQL ; (3)~commande
+\noindent\textbf{Scénarios démontrés en soutenance :}
+(1)~création d'un produit via la Gateway avec un jeton JWT ; (2)~requête GraphQL mobile sans \emph{over-fetching} ; (3)~commande
 nominale (stock diminué, paiement enregistré, notification en base, états streamés) ; (4)~commande
-avec carte expirée : SOAP Fault, \texttt{ReleaseStock}, statut \texttt{COMPENSATED} et stock restitué ;
+avec carte expirée : SOAP Fault \texttt{CARD\_EXPIRED}, \texttt{ReleaseStock}, statut \texttt{COMPENSATED} et stock restitué ;
 (5)~arrêt de \texttt{payment-service} : ouverture du circuit breaker et repli \texttt{PENDING\_PAYMENT\_RETRY}.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Tests et validation}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-Le dépôt contient des tests unitaires (JUnit~5, Mockito) et au moins un test d'intégration par
-style : \texttt{MockMvc} pour REST, canal en mémoire pour gRPC, \texttt{MockWebServiceClient} pour SOAP,
-plus des tests sur la Gateway/JWT, la SAGA, la résilience et RabbitMQ ; JaCoCo mesure la couverture.
-Le tableau~\ref{tab:resultats} synthétise les vérifications effectuées avant la livraison finale.
+La stratégie qualité du projet suit une \textbf{pyramide de tests à trois niveaux}, exécutée et archivée avant la livraison finale (tableau~\ref{tab:resultats}) :
+\begin{itemize}
+\item \textbf{Tests unitaires} : validation isolée de la logique métier et des validateurs (JUnit~5, Mockito), avec mesure de couverture \textbf{JaCoCo}.
+\item \textbf{Tests d'intégration par protocole} : \texttt{MockMvc} pour REST, canal gRPC en mémoire, \texttt{MockWebServiceClient} pour les contrats SOAP/XSD, ainsi que des tests ciblés sur Gateway/JWT, l'orchestrateur SAGA, Resilience4j et RabbitMQ.
+\item \textbf{Validation bout-en-bout et CI/CD} : 40 requêtes / 97 assertions Postman, script automatisé \texttt{verify-e2e-final.ps1} (11 phases) et pipeline GitHub Actions (\texttt{3/3} jobs verts incluant \texttt{kubeconform}).
+\end{itemize}
 
 \begin{table}[H]
 \centering\small
 \caption{Synthèse des résultats de validation}\label{tab:resultats}
-\begin{tabularx}{\textwidth}{|L{5cm}|L{2.4cm}|Y|}
+\begin{tabularx}{\textwidth}{|L{4.8cm}|C{1.8cm}|Y|}
 \hline
-\textbf{Vérification} & \textbf{Résultat} & \textbf{Preuve conservée} \\\hline
+\rowcolor{bleuclair}\textbf{\color{bleunuit}Vérification} & \textbf{\color{bleunuit}Résultat} & \textbf{\color{bleunuit}Preuve conservée} \\\hline
 \texttt{mvn clean verify} & \tick & 6 modules Maven compilés et tests unitaires/intégration verts en CI \\\hline
 Couverture JaCoCo & \tick & Rapports générés dans \texttt{target/site/jacoco} \\\hline
-\texttt{docker compose ps} & \tick & 13 conteneurs actifs (\texttt{Up}/\texttt{healthy}, fig.~\ref{fig:ui3}) \\\hline
+\texttt{docker compose ps} & \tick & 13 conteneurs actifs (\texttt{Up}/\texttt{healthy}, fig.~\ref{fig:ui3}b) \\\hline
 Déploiement Kubernetes (\texttt{k8s/}) & \tick & 16/16 pods \texttt{Running}, 20 articles sur MOSAIK Market (fig.~\ref{fig:ui4}) \\\hline
 Scénario E2E nominal et compensation & \tick & Collection Postman (40 req., 97 assertions), \texttt{verify-e2e-final.ps1} (11 phases) \\\hline
 Pipeline GitHub Actions & \tick & 3/3 jobs verts (Maven + Kubernetes \texttt{kubeconform}, Front-End Vite, Docker Build) \\\hline
