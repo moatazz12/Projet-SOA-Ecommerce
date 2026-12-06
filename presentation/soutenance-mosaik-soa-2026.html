@@ -1,0 +1,2616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOSAIK Market — Soutenance Projet SOA | IIT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0F172A;
+      --ink-2: #334155;
+      --muted: #64748B;
+
+      /* MOSAIK Brand Palette */
+      --indigo: #4F46E5;
+      --indigo-dark: #312E81;
+      --sky: #0284C7;
+      --emerald: #059669;
+      --amber: #D97706;
+      --rose: #E11D48;
+      --violet: #7C3AED;
+
+      --glass-bg: rgba(255, 255, 255, 0.84);
+      --glass-strong: rgba(255, 255, 255, 0.94);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --card-outline: rgba(99, 102, 241, 0.16);
+      --shadow-card: 0 10px 28px -8px rgba(30, 27, 75, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-pop: 0 18px 40px -10px rgba(67, 56, 202, 0.22), 0 4px 12px rgba(15, 23, 42, 0.06);
+
+      --radius: 20px;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      --font-display: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      /* Stylized Modern Light-Mode Template Canvas (NOT plain white!) */
+      background: linear-gradient(135deg, #DCE7FF 0%, #EAF1FF 34%, #E2F3FE 68%, #EDE9FE 100%);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Animated Architectural Light Studio Canvas */
+    .studio-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .aurora {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(68px);
+      will-change: transform;
+    }
+    .a-orb-1 {
+      width: 620px; height: 620px; top: -180px; left: -140px;
+      background: radial-gradient(circle, rgba(79, 70, 229, 0.30) 0%, transparent 70%);
+      animation: driftA 15s ease-in-out infinite alternate;
+    }
+    .a-orb-2 {
+      width: 580px; height: 580px; top: -120px; right: -140px;
+      background: radial-gradient(circle, rgba(2, 132, 199, 0.28) 0%, transparent 70%);
+      animation: driftB 18s ease-in-out infinite alternate;
+    }
+    .a-orb-3 {
+      width: 560px; height: 560px; bottom: -200px; left: 26%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, transparent 70%);
+      animation: driftC 20s ease-in-out infinite alternate;
+    }
+    .a-orb-4 {
+      width: 480px; height: 480px; bottom: -140px; right: -100px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.24) 0%, transparent 70%);
+      animation: driftA 16s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes driftA { from { transform: translate(0,0) scale(1); } to { transform: translate(80px, 50px) scale(1.12); } }
+    @keyframes driftB { from { transform: translate(0,0) scale(1); } to { transform: translate(-70px, 60px) scale(1.08); } }
+    @keyframes driftC { from { transform: translate(0,0) scale(1); } to { transform: translate(60px, -55px) scale(1.14); } }
+
+    .topo-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.38;
+    }
+    .wave-line {
+      fill: none;
+      stroke: rgba(79, 70, 229, 0.20);
+      stroke-width: 1.4;
+      stroke-dasharray: 12 8;
+      animation: waveShift 18s linear infinite;
+    }
+    @keyframes waveShift { to { stroke-dashoffset: -160; } }
+
+    .studio-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-size: 48px 48px;
+      background-image:
+        linear-gradient(to right, rgba(49, 46, 129, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(49, 46, 129, 0.05) 1px, transparent 1px);
+    }
+
+    /* Top Gradient Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: rgba(49, 46, 129, 0.10);
+      z-index: 50;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 7.14%;
+      background: linear-gradient(90deg, #3730A3, #4F46E5, #0284C7, #059669);
+      background-size: 200% 100%;
+      animation: gradShift 4s linear infinite;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes gradShift { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+    /* Slide Number positioned cleanly at BOTTOM-RIGHT */
+    .slide-num-badge {
+      position: fixed;
+      bottom: 12px;
+      right: 26px;
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--indigo-dark);
+      box-shadow: 0 4px 14px rgba(30, 27, 75, 0.08);
+    }
+    .live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.6); }
+      70% { box-shadow: 0 0 0 7px rgba(5, 150, 105, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+    }
+
+    /* Dynamic Vertically-Centered Slide Layout (Responsive 16:9 1280x720 -> 1920x1080) */
+    .deck {
+      position: relative;
+      z-index: 10;
+      width: 100vw;
+      height: 100vh;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 18px 34px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(22px) scale(0.992);
+      transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.34s;
+    }
+    .slide.active { opacity: 1; visibility: visible; transform: translateX(0) scale(1); }
+    .slide.cover-slide { padding: 20px 36px 40px; }
+
+    /* Autonomous Entrance + Staggered Child Reveals (Non-blocking) */
+    .slide.active .a1 { animation: riseIn 0.44s cubic-bezier(0.22,1,0.36,1) 0.02s both; }
+    .slide.active .a2 { animation: riseIn 0.44s cubic-bezier(0.22,1,0.36,1) 0.09s both; }
+    .slide.active .a3 { animation: riseIn 0.44s cubic-bezier(0.22,1,0.36,1) 0.16s both; }
+    .slide.active .a4 { animation: riseIn 0.44s cubic-bezier(0.22,1,0.36,1) 0.23s both; }
+    .slide.active .bento-toc .toc-tile:nth-child(1),
+    .slide.active .proto-cards .proto-card:nth-child(1),
+    .slide.active .demo-bento .demo-tile:nth-child(1) { animation: riseIn 0.42s cubic-bezier(0.22,1,0.36,1) 0.08s both; }
+    .slide.active .bento-toc .toc-tile:nth-child(2),
+    .slide.active .proto-cards .proto-card:nth-child(2),
+    .slide.active .demo-bento .demo-tile:nth-child(2) { animation: riseIn 0.42s cubic-bezier(0.22,1,0.36,1) 0.12s both; }
+    .slide.active .bento-toc .toc-tile:nth-child(3),
+    .slide.active .proto-cards .proto-card:nth-child(3),
+    .slide.active .demo-bento .demo-tile:nth-child(3) { animation: riseIn 0.42s cubic-bezier(0.22,1,0.36,1) 0.16s both; }
+    .slide.active .bento-toc .toc-tile:nth-child(4),
+    .slide.active .proto-cards .proto-card:nth-child(4),
+    .slide.active .demo-bento .demo-tile:nth-child(4) { animation: riseIn 0.42s cubic-bezier(0.22,1,0.36,1) 0.20s both; }
+    .slide.active .bento-toc .toc-tile:nth-child(5),
+    .slide.active .proto-cards .proto-card:nth-child(5),
+    .slide.active .demo-bento .demo-tile:nth-child(5) { animation: riseIn 0.42s cubic-bezier(0.22,1,0.36,1) 0.24s both; }
+    .slide.active .bento-toc .toc-tile:nth-child(6),
+    .slide.active .demo-bento .demo-tile:nth-child(6) { animation: riseIn 0.42s cubic-bezier(0.22,1,0.36,1) 0.28s both; }
+    .slide.active .bento-toc .toc-tile:nth-child(7) { animation: riseIn 0.42s cubic-bezier(0.22,1,0.36,1) 0.32s both; }
+    .slide.active .bento-toc .toc-tile:nth-child(8) { animation: riseIn 0.42s cubic-bezier(0.22,1,0.36,1) 0.36s both; }
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .float-live { animation: floatLive 5s ease-in-out infinite; }
+    @keyframes floatLive { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+    .shimmer-card { position: relative; overflow: hidden; }
+    .shimmer-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(112deg, transparent 36%, rgba(255,255,255,0.6) 50%, transparent 64%);
+      transform: translateX(-130%);
+      animation: sheen 5.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes sheen { 0%, 58% { transform: translateX(-130%); } 100% { transform: translateX(140%); } }
+
+    /* Header Typography */
+    .slide-header { display: flex; flex-direction: column; gap: 5px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+      padding: 4px 13px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      background: rgba(79, 70, 229, 0.12); color: var(--indigo-dark);
+      border: 1px solid rgba(79, 70, 229, 0.28);
+    }
+    .eyebrow.sky { background: rgba(2,132,199,0.12); color: #0369A1; border-color: rgba(2,132,199,0.28); }
+    .eyebrow.emerald { background: rgba(5,150,105,0.12); color: #065F46; border-color: rgba(5,150,105,0.28); }
+    .eyebrow.amber { background: rgba(217,119,6,0.13); color: #92400E; border-color: rgba(217,119,6,0.30); }
+    .eyebrow.violet { background: rgba(124,58,237,0.12); color: #5B21B6; border-color: rgba(124,58,237,0.28); }
+
+    h1.hero-h1 {
+      font-family: var(--font-display);
+      font-size: clamp(38px, 3.8vw, 54px);
+      line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; color: var(--ink);
+    }
+    .brand-grad {
+      background: linear-gradient(120deg, #312E81 0%, #4F46E5 38%, #0284C7 74%, #059669 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      animation: gradShift 5s linear infinite;
+    }
+    h2.slide-h2 {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 2.4vw, 35px);
+      line-height: 1.12; font-weight: 700; letter-spacing: -0.025em; color: var(--ink);
+    }
+    .slide-lead { font-size: 15px; color: var(--ink-2); font-weight: 500; line-height: 1.38; }
+
+    /* Frosted Glass Cards + Subtle Interactive Spotlight Hover Glow */
+    .glass, .glass-strong, .toc-tile, .demo-tile, .proto-card, .qr-box {
+      position: relative;
+      --mx: 50%;
+      --my: 50%;
+    }
+    .glass::before, .glass-strong::before, .toc-tile::before, .demo-tile::before, .proto-card::before, .qr-box::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(280px circle at var(--mx) var(--my), rgba(79, 70, 229, 0.11), transparent 68%);
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+    }
+    .glass:hover::before, .glass-strong:hover::before, .toc-tile:hover::before, .demo-tile:hover::before, .proto-card:hover::before, .qr-box:hover::before {
+      opacity: 1;
+    }
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255,255,255,0.9);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex; flex-direction: column;
+    }
+    .glass-strong {
+      background: var(--glass-strong);
+      backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(165, 180, 252, 0.55);
+      box-shadow: var(--shadow-pop);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex; flex-direction: column;
+    }
+
+    /* Animated Custom SVG Icon Badges */
+    .ico-badge {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      color: #FFFFFF;
+      animation: icoBreath 3.8s ease-in-out infinite;
+    }
+    .ico-sm { width: 34px; height: 34px; border-radius: 10px; }
+    .ico-indigo { background: linear-gradient(135deg, #3730A3, #6366F1); box-shadow: 0 8px 18px -4px rgba(79,70,229,0.42); }
+    .ico-sky    { background: linear-gradient(135deg, #0369A1, #0EA5E9); box-shadow: 0 8px 18px -4px rgba(2,132,199,0.42); }
+    .ico-emerald{ background: linear-gradient(135deg, #047857, #10B981); box-shadow: 0 8px 18px -4px rgba(5,150,105,0.42); }
+    .ico-amber  { background: linear-gradient(135deg, #B45309, #F59E0B); box-shadow: 0 8px 18px -4px rgba(217,119,6,0.42); }
+    .ico-rose   { background: linear-gradient(135deg, #BE123C, #F43F5E); box-shadow: 0 8px 18px -4px rgba(225,29,72,0.42); }
+    .ico-violet { background: linear-gradient(135deg, #6D28D9, #8B5CF6); box-shadow: 0 8px 18px -4px rgba(124,58,237,0.42); }
+    @keyframes icoBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+    .ico-badge svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .ico-sm svg { width: 17px; height: 17px; }
+
+    .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .card-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+
+    /* Tags & Mono */
+    .tag {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; font-family: var(--font-mono); white-space: nowrap;
+    }
+    .tag-indigo { background: #E0E7FF; color: #312E81; }
+    .tag-sky    { background: #E0F2FE; color: #0369A1; }
+    .tag-emerald{ background: #D1FAE5; color: #065F46; }
+    .tag-amber  { background: #FEF3C7; color: #92400E; }
+    .tag-rose   { background: #FFE4E6; color: #9F1239; }
+    .tag-violet { background: #EDE9FE; color: #5B21B6; }
+    .mono { font-family: var(--font-mono); font-weight: 600; font-size: 0.92em; color: var(--indigo-dark); }
+
+    /* Clean Inline Bullet Lists */
+    ul.pts {
+      list-style: none; display: flex; flex-direction: column; gap: 10px;
+      font-size: 14.8px; line-height: 1.48; color: var(--ink-2);
+    }
+    ul.pts li { display: block; position: relative; padding-left: 19px; }
+    ul.pts li::before {
+      content: ''; position: absolute; left: 0; top: 8px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--indigo), var(--sky));
+    }
+    ul.pts li strong { color: var(--ink); }
+
+    /* Compact Natural-Height Grid Helpers (No artificial vertical holes!) */
+    .fill-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .fill-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .fill-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+
+    /* SLIDE 1 COVER */
+    .cover-layout { display: grid; grid-template-columns: 1.04fr 1.06fr; gap: 24px; align-items: stretch; }
+    .cover-left { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .iit-bar {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(255,255,255,0.92); border: 1.5px solid rgba(255,255,255,0.96);
+      border-radius: 16px; padding: 9px 15px; width: fit-content; box-shadow: var(--shadow-card);
+    }
+    .iit-bar img { height: 44px; border-radius: 8px; }
+    .feature-pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .feat-mini {
+      background: rgba(255,255,255,0.86); border: 1px solid rgba(165,180,252,0.45);
+      border-radius: 13px; padding: 9px 12px; display: flex; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 700; color: var(--ink);
+    }
+    .team-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .member-pill {
+      background: #FFFFFF; border: 1px solid #CBD5E1; padding: 5px 12px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; color: var(--ink);
+    }
+    .member-pill.lead { background: #E0E7FF; border-color: #818CF8; color: #312E81; }
+    .member-pill.speaker { background: #FEF3C7; border-color: #F59E0B; color: #92400E; }
+
+    .cover-right { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .hero-shot {
+      background: rgba(255,255,255,0.96); border: 1.5px solid rgba(165,180,252,0.75);
+      border-radius: 18px; padding: 10px 12px; box-shadow: var(--shadow-pop);
+      display: flex; flex-direction: column; justify-content: space-between; flex: 1; gap: 7px;
+    }
+    .win-dots { display: flex; align-items: center; gap: 6px; padding: 0 4px 2px; }
+    .win-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .hero-shot img {
+      width: 100%; max-height: 46vh; object-fit: contain; display: block;
+      border-radius: 10px; border: 1px solid #E2E8F0; background: #FFFFFF;
+    }
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .kpi-mini {
+      background: rgba(255,255,255,0.92); border: 1.5px solid rgba(255,255,255,0.95);
+      border-radius: 14px; padding: 11px 8px; text-align: center; box-shadow: var(--shadow-card);
+    }
+    .kpi-mini .v { font-family: var(--font-display); font-size: 23px; font-weight: 700; line-height: 1.05; }
+    .kpi-mini .l { font-size: 11.5px; font-weight: 700; color: var(--ink-2); margin-top: 3px; }
+
+    /* SLIDE 2 TIGHT BENTO TOC */
+    .bento-toc {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .toc-tile {
+      background: var(--glass-bg); backdrop-filter: blur(18px);
+      border: 1.5px solid var(--glass-border); border-radius: 18px; padding: 16px 16px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: var(--shadow-card); cursor: pointer; transition: all 0.35s ease;
+    }
+    .toc-tile.auto-glow {
+      border-color: var(--indigo); background: rgba(255,255,255,0.98);
+      box-shadow: 0 16px 34px -8px rgba(79,70,229,0.28); transform: translateY(-4px);
+    }
+    .toc-num {
+      font-family: var(--font-display); font-size: 24px; font-weight: 700;
+      color: rgba(79,70,229,0.28); line-height: 1;
+    }
+    .toc-tile.auto-glow .toc-num { color: var(--indigo); }
+    .toc-tile h3 { font-family: var(--font-display); font-size: 17.5px; font-weight: 700; color: var(--ink); }
+    .toc-tile p { font-size: 13.4px; color: var(--ink-2); line-height: 1.42; }
+    .toc-tags { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px dashed rgba(99,102,241,0.22); }
+
+    /* SLIDE 3 ASPECTS */
+    .s3-layout { display: flex; flex-direction: column; gap: 14px; }
+    .aspects-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+    .aspect-chip {
+      padding: 8px 11px; border-radius: 11px; border: 1.5px solid rgba(99,102,241,0.2);
+      background: #FFFFFF; font-size: 12.8px; font-weight: 700; color: var(--ink-2);
+      cursor: pointer; transition: all 0.28s ease; text-align: left;
+    }
+    .aspect-chip.active {
+      background: linear-gradient(135deg, #3730A3, #4F46E5, #0284C7);
+      color: #FFFFFF; border-color: transparent;
+      box-shadow: 0 8px 20px -4px rgba(79,70,229,0.45); transform: translateY(-2px);
+    }
+    .aspect-banner {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #E0E7FF 0%, #E0F2FE 100%);
+      border: 1.5px solid #818CF8; border-radius: 14px; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+
+    /* SLIDE 4 ARCHITECTURE */
+    .arch-wrap {
+      background: rgba(255,255,255,0.95); border: 1.5px solid rgba(165,180,252,0.75);
+      border-radius: 20px; padding: 10px 16px 8px; box-shadow: var(--shadow-pop);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    }
+    .arch-svg { width: 100%; max-height: 67vh; height: auto; }
+    .flow-dash { stroke-dasharray: 9 6; animation: flowMove 1.3s linear infinite; }
+    @keyframes flowMove { to { stroke-dashoffset: -30; } }
+    .node-halo {
+      fill: none;
+      stroke-width: 4;
+      opacity: 0.25;
+      animation: nodeHaloPulse 2.8s ease-in-out infinite;
+    }
+    @keyframes nodeHaloPulse {
+      0%, 100% { opacity: 0.14; stroke-width: 3; }
+      50% { opacity: 0.42; stroke-width: 7; }
+    }
+    .arch-legend {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;
+      font-size: 11.5px; font-weight: 700; color: var(--ink-2);
+    }
+    .arch-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .arch-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    /* SLIDE 5 TABLE */
+    .s5-layout { display: flex; flex-direction: column; gap: 14px; }
+    .modern-table {
+      width: 100%; border-collapse: separate; border-spacing: 0;
+      background: rgba(255,255,255,0.95); border: 1.5px solid rgba(165,180,252,0.55);
+      border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-card); font-size: 13.5px;
+    }
+    .modern-table th {
+      background: linear-gradient(90deg, #E0E7FF, #E0F2FE); color: var(--indigo-dark);
+      font-weight: 800; text-align: left; padding: 10px 14px; font-size: 12px;
+      text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1.5px solid #A5B4FC;
+    }
+    .modern-table td { padding: 9px 14px; border-bottom: 1px solid #E2E8F0; color: var(--ink-2); vertical-align: middle; }
+    .modern-table tr:last-child td { border-bottom: none; }
+
+    /* SLIDE 6 COMPACT 5 PROTOCOLS (ZERO EMPTY HOLES, FITS 1280px CLEANLY!) */
+    .s6-layout { display: flex; flex-direction: column; gap: 14px; }
+    .proto-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 11px; align-items: stretch; }
+    .proto-card {
+      background: var(--glass-bg); backdrop-filter: blur(16px);
+      border: 1.5px solid var(--glass-border); border-radius: 16px; padding: 14px 13px;
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease, background 0.28s ease;
+      cursor: pointer; outline: none;
+    }
+    .proto-card:hover, .proto-card:focus-visible {
+      transform: translateY(-6px);
+      border-color: var(--indigo);
+      background: #FFFFFF;
+      box-shadow: 0 18px 34px -8px rgba(79, 70, 229, 0.30);
+    }
+    .proto-card.spotlight {
+      border-color: rgba(99, 102, 241, 0.45); background: #FFFFFF;
+      transform: translateY(-4px); box-shadow: 0 14px 28px -8px rgba(79,70,229,0.20);
+    }
+    .proto-card h3 { font-family: var(--font-display); font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .proto-card p { font-size: 12.6px; color: var(--ink-2); line-height: 1.4; }
+    .proto-code {
+      background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 9px;
+      padding: 7px 9px; font-family: var(--font-mono); font-size: 11px; color: var(--indigo-dark); line-height: 1.42;
+      margin-top: auto;
+    }
+    .bar-track { flex: 1; height: 15px; background: #CBD5E1; border-radius: 999px; overflow: hidden; }
+    .bar-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: width;
+    }
+
+    /* SLIDE 7 SAGA */
+    .s7-layout { display: flex; flex-direction: column; gap: 11px; }
+    .saga-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .saga-tab {
+      display: flex; align-items: center; gap: 11px; padding: 9px 14px; border-radius: 14px;
+      border: 1.5px solid var(--glass-border); background: var(--glass-bg); cursor: pointer;
+      font-size: 13.8px; font-weight: 800; color: var(--ink); transition: all 0.28s ease; box-shadow: var(--shadow-card);
+    }
+    .saga-tab.act-ok   { background: linear-gradient(135deg, #047857, #10B981); color: #fff; border-color: transparent; box-shadow: 0 10px 24px -4px rgba(5,150,105,0.45); }
+    .saga-tab.act-err  { background: linear-gradient(135deg, #BE123C, #F43F5E); color: #fff; border-color: transparent; box-shadow: 0 10px 24px -4px rgba(225,29,72,0.45); }
+    .saga-tab.act-warn { background: linear-gradient(135deg, #B45309, #F59E0B); color: #fff; border-color: transparent; box-shadow: 0 10px 24px -4px rgba(217,119,6,0.45); }
+
+    .saga-canvas {
+      background: rgba(255,255,255,0.95); border: 1.5px solid rgba(165,180,252,0.75);
+      border-radius: 18px; padding: 14px 16px; box-shadow: var(--shadow-pop);
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .saga-pipeline {
+      display: grid;
+      grid-template-columns: 1fr 22px 1fr 22px 1fr 22px 1fr 22px 1fr;
+      gap: 4px; align-items: stretch;
+    }
+    .saga-conn {
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .saga-conn-line {
+      width: 100%; height: 3px; border-radius: 999px;
+      background: #CBD5E1; position: relative; overflow: hidden;
+      transition: background 0.3s ease;
+    }
+    .saga-conn-line::after {
+      content: ''; position: absolute; top: -1px; left: -45%;
+      width: 45%; height: 5px; border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent);
+      animation: connPulse 1.3s linear infinite;
+    }
+    .saga-conn.c-ok .saga-conn-line { background: #10B981; }
+    .saga-conn.c-err .saga-conn-line { background: #F43F5E; }
+    .saga-conn.c-warn .saga-conn-line { background: #F59E0B; }
+    .saga-conn.c-rev .saga-conn-line::after { animation-direction: reverse; }
+    @keyframes connPulse { from { left: -45%; } to { left: 105%; } }
+    .saga-step {
+      border: 2px solid #CBD5E1; background: #F8FAFC; border-radius: 15px; padding: 12px 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 6px; transition: all 0.35s ease;
+    }
+    .saga-step.s-ok   { border-color: #10B981; background: linear-gradient(180deg,#ECFDF5,#FFFFFF); transform: translateY(-3px); box-shadow: 0 12px 24px -6px rgba(5,150,105,0.28); }
+    .saga-step.s-err  { border-color: #F43F5E; background: linear-gradient(180deg,#FFF1F2,#FFFFFF); transform: translateY(-3px); box-shadow: 0 12px 24px -6px rgba(225,29,72,0.28); }
+    .saga-step.s-warn { border-color: #F59E0B; background: linear-gradient(180deg,#FFFBEB,#FFFFFF); transform: translateY(-3px); box-shadow: 0 12px 24px -6px rgba(217,119,6,0.28); }
+    .saga-terminal {
+      background: #0F172A; color: #E2E8F0; border-radius: 13px; padding: 11px 15px;
+      font-family: var(--font-mono); font-size: 12.4px; line-height: 1.48; min-height: 102px;
+    }
+    .cb-live-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px; border: 1.5px solid #CBD5E1;
+      background: #FFFFFF; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.25s ease; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .cb-live-btn:hover { transform: translateY(-1px); }
+    .cb-live-btn.cb-closed { background: #ECFDF5; border-color: #10B981; color: #065F46; }
+    .cb-live-btn.cb-open   { background: #FFF1F2; border-color: #F43F5E; color: #9F1239; }
+    .cb-live-btn.cb-half   { background: #FFFBEB; border-color: #F59E0B; color: #92400E; }
+    .cb-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .cb-live-btn:not(.paused) .cb-dot { animation: pulseRing 1.6s infinite; }
+
+    /* SCREENSHOT MEDIA CARDS (RESPONSIVE MAX-HEIGHT, ZERO OVERLAP!) */
+    .media-card {
+      background: rgba(255,255,255,0.96); border: 1.5px solid rgba(165,180,252,0.7);
+      border-radius: 18px; padding: 10px; box-shadow: var(--shadow-pop);
+      display: flex; flex-direction: column; gap: 8px;
+      width: 100%; overflow: hidden;
+    }
+    .media-card img {
+      width: 100%; max-height: 54vh; object-fit: contain; display: block;
+      border-radius: 11px; background: #FFFFFF; border: 1px solid #E2E8F0;
+    }
+    .media-card.term-shot img {
+      height: 39vh; max-height: 360px; object-fit: contain; background: #0B1120;
+    }
+    .media-card.quad-shot img {
+      height: 27vh; max-height: 245px; object-fit: cover; object-position: top;
+    }
+    .media-card.dark-img img { background: #0B1120; }
+    .media-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 5px; font-size: 13px; font-weight: 700; color: var(--ink);
+    }
+
+    /* SLIDE 10 & 11 */
+    .s10-layout { display: flex; flex-direction: column; gap: 14px; }
+    .s11-layout { display: flex; flex-direction: column; gap: 12px; }
+    .s11-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .kpi-big {
+      background: rgba(255,255,255,0.94); border: 1.5px solid var(--glass-border);
+      border-radius: 15px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-card);
+    }
+    .kpi-big .num { font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 1; }
+    .kpi-big .lbl { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+
+    /* SLIDE 12 TIGHT DEMO 3x2 */
+    .demo-bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .demo-tile {
+      background: var(--glass-bg); backdrop-filter: blur(18px);
+      border: 1.5px solid var(--glass-border); border-radius: 18px; padding: 18px;
+      display: flex; flex-direction: column; gap: 11px;
+      box-shadow: var(--shadow-card); transition: all 0.35s ease;
+    }
+    .demo-tile.auto-glow {
+      border-color: var(--indigo); background: #FFFFFF;
+      box-shadow: 0 16px 34px -8px rgba(79,70,229,0.28); transform: translateY(-4px);
+    }
+
+    /* SLIDE 9 UNIFIED SHOWCASE PANEL */
+    .unified-panel {
+      background: var(--glass-strong);
+      border: 1.5px solid rgba(165, 180, 252, 0.6);
+      border-radius: 20px;
+      box-shadow: var(--shadow-pop);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      height: 100%;
+    }
+    .panel-head {
+      background: linear-gradient(90deg, #EEF2FF, #E0F2FE);
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--indigo-dark);
+    }
+    .feat-row {
+      padding: 13px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      justify-content: flex-start;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.14);
+    }
+    .feat-row:last-of-type { border-bottom: none; }
+    .feat-row-body { display: flex; flex-direction: column; gap: 4px; }
+    .feat-row-title { font-family: var(--font-display); font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .feat-row-desc { font-size: 13.2px; color: var(--ink-2); line-height: 1.4; }
+    .panel-foot {
+      background: #F8FAFC;
+      padding: 10px 18px;
+      border-top: 1px solid rgba(99, 102, 241, 0.14);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--indigo-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* SLIDE 14 DUAL LIVE QR CODES */
+    .qr-dual { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .qr-box {
+      background: #FFFFFF; border: 1.5px solid rgba(165,180,252,0.65);
+      border-radius: 18px; padding: 12px 14px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 7px;
+      box-shadow: var(--shadow-card);
+    }
+    .qr-svg-wrap {
+      width: 146px; height: 146px; border-radius: 12px; border: 1px solid #E2E8F0;
+      padding: 5px; background: #FFFFFF; display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .qr-svg-wrap svg { width: 100%; height: 100%; display: block; }
+    .qr-url-hint {
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .live-rating-pill {
+      display: none; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px;
+      background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E;
+      font-size: 12px; font-weight: 800; white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.16);
+    }
+    .live-rating-pill.visible { display: inline-flex; }
+
+    /* Hidden Modals (Notes: N | Live QR Config: Q) */
+    .notes-drawer {
+      position: fixed; right: 24px; bottom: 52px; width: 460px; max-width: calc(100vw - 48px);
+      max-height: 55vh; overflow-y: auto; background: rgba(15, 23, 42, 0.96); color: #F8FAFC;
+      border: 1px solid rgba(129, 140, 248, 0.5); border-radius: 18px; padding: 18px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); z-index: 80; display: none; font-size: 13.5px; line-height: 1.6;
+    }
+    .notes-drawer.open { display: block; }
+    .notes-drawer strong { color: #93C5FD; }
+
+    .qr-modal {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(6px);
+      z-index: 95; display: none; align-items: center; justify-content: center;
+    }
+    .qr-modal.open { display: flex; }
+    .qr-modal-card {
+      background: #FFFFFF; border-radius: 20px; padding: 24px 28px; width: 520px; max-width: 92vw;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 14px;
+    }
+    .qr-modal-card input {
+      width: 100%; padding: 10px 14px; border-radius: 10px; border: 1.5px solid #CBD5E1;
+      font-family: var(--font-mono); font-size: 13px;
+    }
+    .qr-btn {
+      padding: 10px 18px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer;
+      background: linear-gradient(135deg, #4338CA, #0284C7); color: #fff; font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Stylized Animated Light-Mode Studio Canvas -->
+  <div class="studio-canvas">
+    <div class="aurora a-orb-1"></div>
+    <div class="aurora a-orb-2"></div>
+    <div class="aurora a-orb-3"></div>
+    <div class="aurora a-orb-4"></div>
+    <svg class="topo-svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <path class="wave-line" d="M-80 180 C 320 60, 640 310, 1080 160 C 1280 95, 1390 150, 1520 120"/>
+      <path class="wave-line" d="M-80 460 C 280 340, 720 590, 1120 420 C 1320 335, 1410 420, 1520 390" style="animation-duration:24s;"/>
+      <path class="wave-line" d="M-80 760 C 360 640, 780 860, 1180 700 C 1340 635, 1430 720, 1520 690" style="animation-duration:21s;"/>
+    </svg>
+  </div>
+  <div class="studio-grid"></div>
+
+  <!-- Top Progress Line -->
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- Discreet Slide Number at BOTTOM-RIGHT -->
+  <div class="slide-num-badge"><span class="live-dot"></span><span id="slideCounter">01 / 14</span></div>
+
+  <main class="deck" id="deck">
+
+    <!-- ==================== SLIDE 1 : COUVERTURE ==================== -->
+    <section class="slide cover-slide active" data-slide="1">
+      <div class="cover-layout">
+        <div class="cover-left">
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="iit-bar a1">
+              <img src="assets/iit.jpg" alt="Logo IIT" />
+              <div style="font-size:13.5px; line-height:1.35; color:var(--ink-2);">
+                <strong style="color:var(--indigo-dark); font-size:15px;">Institut International de Technologie (IIT)</strong><br />
+                Génie Informatique • Architecture SOA &amp; Services Web • 2025–2026
+              </div>
+            </div>
+
+            <div class="eyebrow a1">Soutenance Mini-Projet SOA • Architecture Microservices</div>
+
+            <h1 class="hero-h1 a2">
+              <span class="brand-grad">MOSAIK Market</span><br />
+              Plateforme E-Commerce<br />Multi-Vendeurs
+            </h1>
+
+            <p class="slide-lead a2" style="font-size:16.5px;">
+              Une plateforme distribuée combinant <strong>5 protocoles SOA</strong> (REST, GraphQL, gRPC, SOAP, AMQP),
+              une <strong>orchestration SAGA avec compensation</strong>, la résilience <strong>Resilience4j</strong>
+              et un déploiement <strong>PWA, Docker &amp; Kubernetes</strong>.
+            </p>
+
+            <div class="feature-pills a3">
+              <div class="feat-mini">
+                <span class="ico-badge ico-sm ico-indigo"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span>
+                <span>5 Protocoles Polyglottes</span>
+              </div>
+              <div class="feat-mini">
+                <span class="ico-badge ico-sm ico-emerald"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                <span>SAGA &amp; Resilience4j</span>
+              </div>
+              <div class="feat-mini">
+                <span class="ico-badge ico-sm ico-sky"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+                <span>Interface Web &amp; Mobile (PWA)</span>
+              </div>
+              <div class="feat-mini">
+                <span class="ico-badge ico-sm ico-amber"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
+                <span>Docker &amp; Kubernetes (2 réplicas)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass a3 shimmer-card" style="gap:10px; padding:16px 18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <span style="font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted);">Équipe Projet • 7 Membres</span>
+              <span class="tag tag-amber">Encadrante : Dr. Ing. Ghada Feki</span>
+            </div>
+            <div class="team-grid">
+              <span class="member-pill lead">Moataz Triki · Chef d'équipe</span>
+              <span class="member-pill speaker">Yassine Guermazi · Présentateur</span>
+              <span class="member-pill">Mahdi Zouari</span>
+              <span class="member-pill">Melek Rekik</span>
+              <span class="member-pill">Ons Yangui</span>
+              <span class="member-pill">Ons Rekik</span>
+              <span class="member-pill">Slim Sousou</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cover-right a4">
+          <div class="hero-shot float-live">
+            <div class="win-dots">
+              <span class="win-dot" style="background:#F43F5E;"></span>
+              <span class="win-dot" style="background:#F59E0B;"></span>
+              <span class="win-dot" style="background:#10B981;"></span>
+              <span class="mono" style="margin-left:8px; font-size:11.5px; color:var(--muted);">mosaik-market.local — Live Preview</span>
+            </div>
+            <img src="assets/frontend-mosaik.png" alt="MOSAIK Market Live" />
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="media-bar">
+                <span>MOSAIK Market — Application Live Multi-Vendeurs</span>
+                <span class="tag tag-emerald">20 articles • 5 boutiques</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; padding:6px 4px 0; border-top:1px dashed rgba(99,102,241,0.2);">
+                <span class="tag tag-indigo">Gateway :8080</span>
+                <span class="tag tag-sky">REST · GraphQL · gRPC</span>
+                <span class="tag tag-amber">Paiement SOAP</span>
+                <span class="tag tag-emerald">RabbitMQ · Zipkin</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-mini"><div class="v" style="color:var(--indigo);">5</div><div class="l">Protocoles SOA</div></div>
+            <div class="kpi-mini"><div class="v" style="color:var(--emerald);">16/16</div><div class="l">Pods Kubernetes actifs</div></div>
+            <div class="kpi-mini"><div class="v" style="color:var(--sky);">13</div><div class="l">Conteneurs Docker</div></div>
+            <div class="kpi-mini"><div class="v" style="color:var(--amber);">97/97</div><div class="l">Tests Bout-en-Bout</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2 : PLAN DE LA SOUTENANCE (ZERO ESPACES VIDES, NUMEROTE SANS TEMPS) ==================== -->
+    <section class="slide" data-slide="2">
+      <div class="slide-header a1">
+        <div class="eyebrow">Architecture &amp; Démarche</div>
+        <h2 class="slide-h2">Plan de la Présentation</h2>
+        <p class="slide-lead">Huit étapes structurées couvrant la conception SOA, les choix techniques, la résilience, le Cloud-Native et la démonstration.</p>
+      </div>
+
+      <div class="bento-toc a2" id="tocBento">
+        <div class="toc-tile" onclick="goToSlide(3)">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ico-badge ico-indigo"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>
+            <span class="toc-num">01</span>
+          </div>
+          <div>
+            <h3>Problématique &amp; 8 Aspects SOA</h3>
+            <p>Pourquoi quitter le monolithe et les verrous 2PC grâce à une approche Top-Down (DDD) fidèle au cours.</p>
+          </div>
+          <div class="toc-tags"><span class="tag tag-indigo">Contract-First</span><span class="tag tag-sky">Couplage lâche</span></div>
+        </div>
+
+        <div class="toc-tile" onclick="goToSlide(4)">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ico-badge ico-sky"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v4m-5 4 5-4 5 4"/></svg></span>
+            <span class="toc-num">02</span>
+          </div>
+          <div>
+            <h3>Architecture &amp; Persistance</h3>
+            <p>Topologie microservices complète derrière l'API Gateway et 4 bases de données polyglottes isolées.</p>
+          </div>
+          <div class="toc-tags"><span class="tag tag-sky">PostgreSQL</span><span class="tag tag-amber">MySQL</span><span class="tag tag-emerald">MongoDB</span></div>
+        </div>
+
+        <div class="toc-tile" onclick="goToSlide(6)">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ico-badge ico-violet"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span>
+            <span class="toc-num">03</span>
+          </div>
+          <div>
+            <h3>5 Protocoles Justifiés</h3>
+            <p>REST, GraphQL mobile, gRPC/Protobuf haute performance, SOAP bancaire et RabbitMQ AMQP + File d'erreurs.</p>
+          </div>
+          <div class="toc-tags"><span class="tag tag-violet">Richardson Niveau 2</span><span class="tag tag-sky">HTTP/2</span><span class="tag tag-amber">XSD</span></div>
+        </div>
+
+        <div class="toc-tile" onclick="goToSlide(7)">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ico-badge ico-amber"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+            <span class="toc-num">04</span>
+          </div>
+          <div>
+            <h3>SAGA &amp; Resilience4j</h3>
+            <p>Orchestration distribuée, compensation stock automatique, Retry exponentiel et Circuit Breaker 3 états.</p>
+          </div>
+          <div class="toc-tags"><span class="tag tag-emerald">CONFIRMED</span><span class="tag tag-rose">COMPENSATED</span></div>
+        </div>
+
+        <div class="toc-tile" onclick="goToSlide(8)">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ico-badge ico-emerald"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            <span class="toc-num">05</span>
+          </div>
+          <div>
+            <h3>Sécurité &amp; Observabilité</h3>
+            <p>Authentification stateless JWT HS256 par rôles et les 3 piliers : logs corrélés, Actuator et Zipkin.</p>
+          </div>
+          <div class="toc-tags"><span class="tag tag-indigo">Zero Trust</span><span class="tag tag-violet">Zipkin 9 spans</span></div>
+        </div>
+
+        <div class="toc-tile" onclick="goToSlide(9)">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ico-badge ico-sky"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+            <span class="toc-num">06</span>
+          </div>
+          <div>
+            <h3>MOSAIK Market PWA</h3>
+            <p>Interface React/Vite + Nginx, bascule automatique GraphQL mobile, parcours Client et Espace Vendeur.</p>
+          </div>
+          <div class="toc-tags"><span class="tag tag-sky">Web + Mobile</span><span class="tag tag-emerald">/cancel &amp; /approve</span></div>
+        </div>
+
+        <div class="toc-tile" onclick="goToSlide(10)">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ico-badge ico-indigo"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
+            <span class="toc-num">07</span>
+          </div>
+          <div>
+            <h3>Docker, Kubernetes &amp; Qualité</h3>
+            <p>13 conteneurs Docker, 16/16 pods Kubernetes (Haute Disponibilité), 97 assertions Postman et Intégration Continue GitHub Actions (3/3).</p>
+          </div>
+          <div class="toc-tags"><span class="tag tag-indigo">replicas: 2</span><span class="tag tag-emerald">CI 3/3 Validée</span></div>
+        </div>
+
+        <div class="toc-tile" onclick="goToSlide(12)">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ico-badge ico-rose"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>
+            <span class="toc-num">08</span>
+          </div>
+          <div>
+            <h3>Démo Live &amp; Perspectives</h3>
+            <p>Scénario Web &amp; Mobile en direct, feuille de route production et expérience interactive QR Code classe.</p>
+          </div>
+          <div class="toc-tags"><span class="tag tag-rose">6 Scénarios Live</span><span class="tag tag-amber">QR Interactif</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3 : PROBLÉMATIQUE & 8 ASPECTS SOA ==================== -->
+    <section class="slide" data-slide="3">
+      <div class="slide-header a1">
+        <div class="eyebrow">Fondations Architecturales • Approche SOA</div>
+        <h2 class="slide-h2">Problématique &amp; Décomposition en Microservices</h2>
+        <p class="slide-lead">Comment garantir la cohérence d'une commande multi-vendeurs répartie sur 4 bases hétérogènes <strong>sans verrouillage bloquant (2PC)</strong> ?</p>
+      </div>
+
+      <div class="s3-layout a2">
+        <div class="fill-grid-2">
+          <div class="glass" style="border-top:4px solid var(--rose); justify-content:space-between;">
+            <div>
+              <div class="card-head">
+                <span class="ico-badge ico-sm ico-rose"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span>
+                <span class="card-title">Limites d'une Approche Monolithique</span>
+              </div>
+              <ul class="pts">
+                <li><strong>Couplage fort &amp; panne en cascade</strong> : une lenteur du paiement bloque tout le catalogue.</li>
+                <li><strong>Mise à l'échelle rigide</strong> : impossible de scaler uniquement les lectures produits en période de pic.</li>
+                <li><strong>Protocole unique inadapté</strong> : XML lourd sur mobile ou JSON verbeux entre services internes.</li>
+                <li><strong>Transactions 2PC bloquantes</strong> : verrous distribués incompatibles avec la haute disponibilité.</li>
+              </ul>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px;"><span class="tag tag-rose">Couplage Spaghetti</span><span class="tag tag-rose">Point de défaillance unique</span></div>
+          </div>
+
+          <div class="glass" style="border-top:4px solid var(--emerald); justify-content:space-between;">
+            <div>
+              <div class="card-head">
+                <span class="ico-badge ico-sm ico-emerald"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="card-title">Notre Réponse SOA — Approche Top-Down (DDD)</span>
+              </div>
+              <ul class="pts">
+                <li><strong>4 services métier autonomes</strong> (Product, Order, Payment, Notification) derrière une <strong>API Gateway</strong>.</li>
+                <li><strong>Database-per-Service</strong> : 4 bases isolées (2 PostgreSQL, MySQL 8, MongoDB 7) + cache Redis.</li>
+                <li><strong>Contract-First strict</strong> : OpenAPI 3, GraphQL, fichiers <span class="mono">.proto</span> et schéma <span class="mono">payment.xsd</span>.</li>
+                <li><strong>Cohérence éventuelle</strong> : orchestration <strong>SAGA</strong> avec compensation automatique et événements AMQP.</li>
+              </ul>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px;"><span class="tag tag-emerald">Autonomie pure</span><span class="tag tag-indigo">Scalabilité horizontale</span></div>
+          </div>
+        </div>
+
+        <div class="glass-strong" style="justify-content:space-between;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:15.5px; color:var(--indigo-dark);">Application des 8 Principes Fondamentaux SOA</strong>
+            <span class="tag tag-indigo">Mise en lumière automatique</span>
+          </div>
+          <div class="aspects-grid" id="aspectGrid"></div>
+          <div class="aspect-banner" id="aspectBanner"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4 : ARCHITECTURE GÉNÉRALE ANIMÉE ==================== -->
+    <section class="slide" data-slide="4">
+      <div class="slide-header a1">
+        <div class="eyebrow sky">Topologie Globale • Flux Temps Réel</div>
+        <h2 class="slide-h2">Architecture Microservices Animée</h2>
+        <p class="slide-lead">Façade unique <strong>API Gateway (:8080)</strong>, appels internes <strong>gRPC</strong> haute performance, paiement <strong>SOAP</strong> sous Resilience4j et événements <strong>RabbitMQ</strong>.</p>
+      </div>
+
+      <div class="arch-wrap a2">
+        <svg class="arch-svg" viewBox="0 0 1200 500" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="mIndigo" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#2563EB"/></marker>
+            <marker id="mViolet" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#7C3AED"/></marker>
+            <marker id="mCyan" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#06B6D4"/></marker>
+            <marker id="mAmber" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#D97706"/></marker>
+            <marker id="mEmerald" markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#10B981"/></marker>
+            <linearGradient id="gwGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#312E81"/><stop offset="100%" stop-color="#4F46E5"/>
+            </linearGradient>
+            <filter id="softSh" x="-10%" y="-10%" width="120%" height="125%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#312E81" flood-opacity="0.10"/>
+            </filter>
+            <filter id="pktGlow" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="2.5" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- Subtle Pulsing Node Halos -->
+          <rect x="257" y="115" width="190" height="215" rx="24" stroke="#4F46E5" class="node-halo"/>
+          <rect x="519" y="11"  width="242" height="124" rx="20" stroke="#06B6D4" class="node-halo" style="animation-delay:0.4s;"/>
+          <rect x="519" y="161" width="242" height="132" rx="20" stroke="#4F46E5" class="node-halo" style="animation-delay:0.8s;"/>
+          <rect x="519" y="319" width="242" height="116" rx="20" stroke="#D97706" class="node-halo" style="animation-delay:1.2s;"/>
+          <rect x="809" y="163" width="170" height="128" rx="20" stroke="#10B981" class="node-halo" style="animation-delay:1.6s;"/>
+          <rect x="1019" y="163" width="172" height="128" rx="20" stroke="#059669" class="node-halo" style="animation-delay:2.0s;"/>
+
+          <!-- Clients -->
+          <rect x="14" y="135" width="188" height="175" rx="18" fill="#EEF2FF" stroke="#818CF8" stroke-width="2" filter="url(#softSh)"/>
+          <text x="108" y="166" text-anchor="middle" font-size="15" font-weight="800" fill="#312E81">Clients &amp; Interfaces</text>
+          <rect x="28" y="182" width="160" height="50" rx="12" fill="#FFFFFF" stroke="#C7D2FE"/>
+          <text x="108" y="204" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F172A">MOSAIK Web &amp; PWA</text>
+          <text x="108" y="222" text-anchor="middle" font-size="11.5" fill="#64748B">React/Vite + Nginx</text>
+          <rect x="28" y="244" width="160" height="50" rx="12" fill="#FFFFFF" stroke="#C7D2FE"/>
+          <text x="108" y="266" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">Swagger / GraphiQL</text>
+          <text x="108" y="284" text-anchor="middle" font-size="11.5" fill="#64748B">Postman (97 tests auto.)</text>
+
+          <!-- API Gateway -->
+          <rect x="262" y="120" width="180" height="205" rx="20" fill="url(#gwGrad)" filter="url(#softSh)"/>
+          <text x="352" y="156" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">API Gateway</text>
+          <text x="352" y="177" text-anchor="middle" font-size="12" fill="#C7D2FE">Spring Cloud Gateway</text>
+          <rect x="280" y="196" width="144" height="29" rx="9" fill="rgba(255,255,255,0.16)"/>
+          <text x="352" y="215" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">Port :8080 Unique</text>
+          <rect x="280" y="236" width="144" height="29" rx="9" fill="rgba(255,255,255,0.16)"/>
+          <text x="352" y="255" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FDE68A">Sécurité JWT HS256</text>
+          <rect x="280" y="276" width="144" height="29" rx="9" fill="rgba(255,255,255,0.16)"/>
+          <text x="352" y="295" text-anchor="middle" font-size="12" font-weight="700" fill="#BAE6FD">Routage • CORS • Trace</text>
+
+          <!-- Product Service -->
+          <rect x="524" y="16" width="232" height="114" rx="16" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.2" filter="url(#softSh)"/>
+          <text x="640" y="44" text-anchor="middle" font-size="15.5" font-weight="800" fill="#0369A1">Product Service</text>
+          <text x="640" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">REST :8081 • GraphQL • gRPC :9091</text>
+          <text x="640" y="86" text-anchor="middle" font-size="11.5" fill="#64748B">Catalogue 20 produits / 5 boutiques</text>
+          <rect x="546" y="96" width="188" height="24" rx="7" fill="#E0F2FE"/>
+          <text x="640" y="112" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0369A1">ReserveStock / ReleaseStock</text>
+
+          <!-- Order Service -->
+          <rect x="524" y="166" width="232" height="122" rx="16" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.5" filter="url(#softSh)"/>
+          <text x="640" y="194" text-anchor="middle" font-size="15.5" font-weight="800" fill="#312E81">Order Service (SAGA)</text>
+          <text x="640" y="216" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">REST :8084 • gRPC :9090</text>
+          <text x="640" y="236" text-anchor="middle" font-size="11.5" fill="#64748B">Orchestrateur + Resilience4j</text>
+          <rect x="540" y="248" width="200" height="28" rx="8" fill="#EEF2FF"/>
+          <text x="640" y="266" text-anchor="middle" font-size="11.5" font-weight="800" fill="#4338CA">Cancel • Approve • StreamStatus</text>
+
+          <!-- Payment Service -->
+          <rect x="524" y="324" width="232" height="106" rx="16" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2" filter="url(#softSh)"/>
+          <text x="640" y="352" text-anchor="middle" font-size="15.5" font-weight="800" fill="#B45309">Payment Service</text>
+          <text x="640" y="373" text-anchor="middle" font-size="12.5" font-weight="600" fill="#334155">SOAP 1.1 / WSDL :8082</text>
+          <text x="640" y="392" text-anchor="middle" font-size="11.5" fill="#64748B">Contract-First (payment.xsd)</text>
+          <rect x="552" y="401" width="176" height="21" rx="6" fill="#FEF3C7"/>
+          <text x="640" y="416" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400E">5 SOAP Faults Typées</text>
+
+          <!-- RabbitMQ -->
+          <rect x="814" y="168" width="160" height="118" rx="16" fill="#FFF7ED" stroke="#EA580C" stroke-width="2" filter="url(#softSh)"/>
+          <text x="894" y="196" text-anchor="middle" font-size="15" font-weight="800" fill="#C2410C">RabbitMQ</text>
+          <text x="894" y="218" text-anchor="middle" font-size="12" fill="#7C2D12">AMQP :5672 / :15672</text>
+          <text x="894" y="241" text-anchor="middle" font-size="12" font-weight="800" fill="#9A3412">order.exchange</text>
+          <text x="894" y="263" text-anchor="middle" font-size="11.5" fill="#9A3412">order.paid • order.dlq</text>
+
+          <!-- Notification Service -->
+          <rect x="1024" y="168" width="162" height="118" rx="16" fill="#FFFFFF" stroke="#059669" stroke-width="2.2" filter="url(#softSh)"/>
+          <text x="1105" y="196" text-anchor="middle" font-size="15" font-weight="800" fill="#047857">Notification</text>
+          <text x="1105" y="218" text-anchor="middle" font-size="12" fill="#334155">REST :8083 + AMQP</text>
+          <text x="1105" y="239" text-anchor="middle" font-size="11.5" fill="#64748B">Chorégraphie Asynchrone</text>
+          <rect x="1038" y="250" width="134" height="24" rx="7" fill="#D1FAE5"/>
+          <text x="1105" y="266" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065F46">Alertes persistées</text>
+
+          <!-- Databases -->
+          <rect x="814" y="20" width="174" height="50" rx="12" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.6"/>
+          <text x="901" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0369A1">PostgreSQL (product)</text>
+          <text x="901" y="59" text-anchor="middle" font-size="11" fill="#0284C7">:5432 • Produits &amp; Stock</text>
+
+          <rect x="1008" y="20" width="178" height="50" rx="12" fill="#FFE4E6" stroke="#FB7185" stroke-width="1.6"/>
+          <text x="1097" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9F1239">Redis Cache (:6379)</text>
+          <text x="1097" y="59" text-anchor="middle" font-size="11" fill="#BE123C">Accélération catalogue</text>
+
+          <rect x="814" y="88" width="174" height="50" rx="12" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.6"/>
+          <text x="901" y="110" text-anchor="middle" font-size="12.5" font-weight="800" fill="#312E81">PostgreSQL (order)</text>
+          <text x="901" y="127" text-anchor="middle" font-size="11" fill="#4338CA">:5433 • États SAGA</text>
+
+          <rect x="814" y="352" width="174" height="52" rx="12" fill="#FEF3C7" stroke="#FBBF24" stroke-width="1.6"/>
+          <text x="901" y="375" text-anchor="middle" font-size="12.5" font-weight="800" fill="#92400E">MySQL 8 (payment)</text>
+          <text x="901" y="393" text-anchor="middle" font-size="11" fill="#B45309">:3306 • Transactions</text>
+
+          <rect x="1024" y="340" width="162" height="54" rx="12" fill="#D1FAE5" stroke="#34D399" stroke-width="1.6"/>
+          <text x="1105" y="364" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065F46">MongoDB 7 (notifs)</text>
+          <text x="1105" y="382" text-anchor="middle" font-size="11" fill="#047857">:27017 • Documents</text>
+
+          <!-- Zipkin Banner -->
+          <rect x="14" y="450" width="1172" height="38" rx="12" fill="#EDE9FE" stroke="#A78BFA" stroke-width="1.8"/>
+          <text x="600" y="474" text-anchor="middle" font-size="13.5" font-weight="800" fill="#5B21B6">
+            Observabilité Transversale : Micrometer Tracing + Zipkin (:9411) • Propagation W3C traceId/spanId • Spring Actuator /health
+          </text>
+
+          <!-- Animated Protocol Paths -->
+          <path id="pClientGw" d="M202 222 L256 222" stroke="#2563EB" stroke-width="3" fill="none" class="flow-dash" marker-end="url(#mIndigo)"/>
+          <text x="230" y="211" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">JWT</text>
+
+          <path id="pGwProdRest" d="M442 160 L518 64" stroke="#2563EB" stroke-width="2.6" fill="none" class="flow-dash" marker-end="url(#mIndigo)"/>
+          <path id="pGwProdGql"  d="M442 182 Q472 114 518 86" stroke="#7C3AED" stroke-width="2.4" fill="none" class="flow-dash" marker-end="url(#mViolet)"/>
+          <text x="454" y="96" text-anchor="middle" font-size="11" font-weight="800" fill="#5B21B6">REST / GraphQL</text>
+
+          <path id="pGwOrder" d="M442 226 L518 226" stroke="#2563EB" stroke-width="2.8" fill="none" class="flow-dash" marker-end="url(#mIndigo)"/>
+          <text x="480" y="216" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8">REST</text>
+
+          <path id="pGwPay" d="M442 282 L518 372" stroke="#D97706" stroke-width="2.4" fill="none" class="flow-dash" marker-end="url(#mAmber)"/>
+          <text x="462" y="346" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B45309">SOAP</text>
+
+          <path id="pOrderProdGrpc" d="M640 166 L640 136" stroke="#06B6D4" stroke-width="3" fill="none" class="flow-dash" marker-end="url(#mCyan)"/>
+          <rect x="650" y="138" width="76" height="20" rx="6" fill="#ECFEFF" stroke="#22D3EE"/>
+          <text x="688" y="152" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0E7490">gRPC :9091</text>
+
+          <path id="pOrderPaySoap" d="M640 288 L640 318" stroke="#D97706" stroke-width="3" fill="none" class="flow-dash" marker-end="url(#mAmber)"/>
+          <rect x="650" y="293" width="126" height="20" rx="6" fill="#FEF3C7" stroke="#FCD34D"/>
+          <text x="713" y="307" text-anchor="middle" font-size="10.5" font-weight="800" fill="#B45309">SOAP + Resilience4j</text>
+
+          <path id="pOrderMq" d="M756 226 L808 226" stroke="#10B981" stroke-width="2.8" fill="none" class="flow-dash" marker-end="url(#mEmerald)"/>
+          <text x="782" y="216" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">AMQP</text>
+
+          <path id="pMqNotif" d="M974 226 L1018 226" stroke="#10B981" stroke-width="2.8" fill="none" class="flow-dash" marker-end="url(#mEmerald)"/>
+          <text x="996" y="216" text-anchor="middle" font-size="10.5" font-weight="800" fill="#047857">Event</text>
+
+          <!-- Color-Coded Glowing Data Packets -->
+          <circle r="4.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.3" filter="url(#pktGlow)">
+            <animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#pClientGw"/></animateMotion>
+          </circle>
+          <circle r="4.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.3" filter="url(#pktGlow)">
+            <animateMotion dur="2.1s" repeatCount="indefinite"><mpath href="#pGwProdRest"/></animateMotion>
+          </circle>
+          <circle r="4.5" fill="#7C3AED" stroke="#FFFFFF" stroke-width="1.3" filter="url(#pktGlow)">
+            <animateMotion dur="2.3s" begin="0.6s" repeatCount="indefinite"><mpath href="#pGwProdGql"/></animateMotion>
+          </circle>
+          <circle r="4.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.3" filter="url(#pktGlow)">
+            <animateMotion dur="1.9s" begin="0.3s" repeatCount="indefinite"><mpath href="#pGwOrder"/></animateMotion>
+          </circle>
+          <circle r="4.2" fill="#D97706" stroke="#FFFFFF" stroke-width="1.3" filter="url(#pktGlow)">
+            <animateMotion dur="2.5s" begin="0.8s" repeatCount="indefinite"><mpath href="#pGwPay"/></animateMotion>
+          </circle>
+          <circle r="4.6" fill="#06B6D4" stroke="#FFFFFF" stroke-width="1.3" filter="url(#pktGlow)">
+            <animateMotion dur="1.4s" begin="0.2s" repeatCount="indefinite"><mpath href="#pOrderProdGrpc"/></animateMotion>
+          </circle>
+          <circle r="4.6" fill="#D97706" stroke="#FFFFFF" stroke-width="1.3" filter="url(#pktGlow)">
+            <animateMotion dur="1.7s" begin="0.5s" repeatCount="indefinite"><mpath href="#pOrderPaySoap"/></animateMotion>
+          </circle>
+          <circle r="4.5" fill="#10B981" stroke="#FFFFFF" stroke-width="1.3" filter="url(#pktGlow)">
+            <animateMotion dur="1.5s" begin="0.4s" repeatCount="indefinite"><mpath href="#pOrderMq"/></animateMotion>
+          </circle>
+          <circle r="4.5" fill="#10B981" stroke="#FFFFFF" stroke-width="1.3" filter="url(#pktGlow)">
+            <animateMotion dur="1.5s" begin="0.9s" repeatCount="indefinite"><mpath href="#pMqNotif"/></animateMotion>
+          </circle>
+
+          <!-- DB Links -->
+          <path d="M756 46 L812 46" stroke="#0284C7" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M988 46 L1006 46" stroke="#E11D48" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M756 196 L812 114" stroke="#4F46E5" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M756 378 L812 378" stroke="#D97706" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M1105 286 L1105 338" stroke="#059669" stroke-width="2" stroke-dasharray="5 4"/>
+        </svg>
+        <div class="arch-legend">
+          <span class="arch-legend-item"><span class="arch-dot" style="background:#2563EB;"></span>REST / JWT</span>
+          <span class="arch-legend-item"><span class="arch-dot" style="background:#7C3AED;"></span>GraphQL Mobile</span>
+          <span class="arch-legend-item"><span class="arch-dot" style="background:#06B6D4;"></span>gRPC HTTP/2</span>
+          <span class="arch-legend-item"><span class="arch-dot" style="background:#D97706;"></span>SOAP 1.1 / WSDL</span>
+          <span class="arch-legend-item"><span class="arch-dot" style="background:#10B981;"></span>AMQP Événements</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5 : DÉCOUPAGE & PERSISTANCE POLYGLOTTE ==================== -->
+    <section class="slide" data-slide="5">
+      <div class="slide-header a1">
+        <div class="eyebrow">Autonomie Pure • Database-per-Service</div>
+        <h2 class="slide-h2">Microservices &amp; Persistance Polyglotte</h2>
+        <p class="slide-lead">Chaque service maîtrise exclusivement son stockage optimal — aucune table partagée, zéro couplage au niveau des données.</p>
+      </div>
+
+      <div class="s5-layout a2">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Ports</th>
+              <th>Protocoles</th>
+              <th>Stockage Dédié</th>
+              <th>Responsabilité Métier</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Front-End MOSAIK</strong></td>
+              <td class="mono">:3000</td>
+              <td><span class="tag tag-indigo">HTTP / PWA</span></td>
+              <td>Stateless (Nginx)</td>
+              <td>Catalogue Web &amp; Mobile, panier, suivi commandes, espace vendeur &amp; administration.</td>
+            </tr>
+            <tr>
+              <td><strong>API Gateway</strong></td>
+              <td class="mono">:8080</td>
+              <td><span class="tag tag-indigo">REST</span> <span class="tag tag-violet">GraphQL</span></td>
+              <td>Stateless (JWT)</td>
+              <td>Point d'entrée unique, authentification HS256, routage, CORS et traces.</td>
+            </tr>
+            <tr>
+              <td><strong>Product Service</strong></td>
+              <td class="mono">:8081 / :9091</td>
+              <td><span class="tag tag-indigo">REST</span> <span class="tag tag-violet">GraphQL</span> <span class="tag tag-sky">gRPC</span></td>
+              <td><strong>PostgreSQL</strong> + <strong>Redis</strong></td>
+              <td>Catalogue multi-vendeurs (20 produits / 5 boutiques) et gestion transactionnelle du stock.</td>
+            </tr>
+            <tr>
+              <td><strong>Order Service</strong></td>
+              <td class="mono">:8084 / :9090</td>
+              <td><span class="tag tag-indigo">REST</span> <span class="tag tag-sky">gRPC</span> <span class="tag tag-amber">AMQP</span></td>
+              <td><strong>PostgreSQL</strong> (isolée)</td>
+              <td>Orchestrateur <strong>SAGA</strong>, annulation client, approbation vendeur, streaming d'état.</td>
+            </tr>
+            <tr>
+              <td><strong>Payment Service</strong></td>
+              <td class="mono">:8082</td>
+              <td><span class="tag tag-amber">SOAP 1.1 / WSDL</span></td>
+              <td><strong>MySQL 8</strong></td>
+              <td>Paiement &amp; remboursement bancaires <em>Contract-First</em> (<span class="mono">payment.xsd</span>), 5 SOAP Faults.</td>
+            </tr>
+            <tr>
+              <td><strong>Notification Service</strong></td>
+              <td class="mono">:8083</td>
+              <td><span class="tag tag-emerald">AMQP</span> <span class="tag tag-indigo">REST</span></td>
+              <td><strong>MongoDB 7</strong></td>
+              <td>Consommation asynchrone <span class="mono">order.paid</span>, alertes flexibles orientées documents + file d'erreurs (DLQ).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="fill-grid-3">
+          <div class="glass" style="flex-direction:row; align-items:center; gap:14px;">
+            <span class="ico-badge ico-indigo"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+            <div>
+              <strong style="font-size:15px; color:var(--indigo-dark);">PostgreSQL × 2 + Redis</strong>
+              <p style="font-size:13.4px; color:var(--ink-2); margin-top:3px;">Intégrité ACID stricte pour le stock et les états SAGA ; cache Redis pour les lectures catalogue.</p>
+            </div>
+          </div>
+          <div class="glass" style="flex-direction:row; align-items:center; gap:14px;">
+            <span class="ico-badge ico-amber"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+            <div>
+              <strong style="font-size:15px; color:var(--amber);">MySQL 8 (Paiements)</strong>
+              <p style="font-size:13.4px; color:var(--ink-2); margin-top:3px;">Journal bancaire isolé avec références uniques <span class="mono">paymentRef</span> et suivi des remboursements.</p>
+            </div>
+          </div>
+          <div class="glass" style="flex-direction:row; align-items:center; gap:14px;">
+            <span class="ico-badge ico-emerald"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+            <div>
+              <strong style="font-size:15px; color:var(--emerald);">MongoDB 7 (Notifications)</strong>
+              <p style="font-size:13.4px; color:var(--ink-2); margin-top:3px;">Stockage document JSON souple adapté aux événements multi-canaux sans migration rigide.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6 : 5 PROTOCOLES (RICHES & REMPLIS DE HAUT EN BAS) ==================== -->
+    <section class="slide" data-slide="6">
+      <div class="slide-header a1">
+        <div class="eyebrow violet">Polyglottisme Maîtrisé • Interopérabilité</div>
+        <h2 class="slide-h2">5 Protocoles SOA, Chacun à sa Juste Place</h2>
+        <p class="slide-lead">Sélection rigoureuse selon les contraintes de chaque flux : façade Web, mobile, interne critique, bancaire et asynchrone.</p>
+      </div>
+
+      <div class="s6-layout a2">
+        <div class="proto-cards" id="protoCards">
+          <div class="proto-card" tabindex="0">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="ico-badge ico-sm ico-indigo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+                <span class="tag tag-indigo">Richardson Niveau 2</span>
+              </div>
+              <h3>REST + OpenAPI 3</h3>
+              <p>Façade publique versionnée, verbes HTTP, codes sémantiques et cache natif GET.</p>
+            </div>
+            <div class="proto-code">GET /api/v1/products<br/>POST /api/v1/orders → 201<br/>Swagger UI :8081</div>
+            <span class="tag tag-indigo" style="width:fit-content;">API-First • Web</span>
+          </div>
+
+          <div class="proto-card" tabindex="0">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="ico-badge ico-sm ico-violet"><svg viewBox="0 0 24 24"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/></svg></span>
+                <span class="tag tag-violet">Mobile First</span>
+              </div>
+              <h3>GraphQL</h3>
+              <p>Élimine l'<em>over-fetching</em> et l'<em>under-fetching</em> : bascule automatique sur smartphone.</p>
+            </div>
+            <div class="proto-code">query { allProducts {<br/>  id name price stock<br/>} }</div>
+            <span class="tag tag-violet" style="width:fit-content;">Complément REST</span>
+          </div>
+
+          <div class="proto-card" tabindex="0">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="ico-badge ico-sm ico-sky"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+                <span class="tag tag-sky">HTTP/2 Binaire</span>
+              </div>
+              <h3>gRPC / Protobuf</h3>
+              <p>Appels internes Order → Product ultra-rapides avec <strong>Délai max 3 secondes</strong> et Streaming.</p>
+            </div>
+            <div class="proto-code">ReserveStock() Unary<br/>ReleaseStock() Unary<br/>StreamOrderStatus()</div>
+            <span class="tag tag-sky" style="width:fit-content;">Inter-Services :9091</span>
+          </div>
+
+          <div class="proto-card" tabindex="0">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="ico-badge ico-sm ico-amber"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
+                <span class="tag tag-amber">Contract-First</span>
+              </div>
+              <h3>SOAP 1.1 / WSDL</h3>
+              <p>Protocole « costume-cravate » bancaire avec validation XSD stricte et 5 Faults.</p>
+            </div>
+            <div class="proto-code">payment.xsd → WSDL<br/>processPayment()<br/>Fault: CARD_EXPIRED</div>
+            <span class="tag tag-amber" style="width:fit-content;">Paiement :8082</span>
+          </div>
+
+          <div class="proto-card" tabindex="0">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="ico-badge ico-sm ico-emerald"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+                <span class="tag tag-emerald">Asynchrone + DLQ</span>
+              </div>
+              <h3>AMQP RabbitMQ</h3>
+              <p>Découplage temporel des notifications + file d'erreurs isolée sans bloquer Order.</p>
+            </div>
+            <div class="proto-code">Exchange : order.exchange<br/>Clé : order.paid<br/>DLQ : order.dlq</div>
+            <span class="tag tag-emerald" style="width:fit-content;">Chorégraphie Event</span>
+          </div>
+        </div>
+
+        <div class="fill-grid-2">
+          <div class="glass-strong" style="justify-content:center; gap:9px;">
+            <strong style="font-size:15px; color:var(--indigo-dark);">Taille comparée d'un même message métier</strong>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+              <div style="display:flex; align-items:center; gap:12px; font-size:13.5px; font-weight:700;">
+                <span style="width:92px; color:var(--sky);">Protobuf</span>
+                <div class="bar-track"><div class="bar-fill proto-bar" data-width="18%" style="background:linear-gradient(90deg,#0284C7,#38BDF8);"></div></div>
+                <span class="mono" style="width:88px;">~25 octets</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px; font-size:13.5px; font-weight:700;">
+                <span style="width:92px; color:var(--indigo);">JSON</span>
+                <div class="bar-track"><div class="bar-fill proto-bar" data-width="44%" style="background:linear-gradient(90deg,#4338CA,#818CF8);"></div></div>
+                <span class="mono" style="width:88px;">~60 octets</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px; font-size:13.5px; font-weight:700;">
+                <span style="width:92px; color:var(--amber);">XML / SOAP</span>
+                <div class="bar-track"><div class="bar-fill proto-bar" data-width="100%" style="background:linear-gradient(90deg,#D97706,#FBBF24);"></div></div>
+                <span class="mono" style="width:88px;">~140 octets</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass" style="justify-content:center; gap:8px;">
+            <strong style="font-size:15px; color:var(--indigo-dark);">Arbitrages architecturaux clés</strong>
+            <ul class="pts" style="font-size:13.8px; gap:7px;">
+              <li><strong>Navigateur → Gateway</strong> : REST/GraphQL (gRPC natif exigerait <em>gRPC-Web</em>).</li>
+              <li><strong>REST + GraphQL complémentaires</strong> : REST conserve le cache HTTP natif des <span class="mono">GET</span>.</li>
+              <li><strong>RabbitMQ vs Kafka</strong> : RabbitMQ excelle sur les tâches/notifications avec file d'erreurs (DLQ) native.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7 : SAGA & RESILIENCE4J ==================== -->
+    <section class="slide" data-slide="7">
+      <div class="slide-header a1">
+        <div class="eyebrow amber">Cœur Technique • Transactions Distribuées</div>
+        <h2 class="slide-h2">Orchestration SAGA &amp; Résilience Resilience4j</h2>
+        <p class="slide-lead">Animation automatique des 3 scénarios d'<span class="mono">OrderSagaService</span> : nominal, compensation sur rejet métier, et Circuit Breaker sur panne.</p>
+      </div>
+
+      <div class="s7-layout a2">
+        <div class="saga-tabs">
+          <div class="saga-tab act-ok" id="stNominal" onclick="selectSaga('nominal', true)">
+            <span class="ico-badge ico-sm ico-emerald"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span>01. Nominal (Paiement Validé)</span>
+          </div>
+          <div class="saga-tab" id="stComp" onclick="selectSaga('comp', true)">
+            <span class="ico-badge ico-sm ico-rose"><svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg></span>
+            <span>02. Rejet SOAP (Compensation)</span>
+          </div>
+          <div class="saga-tab" id="stRes" onclick="selectSaga('resilience', true)">
+            <span class="ico-badge ico-sm ico-amber"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            <span>03. Panne Payment (Resilience4j)</span>
+          </div>
+        </div>
+
+        <div class="saga-canvas">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span style="font-size:12.5px; font-weight:800; color:var(--indigo-dark); letter-spacing:0.03em; text-transform:uppercase;">Pipeline SAGA Temps Réel (5 Étapes)</span>
+            <button type="button" class="cb-live-btn cb-closed" id="cbLiveBadge" onclick="toggleCircuitBreaker()" title="Cliquer pour mettre en pause / reprendre le cycle Resilience4j">
+              <span class="cb-dot"></span>
+              <span id="cbStateText">Circuit Breaker : CLOSED (Normal)</span>
+              <span id="cbPauseHint" style="opacity:0.7; font-size:10.5px;">• Auto</span>
+            </button>
+          </div>
+          <div class="saga-pipeline">
+            <div class="saga-step" id="sn1">
+              <span class="tag tag-indigo">ÉTAPE 01</span>
+              <span class="ico-badge ico-sm ico-indigo"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+              <strong style="font-size:15.5px;">Order Service</strong>
+              <span id="sn1sub" style="font-size:12.5px; color:var(--ink-2); font-weight:600;">Création PENDING</span>
+              <span class="tag tag-indigo">PostgreSQL</span>
+            </div>
+            <div class="saga-conn" id="sc1"><div class="saga-conn-line"></div></div>
+            <div class="saga-step" id="sn2">
+              <span class="tag tag-sky">ÉTAPE 02 • gRPC</span>
+              <span class="ico-badge ico-sm ico-sky"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
+              <strong style="font-size:15.5px;">Product Service</strong>
+              <span id="sn2sub" style="font-size:12.5px; color:var(--ink-2); font-weight:600;">ReserveStock()</span>
+              <span class="tag tag-sky">Délai max 3 s</span>
+            </div>
+            <div class="saga-conn" id="sc2"><div class="saga-conn-line"></div></div>
+            <div class="saga-step" id="sn3">
+              <span class="tag tag-amber">ÉTAPE 03 • SOAP</span>
+              <span class="ico-badge ico-sm ico-amber"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+              <strong style="font-size:15.5px;">Payment Service</strong>
+              <span id="sn3sub" style="font-size:12.5px; color:var(--ink-2); font-weight:600;">processPayment()</span>
+              <span class="tag tag-amber">MySQL 8</span>
+            </div>
+            <div class="saga-conn" id="sc3"><div class="saga-conn-line"></div></div>
+            <div class="saga-step" id="sn4">
+              <span class="tag tag-violet">ÉTAPE 04</span>
+              <span class="ico-badge ico-sm ico-violet"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+              <strong style="font-size:15.5px;" id="sn4title">RabbitMQ</strong>
+              <span id="sn4sub" style="font-size:12.5px; color:var(--ink-2); font-weight:600;">Publish order.paid</span>
+              <span class="tag tag-violet" id="sn4tag">Événement AMQP</span>
+            </div>
+            <div class="saga-conn" id="sc4"><div class="saga-conn-line"></div></div>
+            <div class="saga-step" id="sn5">
+              <span class="tag tag-emerald">ÉTAT FINAL</span>
+              <span class="ico-badge ico-sm ico-emerald"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <strong style="font-size:15.5px;" id="sn5title">CONFIRMED</strong>
+              <span id="sn5sub" style="font-size:12.5px; color:var(--ink-2); font-weight:600;">HTTP 201 Created</span>
+              <span class="tag tag-emerald" id="sn5tag">Cohérent</span>
+            </div>
+          </div>
+
+          <div class="saga-terminal" id="sagaLog"></div>
+        </div>
+
+        <div class="fill-grid-2">
+          <div class="glass" style="padding:13px 18px; flex-direction:row; align-items:center; gap:14px;">
+            <span class="ico-badge ico-sm ico-indigo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"/></svg></span>
+            <div style="font-size:13.8px; color:var(--ink-2);"><strong style="color:var(--indigo-dark);">Orchestration + Chorégraphie :</strong> Orchestration pour Stock + Paiement et Chorégraphie événementielle pour Notification.</div>
+          </div>
+          <div class="glass" style="padding:13px 18px; flex-direction:row; align-items:center; gap:14px;">
+            <span class="ico-badge ico-sm ico-amber"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+            <div style="font-size:13.8px; color:var(--ink-2);"><strong style="color:var(--amber);">Resilience4j :</strong> Circuit Breaker 3 états (Closed → Open → Half-Open), Retry 3× sur panne technique uniquement, Fallback <span class="mono">202</span>.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8 : SÉCURITÉ JWT & OBSERVABILITÉ ==================== -->
+    <section class="slide" data-slide="8">
+      <div class="slide-header a1">
+        <div class="eyebrow emerald">Zero Trust &amp; Observabilité Bout en Bout</div>
+        <h2 class="slide-h2">Sécurité JWT &amp; Observabilité Distribuée</h2>
+        <p class="slide-lead">Contrôle d'accès centralisé par rôles sur l'API Gateway et corrélation complète d'une transaction distribuée dans <strong>Zipkin</strong>.</p>
+      </div>
+
+      <div class="fill-grid-2 a2" style="grid-template-columns: 0.92fr 1.08fr; align-items:stretch;">
+        <div style="display:grid; grid-template-rows: 1fr 1fr; gap:14px;">
+          <div class="glass" style="justify-content:center;">
+            <div class="card-head">
+              <span class="ico-badge ico-indigo"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              <div>
+                <div class="card-title">Sécurité JWT HS256 (API Gateway)</div>
+                <span class="tag tag-indigo" style="margin-top:4px;">Stateless • Zero Trust</span>
+              </div>
+            </div>
+            <ul class="pts">
+              <li><strong>Contrôle unique</strong> : <span class="mono">POST /api/v1/auth/login</span> émet un jeton signé vérifié avant tout routage.</li>
+              <li><strong>3 rôles &amp; isolation vendeur</strong> : <span class="mono">client</span>, <span class="mono">seller</span> (cloisonné par <span class="mono">shopName</span>) et <span class="mono">admin</span>.</li>
+              <li><strong>Bonne pratique sécurité</strong> : un JWT est <em>signé mais non chiffré</em> → zéro secret dans le payload ; clé externalisée.</li>
+            </ul>
+          </div>
+
+          <div class="glass" style="justify-content:center;">
+            <div class="card-head">
+              <span class="ico-badge ico-violet"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+              <div>
+                <div class="card-title">Les 3 Piliers de l'Observabilité</div>
+                <span class="tag tag-violet" style="margin-top:4px;">W3C TraceContext</span>
+              </div>
+            </div>
+            <ul class="pts">
+              <li><strong>Logs corrélés</strong> : format unifié <span class="mono">[service, traceId, spanId]</span>.</li>
+              <li><strong>Métriques &amp; Santé</strong> : Spring Actuator (<span class="mono">/actuator/health</span>) pour Docker et Kubernetes.</li>
+              <li><strong>Traces Zipkin (:9411)</strong> : suivi visuel complet Gateway → Order → Product → Payment → AMQP.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="media-card" style="height:100%; justify-content:space-between;">
+          <div class="win-dots">
+            <span class="win-dot" style="background:#F43F5E;"></span>
+            <span class="win-dot" style="background:#F59E0B;"></span>
+            <span class="win-dot" style="background:#10B981;"></span>
+            <span class="mono" style="margin-left:8px; font-size:11.5px; color:var(--muted);">zipkin.local:9411 — Trace Distribuée Live</span>
+          </div>
+          <img src="assets/zipkin.png" alt="Trace distribuée Zipkin" style="width:100%; height:auto; object-fit:contain;" />
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div class="media-bar">
+              <span>Preuve Live : Trace distribuée Zipkin (9 spans • bout en bout)</span>
+              <span class="tag tag-violet">:9411</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; padding:6px 4px 0; border-top:1px dashed rgba(124,58,237,0.2);">
+              <span class="tag tag-indigo">TraceID W3C propagé</span>
+              <span class="tag tag-sky">HTTP → gRPC → SOAP → AMQP</span>
+              <span class="tag tag-emerald">Latence mesurée : 923 ms</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9 : FRONT-END MOSAIK MARKET PWA ==================== -->
+    <section class="slide" data-slide="9">
+      <div class="slide-header a1">
+        <div class="eyebrow sky">Expérience Utilisateur • Web &amp; Mobile PWA</div>
+        <h2 class="slide-h2">Front-End Multi-Vendeurs : MOSAIK Market</h2>
+        <p class="slide-lead">Application <strong>React / Vite / Tailwind</strong> servie par <strong>Nginx</strong>, installable en PWA Mobile et 100 % connectée à l'API Gateway.</p>
+      </div>
+
+      <div class="fill-grid-2 a2" style="grid-template-columns: 1.28fr 0.72fr; align-items:stretch;">
+        <div class="media-card" style="height:100%; justify-content:space-between;">
+          <div class="win-dots">
+            <span class="win-dot" style="background:#F43F5E;"></span>
+            <span class="win-dot" style="background:#F59E0B;"></span>
+            <span class="win-dot" style="background:#10B981;"></span>
+            <span class="mono" style="margin-left:8px; font-size:11.5px; color:var(--muted);">mosaik-market.local — Catalogue Multi-Vendeurs</span>
+          </div>
+          <img src="assets/frontend-mosaik.png" alt="Interface MOSAIK Market" style="flex:1; max-height:none; min-height:0;" />
+          <div class="media-bar">
+            <span>MOSAIK Market — 20 articles • 5 boutiques • 6 catégories</span>
+            <span class="tag tag-emerald">Live sur Kubernetes</span>
+          </div>
+        </div>
+
+        <div class="unified-panel">
+          <div class="panel-head">
+            <span>Expérience Front-End • 3 Piliers</span>
+            <span class="tag tag-indigo">React · Vite</span>
+          </div>
+
+          <div class="feat-row">
+            <span class="ico-badge ico-sm ico-violet"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+            <div class="feat-row-body">
+              <div class="feat-row-title">Application Mobile (PWA) &amp; GraphQL</div>
+              <p class="feat-row-desc">Installable sur smartphone avec barre mobile ; bascule automatique vers GraphQL (<span class="mono">POST /graphql</span>) pour charger uniquement les données utiles.</p>
+              <div style="display:flex; gap:6px; margin-top:2px;"><span class="tag tag-violet">Mobile-First</span><span class="tag tag-sky">Zéro over-fetching</span></div>
+            </div>
+          </div>
+
+          <div class="feat-row">
+            <span class="ico-badge ico-sm ico-emerald"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
+            <div class="feat-row-body">
+              <div class="feat-row-title">Parcours Client &amp; Annulation</div>
+              <p class="feat-row-desc">Panier multi-boutiques, paiement par carte et annulation (<span class="mono">/cancel</span>) déclenchant la libération du stock gRPC (statut <span class="mono">COMPENSATED</span>).</p>
+              <div style="display:flex; gap:6px; margin-top:2px;"><span class="tag tag-emerald">Statut COMPENSATED</span><span class="tag tag-indigo">Restauration Stock</span></div>
+            </div>
+          </div>
+
+          <div class="feat-row">
+            <span class="ico-badge ico-sm ico-amber"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+            <div class="feat-row-body">
+              <div class="feat-row-title">Espace Vendeur &amp; Administration</div>
+              <p class="feat-row-desc">Gestion des produits isolée par boutique (<span class="mono">shopName</span>) et validation directe des commandes (<span class="mono">/approve</span>).</p>
+              <div style="display:flex; gap:6px; margin-top:2px;"><span class="tag tag-amber">Multi-Vendeurs</span><span class="tag tag-indigo">RBAC JWT</span></div>
+            </div>
+          </div>
+
+          <div class="panel-foot">
+            <span>Passerelle API Unique (:8080)</span>
+            <span style="color:var(--emerald);">Zéro appel direct aux microservices</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10 : DOCKER & KUBERNETES ==================== -->
+    <section class="slide" data-slide="10">
+      <div class="slide-header a1">
+        <div class="eyebrow">Déploiement Cloud-Native • Haute Disponibilité</div>
+        <h2 class="slide-h2">Docker Compose (13) &amp; Orchestration Kubernetes (16 Pods)</h2>
+        <p class="slide-lead">Déploiement local reproductible en une commande et passage en haute disponibilité sur cluster Kubernetes.</p>
+      </div>
+
+      <div class="s10-layout a2">
+        <div class="fill-grid-2">
+          <div class="media-card dark-img term-shot">
+            <img src="assets/k8s-pods.png" alt="Kubernetes 16/16 pods Running" />
+            <div class="media-bar">
+              <span>Kubernetes : 16/16 pods Running (soa-ecommerce)</span>
+              <span class="tag tag-emerald">Haute Dispo. (2 réplicas)</span>
+            </div>
+          </div>
+
+          <div class="media-card dark-img term-shot">
+            <img src="assets/docker-ps.png" alt="Docker Compose 13 conteneurs" />
+            <div class="media-bar">
+              <span>Docker Compose : 13 conteneurs actifs &amp; healthy</span>
+              <span class="tag tag-indigo">docker compose up</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fill-grid-3">
+          <div class="glass" style="flex-direction:row; align-items:center; gap:14px;">
+            <span class="ico-badge ico-indigo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
+            <div>
+              <strong style="font-size:15px; color:var(--indigo-dark);">Service Discovery (Au-delà d'UDDI)</strong>
+              <p style="font-size:13.4px; color:var(--ink-2); margin-top:3px;">DNS interne dynamique (<span class="mono">product-service:9091</span>) remplaçant l'annuaire statique UDDI.</p>
+            </div>
+          </div>
+          <div class="glass" style="flex-direction:row; align-items:center; gap:14px;">
+            <span class="ico-badge ico-emerald"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+            <div>
+              <strong style="font-size:15px; color:var(--emerald);">Sondes &amp; Auto-Guérison</strong>
+              <p style="font-size:13.4px; color:var(--ink-2); margin-top:3px;">Sondes <span class="mono">startup / readiness / liveness</span> et double réplication sur Gateway, Product et Order.</p>
+            </div>
+          </div>
+          <div class="glass" style="flex-direction:row; align-items:center; gap:14px;">
+            <span class="ico-badge ico-amber"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <div>
+              <strong style="font-size:15px; color:var(--amber);">ConfigMap, Secret &amp; kubeconform</strong>
+              <p style="font-size:13.4px; color:var(--ink-2); margin-top:3px;">Secrets externalisés, auto-seed 20 produits et validation automatique des manifestes YAML en CI.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11 : QUALITÉ, TESTS & CI/CD ==================== -->
+    <section class="slide" data-slide="11">
+      <div class="slide-header a1">
+        <div class="eyebrow emerald">Ingénierie Qualité • Pyramide de Tests &amp; CI/CD</div>
+        <h2 class="slide-h2">Pyramide de Tests, Preuves Live &amp; CI/CD</h2>
+        <p class="slide-lead">Tests unitaires, intégration (MockMvc, gRPC in-memory, MockWebServiceClient), tests bout-en-bout automatisés et GitHub Actions.</p>
+      </div>
+
+      <div class="s11-layout a2">
+        <div class="fill-grid-4" style="height:auto;">
+          <div class="kpi-big">
+            <span class="ico-badge ico-sm ico-indigo"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
+            <div><div class="num" style="color:var(--indigo);" data-target="13">13</div><div class="lbl">Conteneurs Docker</div></div>
+          </div>
+          <div class="kpi-big">
+            <span class="ico-badge ico-sm ico-emerald"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="16 10 11 15 8 12"/></svg></span>
+            <div><div class="num" style="color:var(--emerald);" data-target="16">16</div><div class="lbl">Pods Kubernetes actifs</div></div>
+          </div>
+          <div class="kpi-big">
+            <span class="ico-badge ico-sm ico-sky"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+            <div><div class="num" style="color:var(--sky);" data-target="97">97</div><div class="lbl">Assertions Postman</div></div>
+          </div>
+          <div class="kpi-big">
+            <span class="ico-badge ico-sm ico-amber"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+            <div><div class="num" style="color:var(--amber);">3 / 3</div><div class="lbl">Jobs GitHub Actions</div></div>
+          </div>
+        </div>
+
+        <div class="s11-shots">
+          <div class="media-card quad-shot">
+            <img src="assets/swagger-ui.png" alt="Swagger UI OpenAPI 3" />
+            <div class="media-bar"><span>Swagger UI OpenAPI 3.0 (:8081)</span><span class="tag tag-indigo">REST</span></div>
+          </div>
+          <div class="media-card quad-shot">
+            <img src="assets/graphiql.png" alt="GraphiQL Live" />
+            <div class="media-bar"><span>GraphiQL — Requête filtrée mobile</span><span class="tag tag-violet">GraphQL</span></div>
+          </div>
+          <div class="media-card quad-shot">
+            <img src="assets/rabbitmq.png" alt="RabbitMQ Queues" />
+            <div class="media-bar"><span>RabbitMQ — notification.order.queue &amp; order.dlq</span><span class="tag tag-amber">AMQP</span></div>
+          </div>
+          <div class="media-card dark-img quad-shot">
+            <img src="assets/postman.png" alt="Postman E2E 97 assertions" />
+            <div class="media-bar"><span>Postman Bout-en-Bout — 201 CONFIRMED &amp; SOAP Fault 402</span><span class="tag tag-emerald">97/97 Réussis</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12 : CONDUCTEUR DÉMONSTRATION LIVE (SANS TEMPS, WEB MOATAZ & MOBILE ONS) ==================== -->
+    <section class="slide" data-slide="12">
+      <div class="slide-header a1">
+        <div class="eyebrow amber">Transition Démonstration Live • Web : Moataz Triki &amp; Mobile PWA : Ons Yangui</div>
+        <h2 class="slide-h2">Scénario de la Démonstration Live en 6 Actes</h2>
+        <p class="slide-lead">Validation concrète en temps réel de chaque exigence fonctionnelle, résiliente et Cloud-Native devant le jury.</p>
+      </div>
+
+      <div class="demo-bento a2" id="demoBento">
+        <div class="demo-tile">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ico-badge ico-indigo"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <span class="tag tag-indigo">ACTE 01 • WEB</span>
+          </div>
+          <div>
+            <h3 style="font-family:var(--font-display); font-size:19px; margin-bottom:6px;">JWT &amp; Catalogue Multi-Vendeurs</h3>
+            <p style="font-size:14.2px; color:var(--ink-2); line-height:1.45;">Connexion sur <strong>MOSAIK Market</strong>, inspection du jeton JWT HS256 et navigation dans les 20 articles / 5 boutiques.</p>
+          </div>
+          <span class="tag tag-indigo" style="width:fit-content;">Moataz • API Gateway :8080</span>
+        </div>
+
+        <div class="demo-tile">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ico-badge ico-violet"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+            <span class="tag tag-violet">ACTE 02 • MOBILE PWA</span>
+          </div>
+          <div>
+            <h3 style="font-family:var(--font-display); font-size:19px; margin-bottom:6px;">Expérience Mobile &amp; GraphQL</h3>
+            <p style="font-size:14.2px; color:var(--ink-2); line-height:1.45;">Navigation sur smartphone : bascule automatique visible sur <span class="mono">POST /graphql</span> évitant tout <em>over-fetching</em>.</p>
+          </div>
+          <span class="tag tag-violet" style="width:fit-content;">Ons • PWA &amp; GraphQL</span>
+        </div>
+
+        <div class="demo-tile">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ico-badge ico-emerald"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="tag tag-emerald">ACTE 03 • SAGA NOMINALE</span>
+          </div>
+          <div>
+            <h3 style="font-family:var(--font-display); font-size:19px; margin-bottom:6px;">Commande &amp; Approbation Vendeur</h3>
+            <p style="font-size:14.2px; color:var(--ink-2); line-height:1.45;">Paiement carte valide → réservation gRPC, débit SOAP, confirmation <span class="mono">CONFIRMED</span> et validation vendeur.</p>
+          </div>
+          <span class="tag tag-emerald" style="width:fit-content;">gRPC + SOAP + AMQP</span>
+        </div>
+
+        <div class="demo-tile">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ico-badge ico-rose"><svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg></span>
+            <span class="tag tag-rose">ACTE 04 • COMPENSATION</span>
+          </div>
+          <div>
+            <h3 style="font-family:var(--font-display); font-size:19px; margin-bottom:6px;">Rejet SOAP &amp; Restauration Stock</h3>
+            <p style="font-size:14.2px; color:var(--ink-2); line-height:1.45;">Carte expirée → SOAP Fault <span class="mono">402</span> → appel gRPC <span class="mono">ReleaseStock()</span> automatique : stock restauré intact.</p>
+          </div>
+          <span class="tag tag-rose" style="width:fit-content;">Cohérence sans 2PC</span>
+        </div>
+
+        <div class="demo-tile">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ico-badge ico-amber"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            <span class="tag tag-amber">ACTE 05 • RÉSILIENCE</span>
+          </div>
+          <div>
+            <h3 style="font-family:var(--font-display); font-size:19px; margin-bottom:6px;">Chaos Live &amp; Resilience4j</h3>
+            <p style="font-size:14.2px; color:var(--ink-2); line-height:1.45;">Arrêt live de <span class="mono">payment-service</span> → Retry + Circuit Breaker OUVERT → Fallback propre <span class="mono">202 PENDING_PAYMENT_RETRY</span>.</p>
+          </div>
+          <span class="tag tag-amber" style="width:fit-content;">Zéro panne en cascade</span>
+        </div>
+
+        <div class="demo-tile">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ico-badge ico-sky"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+            <span class="tag tag-sky">ACTE 06 • CLOUD-NATIVE</span>
+          </div>
+          <div>
+            <h3 style="font-family:var(--font-display); font-size:19px; margin-bottom:6px;">Zipkin, RabbitMQ &amp; Kubernetes</h3>
+            <p style="font-size:14.2px; color:var(--ink-2); line-height:1.45;">Inspection de la trace 9 spans dans <strong>Zipkin</strong>, des files <strong>RabbitMQ</strong> et des <strong>16/16 pods Kubernetes Running</strong>.</p>
+          </div>
+          <span class="tag tag-sky" style="width:fit-content;">Observabilité &amp; Kubernetes</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 13 : PERSPECTIVES 3 HORIZONS ==================== -->
+    <section class="slide" data-slide="13">
+      <div class="slide-header a1">
+        <div class="eyebrow">Regard Critique &amp; Évolution</div>
+        <h2 class="slide-h2">Limites Actuelles &amp; Feuille de Route Production</h2>
+        <p class="slide-lead">Une trajectoire réaliste en trois horizons pour industrialiser la plateforme en production.</p>
+      </div>
+
+      <div class="fill-grid-3 a2">
+        <div class="glass-strong" style="border-top:5px solid var(--indigo); justify-content:space-between;">
+          <div>
+            <div class="card-head">
+              <span class="ico-badge ico-indigo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+              <div>
+                <span class="tag tag-indigo">Horizon 01 • Court Terme</span>
+                <div class="card-title" style="margin-top:4px;">Fiabiliser l'Existant</div>
+              </div>
+            </div>
+            <ul class="pts" style="margin-top:16px;">
+              <li><strong>Pattern Outbox transactionnel</strong> : atomicité garantie entre commit commande et publication <span class="mono">order.paid</span>.</li>
+              <li><strong>Reprise différée</strong> : tâche planifiée relançant automatiquement les commandes <span class="mono">PENDING_PAYMENT_RETRY</span>.</li>
+              <li><strong>Testcontainers en CI</strong> : exécution automatique des scénarios SAGA et panne à chaque Pull Request.</li>
+              <li><strong>Rate Limiting Redis</strong> centralisé sur l'API Gateway contre les pics de trafic.</li>
+            </ul>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px dashed rgba(99,102,241,0.25);">
+            <span class="tag tag-indigo">Fiabilité &amp; Atomicité</span>
+            <span class="mono" style="font-size:12px;">Priorité #1</span>
+          </div>
+        </div>
+
+        <div class="glass-strong" style="border-top:5px solid var(--sky); justify-content:space-between;">
+          <div>
+            <div class="card-head">
+              <span class="ico-badge ico-sky"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+              <div>
+                <span class="tag tag-sky">Horizon 02 • Moyen Terme</span>
+                <div class="card-title" style="margin-top:4px;">Préparer la Production</div>
+              </div>
+            </div>
+            <ul class="pts" style="margin-top:16px;">
+              <li><strong>OAuth2 / OIDC (Keycloak)</strong> : gestion complète des identités et contrôle d'accès par rôles (RBAC) route par route.</li>
+              <li><strong>Kubernetes Production</strong> : auto-scaling (<strong>HPA</strong>), <strong>Ingress TLS</strong>, stockage persistant (<strong>PVC</strong>) et <strong>Vault</strong>.</li>
+              <li><strong>Prometheus + Grafana</strong> : tableaux de bord temps réel et alertes sur les Circuit Breakers.</li>
+              <li><strong>Contract Testing (Pact)</strong> &amp; tests de charge automatisés (<strong>k6</strong>).</li>
+            </ul>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px dashed rgba(2,132,199,0.25);">
+            <span class="tag tag-sky">Industrialisation Cloud</span>
+            <span class="mono" style="font-size:12px;">Priorité #2</span>
+          </div>
+        </div>
+
+        <div class="glass-strong" style="border-top:5px solid var(--emerald); justify-content:space-between;">
+          <div>
+            <div class="card-head">
+              <span class="ico-badge ico-emerald"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+              <div>
+                <span class="tag tag-emerald">Horizon 03 • Long Terme</span>
+                <div class="card-title" style="margin-top:4px;">Enrichir la Plateforme</div>
+              </div>
+            </div>
+            <ul class="pts" style="margin-top:16px;">
+              <li><strong>Multi-vendeurs avancé</strong> : calcul de commissions, paniers multi-boutiques et suivi logistique.</li>
+              <li><strong>Prestataire bancaire réel (PSP)</strong> : adaptateur Stripe / Flouci derrière le contrat SOAP sans impacter Order.</li>
+              <li><strong>Découpage plus fin</strong> : extraction des services Avis clients, Recommandations et Inventaire.</li>
+              <li><strong>Service Mesh (Istio / mTLS)</strong> pour le chiffrement Zero Trust inter-pods.</li>
+            </ul>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px dashed rgba(5,150,105,0.25);">
+            <span class="tag tag-emerald">Évolution &amp; Croissance</span>
+            <span class="mono" style="font-size:12px;">Priorité #3</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 14 : CONCLUSION & EXPÉRIENCE LIVE SMARTPHONE ==================== -->
+    <section class="slide cover-slide" data-slide="14">
+      <div class="cover-layout" style="grid-template-columns: 1.02fr 0.98fr; align-items:stretch; gap:24px;">
+        <div class="cover-left" style="justify-content:space-between; gap:14px;">
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="eyebrow emerald a1">Bilan Final • MOSAIK Market</div>
+            <h2 class="hero-h1 a2" style="font-size:clamp(34px, 3.4vw, 46px);">
+              Une Architecture SOA <span class="brand-grad">Complète, Résiliente &amp; Cloud-Native</span>
+            </h2>
+
+            <div class="glass-strong a3" style="gap:12px;">
+              <ul class="pts" style="font-size:15.2px; gap:11px;">
+                <li><strong>Polyglottisme justifié</strong> : REST, GraphQL, gRPC, SOAP et AMQP déployés chacun sur son meilleur cas d'usage.</li>
+                <li><strong>Cohérence sans 2PC</strong> : orchestration SAGA avec compensation stock et protection Resilience4j validées en chaos live.</li>
+                <li><strong>Expérience complète</strong> : Front-End PWA <strong>MOSAIK Market</strong>, Zipkin, <strong>13 conteneurs Docker</strong> &amp; <strong>16/16 pods Kubernetes</strong>.</li>
+                <li><strong>Rigueur d'ingénierie</strong> : 4 sprints Git Flow, CI 3/3 validée, 97 tests bout-en-bout et rapport technique complet.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="kpi-strip a3" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="kpi-mini"><div class="v" style="color:var(--indigo);">5</div><div class="l">Protocoles SOA</div></div>
+            <div class="kpi-mini"><div class="v" style="color:var(--emerald);">16 Pods</div><div class="l">Kubernetes Actifs</div></div>
+            <div class="kpi-mini"><div class="v" style="color:var(--amber);">97 Tests</div><div class="l">Validés (100 %)</div></div>
+          </div>
+
+          <div class="a4" style="display:flex; align-items:center; gap:14px;">
+            <div style="display:inline-flex; align-items:center; gap:10px; background:linear-gradient(135deg,#3730A3,#0284C7); color:#fff; padding:12px 22px; border-radius:999px; font-weight:800; font-size:14.2px; white-space:nowrap; box-shadow:0 12px 28px -6px rgba(79,70,229,0.45);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Merci pour votre attention • Place à la Démonstration &amp; Questions
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-strong a4 shimmer-card" style="height:100%; justify-content:space-between; gap:10px; padding:18px 20px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <img src="assets/iit.jpg" alt="Logo IIT" style="height:38px; border-radius:8px; flex-shrink:0;" />
+              <div style="min-width:0;">
+                <h3 style="font-family:var(--font-display); font-size:18px; color:var(--indigo-dark); white-space:nowrap;">Testez &amp; Évaluez en Direct</h3>
+                <span style="font-size:12px; color:var(--muted); display:block;">Scannez depuis votre smartphone (Accès Instantané)</span>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">
+              <span class="tag tag-emerald" id="liveModeTag">Standby</span>
+              <span class="live-rating-pill" id="liveFeedbackBadge">★ 0.0/5 (0 avis)</span>
+            </div>
+          </div>
+
+          <img src="assets/soa-cloud-3d.jpg" alt="MOSAIK Cloud 3D" style="height:156px; width:auto; max-width:100%; margin:0 auto; display:block; border-radius:14px; border:1px solid rgba(165,180,252,0.5);" />
+
+          <div class="qr-dual">
+            <div class="qr-box">
+              <span class="tag tag-indigo">1. Tester MOSAIK Live</span>
+              <div class="qr-svg-wrap" id="qrSiteSlot"></div>
+              <div style="font-size:12.5px; color:var(--ink-2); line-height:1.3;">
+                <strong>Ouvrir MOSAIK Market</strong><br/>sur votre smartphone (PWA)
+              </div>
+              <div class="qr-url-hint" id="qrSiteHint">github.com/moatazz12/Projet-SOA-Ecommerce</div>
+            </div>
+
+            <div class="qr-box">
+              <span class="tag tag-amber">2. Noter &amp; Commenter</span>
+              <div class="qr-svg-wrap" id="qrEvalSlot"></div>
+              <div style="font-size:12.5px; color:var(--ink-2); line-height:1.3;">
+                <strong>Évaluation Interactive</strong><br/>Note + Avis en direct
+              </div>
+              <div class="qr-url-hint" id="qrEvalHint">localhost:3099/evaluer</div>
+            </div>
+          </div>
+
+          <div style="text-align:center; font-size:12px; font-weight:700; color:var(--ink); padding-top:6px; border-top:1px dashed rgba(99,102,241,0.25); white-space:nowrap;">
+            Encadrante : <strong style="color:var(--indigo-dark);">Dr. Ing. Ghada Feki</strong> • Institut International de Technologie (IIT) • 2025–2026
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hidden Speaker Notes Drawer (Press N) -->
+  <aside class="notes-drawer" id="notesDrawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.14); padding-bottom:8px;">
+      <strong>Notes Orateur — Yassine Guermazi (Touche N)</strong>
+      <span style="font-size:12px; color:#94A3B8;">Espace / → pour avancer</span>
+    </div>
+    <div id="notesBody"></div>
+  </aside>
+
+  <!-- Hidden Live QR Configuration Modal (Press Q before defense) -->
+  <div class="qr-modal" id="qrModal">
+    <div class="qr-modal-card">
+      <h3 style="font-family:var(--font-display); font-size:20px; color:var(--indigo-dark);">Configuration des QR Codes Live (Touche Q)</h3>
+      <p style="font-size:13.5px; color:var(--ink-2);">Collez vos 2 liens publics avant la soutenance : les 2 QR codes SVG hors-ligne de la Slide 14 se régénèrent instantanément.</p>
+      <label style="font-size:13px; font-weight:700;">1. URL du site MOSAIK déployé (ex: https://xxxx.trycloudflare.com)</label>
+      <input id="inputSiteUrl" type="url" placeholder="https://votre-tunnel.trycloudflare.com" />
+      <label style="font-size:13px; font-weight:700;">2. URL d'évaluation classe (ex: https://xxxx.trycloudflare.com/evaluer)</label>
+      <input id="inputEvalUrl" type="url" placeholder="https://votre-tunnel.trycloudflare.com/evaluer" />
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:6px;">
+        <button class="qr-btn" style="background:#E2E8F0; color:#0F172A;" onclick="resetQrUrls()">Réinitialiser défaut</button>
+        <div style="display:flex; gap:10px;">
+          <button class="qr-btn" style="background:#64748B;" onclick="closeQrModal()">Fermer</button>
+          <button class="qr-btn" onclick="saveQrUrls()">Appliquer les QR Codes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./live-urls.js"></script>
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let current = 1;
+
+    const speakerNotes = {
+      1: "Bonjour Madame Dr. Ing. Ghada Feki, bonjour à tous. Je suis Yassine Guermazi et je présente au nom de notre équipe de 7 étudiants à l'IIT notre plateforme multi-vendeurs <strong>MOSAIK Market</strong> : 5 protocoles SOA, SAGA, Resilience4j, PWA, Docker et Kubernetes.",
+      2: "Voici notre plan en 8 temps : problématique & 8 aspects SOA, architecture & persistance polyglotte, 5 protocoles justifiés, SAGA & Resilience4j, sécurité & Zipkin, Front-End PWA, Docker/Kubernetes & qualité, puis démonstration live (Web par Moataz, Mobile par Ons) et perspectives.",
+      3: "Pour quitter le monolithe et les verrous 2PC, nous avons adopté une approche Top-Down (DDD) respectant les <strong>8 aspects d'un service SOA</strong> : Contract-First, couplage lâche, boîte noire, autonomie pure Database-per-Service, stateless, découvrabilité et composabilité.",
+      4: "Architecture animée : point d'entrée unique API Gateway (:8080) avec JWT HS256 ; échanges internes Order→Product en gRPC (:9091), paiement SOAP (:8082) sous Resilience4j, événements AMQP RabbitMQ vers Notification, et traces Zipkin transversales.",
+      5: "Persistance polyglotte stricte : 2 PostgreSQL isolées (Product + Order) + cache Redis, MySQL 8 pour Payment et MongoDB 7 orienté documents pour Notification.",
+      6: "5 protocoles justifiés : REST Richardson N2 + OpenAPI 3 ; GraphQL anti over-fetching mobile ; gRPC/Protobuf (~25o vs 60o JSON vs 140o XML) avec Deadline 3s & Server Streaming ; SOAP 1.1 « costume-cravate » Contract-First + 5 Faults ; RabbitMQ AMQP + DLQ (mieux adapté que Kafka pour des notifications).",
+      7: "SAGA & Resilience4j : 1) Nominal CONFIRMED (Orchestration Stock/Paiement + Chorégraphie Notification). 2) Rejet SOAP CARD_EXPIRED (402) → 0 retry inutile → compensation gRPC ReleaseStock → COMPENSATED. 3) Panne Payment → Retry 3× + Circuit Breaker (Closed→Open→Half-Open) → Fallback 202 PENDING_PAYMENT_RETRY.",
+      8: "Sécurité Zero Trust : JWT HS256 signé mais non chiffré via POST /api/v1/auth/login, isolation vendeur par shopName, clé externalisée. Observabilité : les 3 piliers avec capture live Zipkin 9 spans.",
+      9: "MOSAIK Market : React/Vite + Nginx, PWA installable, bascule automatique GraphQL mobile (<768px), annulation /cancel (libération du stock gRPC & statut COMPENSATED) et approbation vendeur /approve.",
+      10: "Cloud-Native : 13 conteneurs Docker Compose et 16/16 pods Kubernetes Running, Service Discovery DNS au-delà d'UDDI, replicas: 2, sondes startup/readiness/liveness, kubeconform en CI.",
+      11: "Pyramide de tests : unitaires, intégration, 40 requêtes / 97 assertions Postman (0 échec), CI GitHub Actions 3/3 verte.",
+      12: "Présentation du scénario de démonstration live en 6 actes qui sera exécuté par Moataz (Web) et Ons (Mobile PWA).",
+      13: "Feuille de route 3 horizons : Outbox + Testcontainers (CT), Keycloak OIDC + HPA/Ingress TLS/PVC + Prometheus/Grafana + Pact/k6 (MT), commissions multi-vendeurs + PSP réel + Istio mTLS (LT).",
+      14: "Synthèse finale + QR codes interactifs : toute la classe peut ouvrir MOSAIK Market en direct sur son téléphone et noter/commenter le projet en temps réel !"
+    };
+
+    /* Slide 3: 8 SOA Aspects */
+    const aspects = [
+      ["01. Contrat Standardisé", "Contrats explicites syntaxiques & sémantiques : OpenAPI 3, schema.graphqls, .proto gRPC, payment.xsd/WSDL et événements JSON AMQP."],
+      ["02. Couplage Lâche", "Approche Contract-First stricte : Payment peut évoluer ou brancher un prestataire bancaire réel derrière son WSDL sans jamais impacter Order Service."],
+      ["03. Abstraction", "Logique métier, bases SQL/NoSQL et cache Redis totalement masqués en boîte noire derrière l'API Gateway et les contrats."],
+      ["04. Réutilisabilité", "Product Service sert simultanément le Web (REST), le Mobile (GraphQL) et Order Service (gRPC) avec la juste granularité."],
+      ["05. Autonomie Pure", "Database-per-Service strict : chaque microservice possède sa propre base et son propre cycle de déploiement indépendant."],
+      ["06. Sans État (Stateless)", "Aucune session serveur : identité et rôles voyagent dans le JWT HS256, permettant le scaling horizontal (2 réplicas sur Kubernetes)."],
+      ["07. Découvrabilité", "Swagger UI, GraphiQL, WSDL auto-exposé et Kubernetes Service Discovery DNS interne (au-delà de l'annuaire UDDI)."],
+      ["08. Composabilité", "Separation of Concerns : OrderSagaService compose Product (gRPC), Payment (SOAP) et Notification (AMQP) en un flux unifié."]
+    ];
+    let aspectIdx = 0;
+    function renderAspects() {
+      const grid = document.getElementById('aspectGrid');
+      aspects.forEach((a, i) => {
+        const b = document.createElement('button');
+        b.className = 'aspect-chip' + (i === 0 ? ' active' : '');
+        b.textContent = a[0];
+        b.onclick = () => { aspectIdx = i; showAspect(i); };
+        grid.appendChild(b);
+      });
+      showAspect(0);
+    }
+    function showAspect(i) {
+      document.querySelectorAll('.aspect-chip').forEach((c, idx) => c.classList.toggle('active', idx === i));
+      document.getElementById('aspectBanner').innerHTML =
+        `<div><strong style="font-size:15.5px; color:var(--indigo-dark);">${aspects[i][0]}</strong><p style="font-size:14.2px; color:var(--ink-2); margin-top:4px; line-height:1.45;">${aspects[i][1]}</p></div><span class="tag tag-emerald">Appliqué dans MOSAIK</span>`;
+    }
+
+    /* Slide 7: Live Circuit Breaker 3-State Machine (CLOSED -> OPEN -> HALF-OPEN -> CLOSED) */
+    const cbStates = [
+      { cls: 'cb-closed', label: 'Circuit Breaker : CLOSED (Trafic normal)' },
+      { cls: 'cb-open',   label: 'Circuit Breaker : OPEN (Fallback 202 actif)' },
+      { cls: 'cb-half',   label: 'Circuit Breaker : HALF-OPEN (Sonde 3 req.)' }
+    ];
+    let cbIdx = 0, cbPaused = false, cbInterval = null;
+    function renderCbBadge() {
+      const btn = document.getElementById('cbLiveBadge');
+      const txt = document.getElementById('cbStateText');
+      const hint = document.getElementById('cbPauseHint');
+      if (!btn || !txt) return;
+      const st = cbStates[cbIdx];
+      btn.className = 'cb-live-btn ' + st.cls + (cbPaused ? ' paused' : '');
+      txt.textContent = st.label;
+      if (hint) hint.textContent = cbPaused ? '• Pause (clic)' : '• Auto';
+    }
+    function toggleCircuitBreaker() {
+      cbPaused = !cbPaused;
+      renderCbBadge();
+    }
+
+    /* Slide 6: Animated Payload Comparison Bars */
+    function animateProtoBars(active) {
+      const bars = document.querySelectorAll('.proto-bar');
+      bars.forEach((bar, i) => {
+        bar.style.transition = 'none';
+        bar.style.width = '0%';
+        if (active) {
+          void bar.offsetWidth;
+          setTimeout(() => {
+            bar.style.transition = 'width 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
+            bar.style.width = bar.dataset.width || '0%';
+          }, 70 + i * 120);
+        }
+      });
+    }
+
+    /* Autonomous Slide Animations */
+    let loopInterval = null, sagaAutoInterval = null, sagaStepTimers = [], sagaManualLock = false;
+    function clearLoops() {
+      if (loopInterval) { clearInterval(loopInterval); loopInterval = null; }
+      if (sagaAutoInterval) { clearInterval(sagaAutoInterval); sagaAutoInterval = null; }
+      if (cbInterval) { clearInterval(cbInterval); cbInterval = null; }
+      sagaStepTimers.forEach(t => clearTimeout(t));
+      sagaStepTimers = [];
+    }
+
+    function startSlideLoops(n) {
+      clearLoops();
+      animateProtoBars(n === 6);
+      if (n === 2) {
+        const tiles = document.querySelectorAll('#tocBento .toc-tile');
+        let idx = 0;
+        tiles.forEach((t, i) => t.classList.toggle('auto-glow', i === 0));
+        loopInterval = setInterval(() => {
+          idx = (idx + 1) % tiles.length;
+          tiles.forEach((t, i) => t.classList.toggle('auto-glow', i === idx));
+        }, 2000);
+      } else if (n === 3) {
+        showAspect(aspectIdx);
+        loopInterval = setInterval(() => {
+          aspectIdx = (aspectIdx + 1) % aspects.length;
+          showAspect(aspectIdx);
+        }, 2800);
+      } else if (n === 6) {
+        const cards = document.querySelectorAll('#protoCards .proto-card');
+        let idx = -1;
+        cards.forEach((c) => c.classList.remove('spotlight'));
+        loopInterval = setInterval(() => {
+          idx = (idx + 1) % cards.length;
+          cards.forEach((c, i) => c.classList.toggle('spotlight', i === idx));
+        }, 2200);
+      } else if (n === 7) {
+        sagaManualLock = false;
+        const modes = ['nominal', 'comp', 'resilience'];
+        let mIdx = 0;
+        selectSaga(modes[0], false);
+        sagaAutoInterval = setInterval(() => {
+          if (sagaManualLock) return;
+          mIdx = (mIdx + 1) % modes.length;
+          selectSaga(modes[mIdx], false);
+        }, 5200);
+        renderCbBadge();
+        cbInterval = setInterval(() => {
+          if (cbPaused) return;
+          cbIdx = (cbIdx + 1) % cbStates.length;
+          renderCbBadge();
+        }, 2100);
+      } else if (n === 11) {
+        document.querySelectorAll('.kpi-big .num[data-target]').forEach(el => {
+          const target = parseInt(el.dataset.target, 10);
+          let v = 0;
+          const step = Math.max(1, Math.ceil(target / 20));
+          const iv = setInterval(() => {
+            v += step;
+            if (v >= target) { el.textContent = target; clearInterval(iv); }
+            else el.textContent = v;
+          }, 24);
+        });
+      } else if (n === 12) {
+        const tiles = document.querySelectorAll('#demoBento .demo-tile');
+        let idx = 0;
+        tiles.forEach((t, i) => t.classList.toggle('auto-glow', i === 0));
+        loopInterval = setInterval(() => {
+          idx = (idx + 1) % tiles.length;
+          tiles.forEach((t, i) => t.classList.toggle('auto-glow', i === idx));
+        }, 2000);
+      }
+    }
+
+    function selectSaga(mode, manual) {
+      if (manual) sagaManualLock = true;
+      sagaStepTimers.forEach(t => clearTimeout(t));
+      sagaStepTimers = [];
+      for (let i = 1; i <= 5; i++) document.getElementById('sn' + i).className = 'saga-step';
+      for (let i = 1; i <= 4; i++) document.getElementById('sc' + i).className = 'saga-conn';
+
+      document.getElementById('stNominal').className = 'saga-tab' + (mode === 'nominal' ? ' act-ok' : '');
+      document.getElementById('stComp').className    = 'saga-tab' + (mode === 'comp' ? ' act-err' : '');
+      document.getElementById('stRes').className     = 'saga-tab' + (mode === 'resilience' ? ' act-warn' : '');
+
+      const log = document.getElementById('sagaLog');
+      log.innerHTML = '';
+
+      let steps = [];
+      let conns = [];
+      if (mode === 'nominal') {
+        document.getElementById('sn1sub').textContent = 'Création PENDING';
+        document.getElementById('sn2sub').textContent = 'ReserveStock() OK';
+        document.getElementById('sn3sub').textContent = 'processPayment() OK';
+        document.getElementById('sn4title').textContent = 'RabbitMQ';
+        document.getElementById('sn4sub').textContent = 'Publish order.paid';
+        document.getElementById('sn4tag').textContent = 'AMQP Event';
+        document.getElementById('sn5title').textContent = 'CONFIRMED';
+        document.getElementById('sn5sub').textContent = 'HTTP 201 Created';
+        document.getElementById('sn5tag').textContent = 'Cohérent';
+        conns = ['c-ok', 'c-ok', 'c-ok', 'c-ok'];
+        steps = [
+          [1, 's-ok', '[1] OrderSagaService  | Commande persistée en PostgreSQL (statut = PENDING)'],
+          [2, 's-ok', '[2] gRPC :9091        | ReserveStock(productId, qty) -> OK (STOCK_RESERVED)'],
+          [3, 's-ok', '[3] SOAP :8082        | processPayment(CARD valide) -> MySQL OK (PAY-9042)'],
+          [4, 's-ok', '[4] AMQP RabbitMQ     | order.paid publié -> Notification Service persiste en MongoDB'],
+          [5, 's-ok', '[5] SUCCÈS SAGA       | Statut = CONFIRMED (HTTP 201) • Trace Zipkin 9 spans']
+        ];
+      } else if (mode === 'comp') {
+        document.getElementById('sn1sub').textContent = 'Création PENDING';
+        document.getElementById('sn2sub').textContent = 'ReserveStock() OK';
+        document.getElementById('sn3sub').textContent = 'SOAP Fault EXPIRED';
+        document.getElementById('sn4title').textContent = 'Compensation';
+        document.getElementById('sn4sub').textContent = 'gRPC ReleaseStock()';
+        document.getElementById('sn4tag').textContent = 'Rollback Stock';
+        document.getElementById('sn5title').textContent = 'COMPENSATED';
+        document.getElementById('sn5sub').textContent = 'HTTP 402 • 0 Retry';
+        document.getElementById('sn5tag').textContent = 'Stock restauré';
+        conns = ['c-ok', 'c-err', 'c-warn c-rev', 'c-err'];
+        steps = [
+          [1, 's-ok',   '[1] OrderSagaService  | Commande persistée (statut = PENDING)'],
+          [2, 's-ok',   '[2] gRPC :9091        | ReserveStock() -> Stock réservé temporairement'],
+          [3, 's-err',  '[3] SOAP Fault 402    | &lt;CARD_EXPIRED&gt; (Rejet métier : 0 Retry Resilience4j)'],
+          [4, 's-warn', '[4] Compensation gRPC | ReleaseStock() -> Stock intégralement restauré'],
+          [5, 's-err',  '[5] SAGA COMPENSÉE    | Statut = COMPENSATED (HTTP 402) • Cohérence garantie sans 2PC']
+        ];
+      } else {
+        document.getElementById('sn1sub').textContent = 'Création PENDING';
+        document.getElementById('sn2sub').textContent = 'ReserveStock() OK';
+        document.getElementById('sn3sub').textContent = 'Service DOWN / Timeout';
+        document.getElementById('sn4title').textContent = 'Resilience4j';
+        document.getElementById('sn4sub').textContent = '3 tentatives → Circuit OUVERT';
+        document.getElementById('sn4tag').textContent = 'Circuit Breaker';
+        document.getElementById('sn5title').textContent = 'PENDING_RETRY';
+        document.getElementById('sn5sub').textContent = 'Réponse 202 (Secours)';
+        document.getElementById('sn5tag').textContent = 'Protégé';
+        conns = ['c-ok', 'c-err', 'c-warn', 'c-warn'];
+        steps = [
+          [1, 's-ok',   '[1] OrderSagaService  | Commande persistée (statut = PENDING)'],
+          [2, 's-ok',   '[2] gRPC :9091        | ReserveStock() -> Stock réservé (STOCK_RESERVED)'],
+          [3, 's-err',  '[3] Panne Payment     | ConnectionRefused / Timeout sur :8082'],
+          [4, 's-warn', '[4] Resilience4j      | Retry backoff exponentiel (3x) -> Circuit Breaker CLOSED -> OPEN'],
+          [5, 's-warn', '[5] FALLBACK PROPRE   | HTTP 202 Accepted (PENDING_PAYMENT_RETRY) • Zéro crash cascade']
+        ];
+      }
+
+      steps.forEach((s, i) => {
+        sagaStepTimers.push(setTimeout(() => {
+          document.getElementById('sn' + s[0]).classList.add(s[1]);
+          if (i > 0 && conns[i - 1]) document.getElementById('sc' + i).className = 'saga-conn ' + conns[i - 1];
+          log.innerHTML += `<div>${s[2]}</div>`;
+        }, i * 110));
+      });
+    }
+
+    /* Pure-JS Offline QR Code Generator (Versions 1-10, Byte mode, Reed-Solomon ECC Level M, SVG DOM) */
+    const OfflineQR = (() => {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x; LOG[x] = i;
+        x <<= 1; if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+      function rsGen(deg) {
+        let poly = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(poly.length + 1).fill(0), f = EXP[i];
+          for (let j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= gfMul(poly[j], f); }
+          poly = next;
+        }
+        return poly;
+      }
+      function rsCompute(data, ecLen) {
+        const gen = rsGen(ecLen), res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const coef = res[i];
+          if (coef !== 0) for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], coef);
+        }
+        return res.slice(data.length);
+      }
+
+      const SPECS_M = [
+        null,
+        [16, 10, 1, 16, 0, 0], [28, 16, 1, 28, 0, 0], [44, 26, 1, 44, 0, 0],
+        [64, 18, 2, 32, 0, 0], [86, 24, 2, 43, 0, 0], [108, 16, 4, 27, 0, 0],
+        [124, 18, 4, 31, 0, 0], [154, 22, 2, 38, 2, 39], [182, 22, 3, 36, 2, 37], [216, 26, 4, 43, 1, 44]
+      ];
+      const ALIGN_POS = [
+        null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+        [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]
+      ];
+
+      function bchFormat(mask) {
+        const data = mask & 7; let d = data << 10;
+        for (let i = 14; i >= 10; i--) if ((d >> i) & 1) d ^= 0x537 << (i - 10);
+        return ((data << 10) | d) ^ 0x5412;
+      }
+      function bchVersion(ver) {
+        let d = ver << 12;
+        for (let i = 17; i >= 12; i--) if ((d >> i) & 1) d ^= 0x1f25 << (i - 12);
+        return (ver << 12) | d;
+      }
+
+      function encode(text) {
+        const bytes = new TextEncoder().encode(String(text || 'https://github.com/moatazz12/Projet-SOA-Ecommerce'));
+        let ver = 0;
+        for (let v = 1; v <= 10; v++) {
+          const cap = SPECS_M[v][0], headerBits = 4 + (v >= 10 ? 16 : 8);
+          if (bytes.length <= Math.floor((cap * 8 - headerBits) / 8)) { ver = v; break; }
+        }
+        if (!ver) throw new Error('URL trop longue (max 213 octets)');
+
+        const [totalData, ecLen, g1B, g1D, g2B, g2D] = SPECS_M[ver];
+        const bits = [];
+        const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, ver >= 10 ? 16 : 8);
+        for (const b of bytes) pushBits(b, 8);
+        const totalBits = totalData * 8, term = Math.min(4, totalBits - bits.length);
+        for (let i = 0; i < term; i++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+        const padBytes = [0xec, 0x11]; let pIdx = 0;
+        while (bits.length < totalBits) { pushBits(padBytes[pIdx & 1], 8); pIdx++; }
+
+        const dataBytes = new Uint8Array(totalData);
+        for (let i = 0; i < totalData; i++) {
+          let b = 0; for (let k = 0; k < 8; k++) b = (b << 1) | bits[i * 8 + k]; dataBytes[i] = b;
+        }
+        const dataBlocks = [], ecBlocks = []; let offset = 0;
+        for (let i = 0; i < g1B; i++) { const blk = dataBytes.slice(offset, offset + g1D); offset += g1D; dataBlocks.push(blk); ecBlocks.push(rsCompute(blk, ecLen)); }
+        for (let i = 0; i < g2B; i++) { const blk = dataBytes.slice(offset, offset + g2D); offset += g2D; dataBlocks.push(blk); ecBlocks.push(rsCompute(blk, ecLen)); }
+        const interleaved = [], maxD = Math.max(g1D, g2D);
+        for (let i = 0; i < maxD; i++) for (const blk of dataBlocks) if (i < blk.length) interleaved.push(blk[i]);
+        for (let i = 0; i < ecLen; i++) for (const blk of ecBlocks) interleaved.push(blk[i]);
+
+        const size = ver * 4 + 17;
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+        const base = Array.from({ length: size }, () => new Uint8Array(size));
+        const setMod = (r, c, dark, fn = true) => { if (r >= 0 && c >= 0 && r < size && c < size) { base[r][c] = dark ? 1 : 0; if (fn) isFunc[r][c] = 1; } };
+        const drawFinder = (top, left) => {
+          for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+            const r = top + dr, c = left + dc;
+            if (r < 0 || c < 0 || r >= size || c >= size) continue;
+            const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const border = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+            const inner = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+            setMod(r, c, inOuter && (border || inner), true);
+          }
+        };
+        drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+        for (const r0 of ALIGN_POS[ver]) for (const c0 of ALIGN_POS[ver]) {
+          if ((r0 <= 8 && c0 <= 8) || (r0 <= 8 && c0 >= size - 9) || (r0 >= size - 9 && c0 <= 8)) continue;
+          for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) setMod(r0 + dr, c0 + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1, true);
+        }
+        for (let i = 8; i < size - 8; i++) { const d = i % 2 === 0; if (!isFunc[6][i]) setMod(6, i, d, true); if (!isFunc[i][6]) setMod(i, 6, d, true); }
+        setMod(size - 8, 8, true, true);
+        for (let i = 0; i < 9; i++) if (i !== 6) { isFunc[8][i] = 1; isFunc[i][8] = 1; }
+        for (let i = 0; i < 8; i++) { isFunc[8][size - 1 - i] = 1; isFunc[size - 1 - i][8] = 1; }
+        if (ver >= 7) {
+          const vBits = bchVersion(ver);
+          for (let i = 0; i < 18; i++) { const bit = (vBits >> i) & 1, a = Math.floor(i / 3), b = size - 11 + (i % 3); setMod(a, b, bit, true); setMod(b, a, bit, true); }
+        }
+
+        let bitIdx = 0, up = true; const totalStreamBits = interleaved.length * 8;
+        for (let col = size - 1; col >= 1; col -= 2) {
+          if (col === 6) col--;
+          for (let i = 0; i < size; i++) {
+            const r = up ? size - 1 - i : i;
+            for (let dc = 0; dc < 2; dc++) {
+              const c = col - dc;
+              if (!isFunc[r][c]) {
+                let bit = 0;
+                if (bitIdx < totalStreamBits) { bit = (interleaved[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1; bitIdx++; }
+                base[r][c] = bit;
+              }
+            }
+          }
+          up = !up;
+        }
+
+        const maskFns = [
+          (r, c) => (r + c) % 2 === 0, (r) => r % 2 === 0, (_, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0,
+          (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+          (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0, (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+        ];
+        const applyFormat = (mat, mask) => {
+          const fmt = bchFormat(mask);
+          for (let i = 0; i < 15; i++) {
+            const bit = (fmt >> i) & 1;
+            if (i < 6) mat[i][8] = bit; else if (i < 8) mat[i + 1][8] = bit; else mat[size - 15 + i][8] = bit;
+            if (i < 8) mat[8][size - 1 - i] = bit; else if (i < 9) mat[8][15 - i] = bit; else mat[8][14 - i] = bit;
+          }
+        };
+        const penalty = (mat) => {
+          let score = 0;
+          for (let r = 0; r < size; r++) {
+            let run = 1, runC = 1;
+            for (let c = 1; c < size; c++) {
+              if (mat[r][c] === mat[r][c - 1]) run++; else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+              if (mat[c][r] === mat[c - 1][r]) runC++; else { if (runC >= 5) score += 3 + (runC - 5); runC = 1; }
+            }
+            if (run >= 5) score += 3 + (run - 5); if (runC >= 5) score += 3 + (runC - 5);
+          }
+          for (let r = 0; r < size - 1; r++) for (let c = 0; c < size - 1; c++) {
+            const v = mat[r][c]; if (v === mat[r][c + 1] && v === mat[r + 1][c] && v === mat[r + 1][c + 1]) score += 3;
+          }
+          const p1 = '10111010000', p2 = '00001011101';
+          for (let r = 0; r < size; r++) {
+            let rowS = '', colS = '';
+            for (let c = 0; c < size; c++) { rowS += mat[r][c]; colS += mat[c][r]; }
+            for (let i = 0; i <= size - 11; i++) {
+              const rs = rowS.slice(i, i + 11), cs = colS.slice(i, i + 11);
+              if (rs === p1 || rs === p2) score += 40; if (cs === p1 || cs === p2) score += 40;
+            }
+          }
+          let dark = 0; for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (mat[r][c]) dark++;
+          return score + Math.floor(Math.abs((dark * 100) / (size * size) - 50) / 5) * 10;
+        };
+
+        let bestScore = Infinity, bestMat = null;
+        for (let m = 0; m < 8; m++) {
+          const mat = base.map(row => new Uint8Array(row)), fn = maskFns[m];
+          for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (!isFunc[r][c] && fn(r, c)) mat[r][c] ^= 1;
+          applyFormat(mat, m);
+          const sc = penalty(mat);
+          if (sc < bestScore) { bestScore = sc; bestMat = mat; }
+        }
+        return { size, matrix: bestMat };
+      }
+
+      function renderSvg(text, fg = '#0F172A', bg = '#FFFFFF', margin = 2) {
+        const { size, matrix } = encode(text);
+        const total = size + margin * 2;
+        let d = '';
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (matrix[r][c]) d += `M${c + margin},${r + margin}h1v1h-1z`;
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" role="img" aria-label="QR Code"><rect width="${total}" height="${total}" fill="${bg}"/><path d="${d}" fill="${fg}"/></svg>`;
+      }
+
+      return { renderSvg };
+    })();
+
+    function formatUrlHint(url) {
+      return String(url || '').replace(/^https?:\/\//i, '');
+    }
+
+    /* Dynamic Offline QR Loader (localStorage override > ./live-urls.js > /api/live-urls auto-sync) */
+    function isStaleTunnelStorage(val) {
+      return typeof val === 'string' && /\.trycloudflare\.com\b/i.test(val);
+    }
+    function applySavedQrs() {
+      let savedSite = localStorage.getItem('mosaik_live_url');
+      let savedEval = localStorage.getItem('mosaik_eval_url');
+      // Never let an old saved trycloudflare.com URL override a newer live tunnel from live-urls.js / hub
+      if (window.MOSAIK_LIVE_MODE === 'tunnel') {
+        if (isStaleTunnelStorage(savedSite)) { localStorage.removeItem('mosaik_live_url'); savedSite = null; }
+        if (isStaleTunnelStorage(savedEval)) { localStorage.removeItem('mosaik_eval_url'); savedEval = null; }
+      }
+      const siteUrl = savedSite || window.MOSAIK_LIVE_URL || 'https://github.com/moatazz12/Projet-SOA-Ecommerce';
+      const evalUrl = savedEval || window.MOSAIK_EVAL_URL || 'http://localhost:3099/evaluer';
+
+      const siteSlot = document.getElementById('qrSiteSlot');
+      const evalSlot = document.getElementById('qrEvalSlot');
+      if (siteSlot) siteSlot.innerHTML = OfflineQR.renderSvg(siteUrl, '#1E1B4B', '#FFFFFF', 2);
+      if (evalSlot) evalSlot.innerHTML = OfflineQR.renderSvg(evalUrl, '#0F172A', '#FFFFFF', 2);
+
+      const siteHint = document.getElementById('qrSiteHint');
+      const evalHint = document.getElementById('qrEvalHint');
+      if (siteHint) { siteHint.textContent = formatUrlHint(siteUrl); siteHint.title = siteUrl; }
+      if (evalHint) { evalHint.textContent = formatUrlHint(evalUrl); evalHint.title = evalUrl; }
+
+      document.getElementById('inputSiteUrl').value = siteUrl;
+      document.getElementById('inputEvalUrl').value = evalUrl;
+
+      const modeTag = document.getElementById('liveModeTag');
+      if (modeTag) {
+        if (window.MOSAIK_LIVE_MODE === 'tunnel' && !savedSite && !savedEval) {
+          modeTag.textContent = '● En direct (Accès Mondial)';
+          modeTag.className = 'tag tag-emerald';
+        } else if (savedSite || savedEval) {
+          modeTag.textContent = '● En direct (Accès Mondial)';
+          modeTag.className = 'tag tag-emerald';
+        } else {
+          modeTag.textContent = 'Mode Standby';
+          modeTag.className = 'tag tag-indigo';
+        }
+      }
+    }
+    function openQrModal() { document.getElementById('qrModal').classList.add('open'); }
+    function closeQrModal() { document.getElementById('qrModal').classList.remove('open'); }
+    function saveQrUrls() {
+      const s = document.getElementById('inputSiteUrl').value.trim();
+      const e = document.getElementById('inputEvalUrl').value.trim();
+      if (s) localStorage.setItem('mosaik_live_url', s);
+      if (e) localStorage.setItem('mosaik_eval_url', e);
+      applySavedQrs();
+      closeQrModal();
+    }
+    function resetQrUrls() {
+      localStorage.removeItem('mosaik_live_url');
+      localStorage.removeItem('mosaik_eval_url');
+      applySavedQrs();
+      closeQrModal();
+    }
+
+    function getHubOrigin() {
+      try {
+        if (window.MOSAIK_FEEDBACK_API) return new URL(window.MOSAIK_FEEDBACK_API).origin;
+      } catch {}
+      return 'http://127.0.0.1:3099';
+    }
+
+    async function pollLiveUrls() {
+      const hubOrigin = getHubOrigin();
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 2000);
+        const res = await fetch(hubOrigin + '/api/live-urls', { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
+        const changed =
+          data.liveUrl !== window.MOSAIK_LIVE_URL ||
+          data.evalUrl !== window.MOSAIK_EVAL_URL ||
+          data.mode !== window.MOSAIK_LIVE_MODE;
+        if (changed) {
+          window.MOSAIK_LIVE_URL = data.liveUrl;
+          window.MOSAIK_EVAL_URL = data.evalUrl;
+          window.MOSAIK_RESULTS_URL = data.resultsUrl;
+          window.MOSAIK_LIVE_MODE = data.mode;
+          applySavedQrs();
+        }
+      } catch {}
+    }
+
+    /* Slide 14 Live Feedback & Dynamic QR Polling */
+    let feedbackPollTimer = null;
+    async function pollLiveFeedback() {
+      const badge = document.getElementById('liveFeedbackBadge');
+      const apiUrl = window.MOSAIK_FEEDBACK_API || (getHubOrigin() + '/api/feedback');
+      if (!badge || !apiUrl) return;
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 2000);
+        const res = await fetch(apiUrl, { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const votes = Number(data.totalVotes || 0);
+        const avg = votes > 0 ? Number(data.averageScore || 0).toFixed(1) : '0.0';
+        badge.textContent = `★ ${avg}/5 (${votes} avis)`;
+        badge.classList.add('visible');
+      } catch {
+        badge.classList.remove('visible');
+      }
+    }
+    function syncFeedbackPolling(slideNum) {
+      if (feedbackPollTimer) { clearInterval(feedbackPollTimer); feedbackPollTimer = null; }
+      if (slideNum === 14) {
+        pollLiveUrls();
+        pollLiveFeedback();
+        feedbackPollTimer = setInterval(() => {
+          pollLiveUrls();
+          pollLiveFeedback();
+        }, 2500);
+      }
+    }
+
+    /* Subtle Interactive Card Spotlight Hover Glow */
+    document.addEventListener('mousemove', (e) => {
+      const card = e.target.closest('.glass, .glass-strong, .toc-tile, .demo-tile, .proto-card, .qr-box');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+    }, { passive: true });
+
+    function updateUI() {
+      slides.forEach((s, idx) => s.classList.toggle('active', idx + 1 === current));
+      document.getElementById('slideCounter').textContent = `${String(current).padStart(2,'0')} / ${String(totalSlides).padStart(2,'0')}`;
+      document.getElementById('progressFill').style.width = `${(current / totalSlides) * 100}%`;
+      document.getElementById('notesBody').innerHTML = speakerNotes[current] || '';
+      if (history.replaceState) history.replaceState(null, '', '#' + current);
+      startSlideLoops(current);
+      syncFeedbackPolling(current);
+    }
+
+    function goToSlide(n) { current = Math.max(1, Math.min(totalSlides, n)); updateUI(); }
+    function nextSlide() { if (current < totalSlides) { current++; updateUI(); } }
+    function prevSlide() { if (current > 1) { current--; updateUI(); } }
+
+    document.addEventListener('keydown', e => {
+      if (document.getElementById('qrModal').classList.contains('open')) {
+        if (e.key === 'Escape') closeQrModal();
+        return;
+      }
+      if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'Backspace' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+      else if (e.key === 'f' || e.key === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+      else if (e.key === 'n' || e.key === 'N') document.getElementById('notesDrawer').classList.toggle('open');
+      else if (e.key === 'q' || e.key === 'Q') openQrModal();
+      else if (e.key === 'Escape') document.getElementById('notesDrawer').classList.remove('open');
+    });
+
+    renderAspects();
+    applySavedQrs();
+    pollLiveUrls();
+    const h = parseInt(location.hash.replace('#',''), 10);
+    if (h >= 1 && h <= totalSlides) current = h;
+    updateUI();
+  </script>
+</body>
+</html>

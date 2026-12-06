@@ -53,3 +53,6 @@ desktop.ini
 
 # ===== Docker =====
 docker-compose.override.yml
+
+# ===== Live Demo Feedback =====
+scripts/feedback-data.json
