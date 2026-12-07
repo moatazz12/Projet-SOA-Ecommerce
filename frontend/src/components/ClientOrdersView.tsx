@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   Bell,
@@ -28,6 +28,13 @@ interface ClientOrdersViewProps {
   onApproveOrder: (orderId: number) => Promise<void>;
 }
 
+const CANCEL_WINDOW_MS = 15 * 60 * 1000;
+
+const isOrderPending = (status: string) =>
+  status === 'PENDING_PAYMENT_RETRY' ||
+  status === 'PENDING' ||
+  status === 'STOCK_RESERVED';
+
 export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
   section,
   role,
@@ -46,6 +53,12 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
   const [scopeMine, setScopeMine] = useState(role === 'CLIENT');
   const [confirmCancelId, setConfirmCancelId] = useState<number | null>(null);
   const [busyOrderId, setBusyOrderId] = useState<number | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const handleCancelClick = async (orderId: number) => {
     setBusyOrderId(orderId);
@@ -76,28 +89,37 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
   };
 
   const scopedOrders = useMemo(() => {
-    if (role === 'SELLER') {
-      return orders.filter((o) => belongsToCurrentSeller(o.productId));
-    }
-    return scopeMine ? orders.filter((o) => belongsToCurrentUser(o.customerId)) : orders;
+    const list =
+      role === 'SELLER'
+        ? orders.filter((o) => belongsToCurrentSeller(o.productId))
+        : scopeMine
+        ? orders.filter((o) => belongsToCurrentUser(o.customerId))
+        : orders;
+    return [...list].sort((a, b) => Number(b.id) - Number(a.id));
   }, [orders, role, scopeMine, username, defaultSellerId, productMap]);
 
   const scopedNotifications = useMemo(() => {
-    if (role === 'SELLER') {
-      return notifications.filter((n) => belongsToCurrentSeller(n.productId));
-    }
-    return scopeMine
-      ? notifications.filter((n) => belongsToCurrentUser(n.customerId))
-      : notifications;
+    const list =
+      role === 'SELLER'
+        ? notifications.filter((n) => belongsToCurrentSeller(n.productId))
+        : scopeMine
+        ? notifications.filter((n) => belongsToCurrentUser(n.customerId))
+        : notifications;
+    return [...list].sort(
+      (a, b) => Number(b.orderId ?? b.id ?? 0) - Number(a.orderId ?? a.id ?? 0)
+    );
   }, [notifications, role, scopeMine, username, defaultSellerId, productMap]);
 
-  const filteredOrders = scopedOrders.filter((o) => filter === 'ALL' || o.status === filter);
-  const pendingOrdersCount = scopedOrders.filter(
-    (o) =>
-      o.status === 'PENDING_PAYMENT_RETRY' ||
-      o.status === 'PENDING' ||
-      o.status === 'STOCK_RESERVED'
-  ).length;
+  const filteredOrders = scopedOrders.filter((o) =>
+    filter === 'ALL'
+      ? true
+      : filter === 'PENDING_PAYMENT_RETRY'
+      ? isOrderPending(o.status)
+      : o.status === filter
+  );
+  const confirmedCount = scopedOrders.filter((o) => o.status === 'CONFIRMED').length;
+  const compensatedCount = scopedOrders.filter((o) => o.status === 'COMPENSATED').length;
+  const pendingOrdersCount = scopedOrders.filter((o) => isOrderPending(o.status)).length;
 
   const badgeForStatus = (status: string) => {
     switch (status) {
@@ -264,29 +286,42 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
             </button>
           )}
 
-          {(['ALL', 'CONFIRMED', 'COMPENSATED', 'PENDING_PAYMENT_RETRY'] as const).map((st) => (
-            <button
-              key={st}
-              onClick={() => setFilter(st)}
-              className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${
-                filter === st
-                  ? 'border-indigo-600 bg-indigo-600 text-white'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300'
-              }`}
-            >
-              {st === 'ALL' ? (
-                <>
-                  Toutes (<AnimatedNumber value={scopedOrders.length} />)
-                </>
-              ) : st === 'CONFIRMED' ? (
-                'Confirmées'
-              ) : st === 'COMPENSATED' ? (
-                'Remboursées'
-              ) : (
-                'En attente'
-              )}
-            </button>
-          ))}
+          {(['ALL', 'CONFIRMED', 'COMPENSATED', 'PENDING_PAYMENT_RETRY'] as const).map((st) => {
+            const countLabel =
+              st === 'ALL'
+                ? scopedOrders.length
+                : st === 'CONFIRMED'
+                ? confirmedCount
+                : st === 'COMPENSATED'
+                ? compensatedCount
+                : pendingOrdersCount;
+            const highlightPending = st === 'PENDING_PAYMENT_RETRY' && pendingOrdersCount > 0 && filter !== st;
+            return (
+              <button
+                key={st}
+                onClick={() => setFilter(st)}
+                className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${
+                  filter === st
+                    ? 'border-indigo-600 bg-indigo-600 text-white'
+                    : highlightPending
+                    ? 'border-amber-300 bg-amber-50 text-amber-800 hover:border-amber-400'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300'
+                }`}
+              >
+                {st === 'ALL' ? (
+                  <>
+                    Toutes (<AnimatedNumber value={countLabel} />)
+                  </>
+                ) : st === 'CONFIRMED' ? (
+                  `Confirmées (${countLabel})`
+                ) : st === 'COMPENSATED' ? (
+                  `Remboursées (${countLabel})`
+                ) : (
+                  `En attente (${countLabel})`
+                )}
+              </button>
+            );
+          })}
 
           <button
             onClick={onRefresh}
@@ -322,8 +357,10 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
         <div className="surface-card flex flex-col items-center justify-center rounded-3xl py-16 text-center">
           <Package className="mb-3 h-10 w-10 text-slate-300" />
           <p className="font-display text-lg font-bold text-slate-800">Aucune commande trouvée</p>
-          <p className="mt-1 text-sm text-slate-500">
-            {role === 'SELLER'
+          <p className="mt-1 max-w-md text-sm text-slate-500">
+            {role === 'SELLER' && filter === 'PENDING_PAYMENT_RETRY'
+              ? 'Aucune commande n’est actuellement en attente de validation : les paiements par carte valide sont confirmés automatiquement, et une commande passe en attente si payment-service est indisponible (mode dégradé Resilience4j).'
+              : role === 'SELLER'
               ? 'Aucune commande de votre boutique ne correspond à ce filtre.'
               : 'Ajoutez des articles au panier dans la boutique pour passer votre première commande.'}
           </p>
@@ -341,12 +378,18 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
             const p = productMap.get(String(ord.productId));
             const st = badgeForStatus(ord.status);
             const StatusIcon = st.icon;
-            const isPending =
-              ord.status === 'PENDING_PAYMENT_RETRY' ||
-              ord.status === 'PENDING' ||
-              ord.status === 'STOCK_RESERVED';
+            const isPending = isOrderPending(ord.status);
+            const createdMs = ord.createdAt ? new Date(ord.createdAt).getTime() : NaN;
+            const elapsedMs = Number.isNaN(createdMs) ? 0 : Math.max(0, nowMs - createdMs);
+            const withinCancelWindow = Number.isNaN(createdMs) || elapsedMs <= CANCEL_WINDOW_MS;
+            const remainingCancelMin = Math.max(
+              1,
+              Math.ceil((CANCEL_WINDOW_MS - elapsedMs) / 60_000)
+            );
             const canClientRefund =
-              role === 'CLIENT' && (ord.status === 'CONFIRMED' || isPending);
+              role === 'CLIENT' && (isPending || (ord.status === 'CONFIRMED' && withinCancelWindow));
+            const isExpiredConfirmed =
+              role === 'CLIENT' && ord.status === 'CONFIRMED' && !withinCancelWindow;
             const isBusy = busyOrderId === ord.id;
             const isConfirming = confirmCancelId === ord.id;
 
@@ -395,7 +438,7 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
                         ) : (
                           <CheckCircle2 className="h-3.5 w-3.5" />
                         )}
-                        <span>Valider la commande</span>
+                        <span>Valider &amp; Encaisser</span>
                       </button>
                       <button
                         type="button"
@@ -404,23 +447,32 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
                         className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
-                        <span>Refuser & Rembourser</span>
+                        <span>Refuser &amp; Libérer</span>
                       </button>
                     </div>
+                  )}
+
+                  {isExpiredConfirmed && (
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-500">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                      <span>Expédiée · Annulation clôturée (15 min)</span>
+                    </span>
                   )}
 
                   {/* Client Cancel & Refund Controls */}
                   {canClientRefund && (
                     isConfirming ? (
                       <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs">
-                        <span className="font-semibold text-rose-800">Confirmer le remboursement ?</span>
+                        <span className="font-semibold text-rose-800">
+                          {isPending ? 'Annuler la commande ?' : 'Confirmer le remboursement ?'}
+                        </span>
                         <button
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleCancelClick(ord.id)}
                           className="rounded-lg bg-rose-600 px-2.5 py-1 font-bold text-white hover:bg-rose-700"
                         >
-                          Oui, rembourser
+                          {isPending ? 'Oui, annuler' : 'Oui, rembourser'}
                         </button>
                         <button
                           type="button"
@@ -431,19 +483,26 @@ export const ClientOrdersView: React.FC<ClientOrdersViewProps> = ({
                         </button>
                       </div>
                     ) : (
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => setConfirmCancelId(ord.id)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
-                      >
-                        {isBusy ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <RotateCcw className="h-3.5 w-3.5" />
+                      <div className="flex flex-wrap items-center gap-2">
+                        {ord.status === 'CONFIRMED' && !Number.isNaN(createdMs) && (
+                          <span className="rounded-full border border-indigo-100 bg-indigo-50/70 px-2.5 py-1 text-[11px] font-semibold text-indigo-700">
+                            Rétractation : {remainingCancelMin} min
+                          </span>
                         )}
-                        <span>Annuler & Rembourser</span>
-                      </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => setConfirmCancelId(ord.id)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
+                        >
+                          {isBusy ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <RotateCcw className="h-3.5 w-3.5" />
+                          )}
+                          <span>{isPending ? 'Annuler la commande' : 'Annuler & Rembourser'}</span>
+                        </button>
+                      </div>
                     )
                   )}
 

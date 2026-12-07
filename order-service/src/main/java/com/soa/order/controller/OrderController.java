@@ -2,6 +2,7 @@ package com.soa.order.controller;
 
 import com.soa.order.dto.OrderRequestDTO;
 import com.soa.order.dto.OrderResponseDTO;
+import com.soa.order.exception.OrderForbiddenException;
 import com.soa.order.service.OrderSagaService;
 import com.soa.order.service.OrderService;
 import jakarta.validation.Valid;
@@ -46,7 +47,14 @@ public class OrderController {
     }
 
     @PostMapping("/{id}/approve")
-    public ResponseEntity<OrderResponseDTO> approveOrder(@PathVariable Long id) {
+    public ResponseEntity<OrderResponseDTO> approveOrder(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-Auth-Role", required = false) String authRole) {
+        if (authRole != null && !authRole.isBlank()
+                && !authRole.contains("SELLER") && !authRole.contains("ADMIN")) {
+            throw new OrderForbiddenException(
+                    "Seul un vendeur ou un administrateur peut valider une commande en attente.");
+        }
         return ResponseEntity.ok(orderService.approveOrder(id));
     }
 }

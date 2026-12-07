@@ -70,7 +70,10 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
     if (preselectedProductId) {
       setSelectedProductId(preselectedProductId);
     } else if (!selectedProductId && products.length > 0) {
-      setSelectedProductId(String(products[0].id));
+      const novatech = products.find(
+        (p) => p.sellerId === 'seller-novatech' && (p.stock ?? 0) > 0
+      );
+      setSelectedProductId(String((novatech ?? products[0]).id));
     }
   }, [preselectedProductId, products, selectedProductId]);
 
@@ -459,7 +462,7 @@ export const SagaCheckoutView: React.FC<SagaCheckoutViewProps> = ({
                 <span>Guide Démo — Coupure Payment Service</span>
               </div>
               <p className="mb-3 text-[11px] leading-relaxed text-amber-900">
-                Arrêtez le conteneur SOAP puis lancez 1 à 4 commandes pour observer le Retry exponentiel, le statut <code className="font-bold">PENDING_PAYMENT_RETRY</code> (HTTP 202), puis l’ouverture automatique du Circuit Breaker.
+                Arrêtez le conteneur SOAP puis lancez 4 à 5 commandes pour observer le Retry exponentiel, le statut <code className="font-bold">PENDING_PAYMENT_RETRY</code> (HTTP 202), puis l’ouverture automatique du Circuit Breaker.
               </p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {[

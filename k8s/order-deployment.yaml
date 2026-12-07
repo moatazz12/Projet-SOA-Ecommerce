@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: order-service
-          image: soa/order-service:latest
+          image: soa/order-service:2.1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9090

@@ -49,8 +49,8 @@ const SOA_TOOLS = [
   },
   {
     name: 'GraphiQL Studio',
-    url: 'http://localhost:8081/graphiql',
-    port: ':8081',
+    url: 'http://localhost:8080/graphiql',
+    port: ':8080',
     protocol: 'GraphQL' as const,
     desc: 'IDE de requêtes GraphQL en direct avec auto-complétion du schéma',
   },
@@ -77,8 +77,8 @@ const SOA_TOOLS = [
   },
   {
     name: 'Payment SOAP WSDL',
-    url: 'http://localhost:8082/ws/payment.wsdl',
-    port: ':8082',
+    url: 'http://localhost:8080/ws/payment.wsdl',
+    port: ':8080',
     protocol: 'SOAP' as const,
     desc: 'Contrat XML/XSD officiel du service bancaire Spring-WS',
   },
@@ -118,9 +118,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const failureRate = cb && cb.failureRate >= 0 ? cb.failureRate : 0;
   const gaugeDashOffset = 220 - (Math.min(100, failureRate) / 100) * 220;
 
-  const filteredOrders = orders.filter(
-    (o) => statusFilter === 'ALL' || o.status === statusFilter
-  );
+  const filteredOrders = [...orders]
+    .filter((o) => statusFilter === 'ALL' || o.status === statusFilter)
+    .sort((a, b) => Number(b.id) - Number(a.id));
 
   const orderStatusBadge = (st: string) => {
     switch (st) {

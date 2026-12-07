@@ -247,17 +247,25 @@ class OrderControllerTest {
     }
 
     @Test
-    @DisplayName("POST /api/v1/orders/{id}/approve - Devrait valider une commande en attente (200 CONFIRMED)")
-    void shouldApprovePendingOrder() throws Exception {
+    @DisplayName("POST /api/v1/orders/{id}/approve - Devrait autoriser SELLER (200) et refuser CLIENT (403)")
+    void shouldApprovePendingOrderForSellerAndRejectClient() throws Exception {
         OrderResponseDTO confirmed = new OrderResponseDTO(
                 18L, "client-1", "4", 1, new BigDecimal("649.00"),
                 OrderSagaService.STATUS_CONFIRMED, LocalDateTime.now());
         when(orderService.approveOrder(18L)).thenReturn(confirmed);
 
-        mockMvc.perform(post("/api/v1/orders/18/approve"))
+        mockMvc.perform(post("/api/v1/orders/18/approve")
+                        .header("X-Auth-Role", "ROLE_CLIENT"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+
+        mockMvc.perform(post("/api/v1/orders/18/approve")
+                        .header("X-Auth-Role", "ROLE_SELLER"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(18))
                 .andExpect(jsonPath("$.status").value("CONFIRMED"));
+
+        verify(orderService, times(1)).approveOrder(18L);
     }
 }
 

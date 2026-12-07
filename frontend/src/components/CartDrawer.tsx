@@ -172,7 +172,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       onNotify(
         'success',
         'Commande confirmée et payée !',
-        'Merci pour votre achat. Vous pouvez annuler & demander un remboursement immédiat ci-dessous ou dans « Mes Commandes ».'
+        'Merci pour votre achat. Vous pouvez annuler & demander un remboursement sous 15 minutes ci-dessous ou dans « Mes Commandes ».'
       );
     } else if (results.some((r) => r.kind === 'compensated')) {
       onNotify(
@@ -373,7 +373,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             <RotateCcw className="h-3 w-3" />
                           )}
                           <span>
-                            {o.cancelling ? 'Remboursement...' : 'Changer d’avis ? Annuler & Rembourser'}
+                            {o.cancelling
+                              ? 'Remboursement...'
+                              : o.kind === 'degraded'
+                              ? 'Annuler la commande en attente'
+                              : 'Changer d’avis ? Annuler & Rembourser (sous 15 min)'}
                           </span>
                         </button>
                       )}

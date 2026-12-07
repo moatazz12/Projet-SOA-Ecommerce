@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * Orchestrateur SAGA distribué pour le cycle de vie complet d'une commande :
@@ -42,6 +43,7 @@ public class OrderSagaService {
     public static final String STATUS_COMPENSATED = "COMPENSATED";
     public static final String STATUS_COMPENSATION_FAILED = "COMPENSATION_FAILED";
     public static final String DEFAULT_PAYMENT_METHOD = "CARD";
+    public static final long CLIENT_CANCEL_WINDOW_MINUTES = 15L;
 
     private static final Logger log = LoggerFactory.getLogger(OrderSagaService.class);
 
@@ -134,8 +136,19 @@ public class OrderSagaService {
     }
 
     public Order cancelAndRefundOrder(Order order) {
-        if (STATUS_COMPENSATED.equals(order.getStatus())) {
+        String status = order.getStatus();
+        if (STATUS_COMPENSATED.equals(status)) {
             throw new IllegalStateException("Cette commande est déjà annulée et remboursée.");
+        }
+        if (STATUS_COMPENSATION_FAILED.equals(status)) {
+            throw new IllegalStateException(
+                    "Cette commande est en échec de compensation et requiert une intervention administrateur.");
+        }
+        if (STATUS_CONFIRMED.equals(status)
+                && order.getCreatedAt() != null
+                && order.getCreatedAt().plusMinutes(CLIENT_CANCEL_WINDOW_MINUTES).isBefore(LocalDateTime.now())) {
+            throw new IllegalStateException(
+                    "Le délai d'annulation de 15 minutes est dépassé : cette commande est déjà en cours d'expédition.");
         }
         try {
             StockResponse releaseResponse = productStockGrpcClient.releaseStock(
@@ -162,6 +175,28 @@ public class OrderSagaService {
                 && !STATUS_STOCK_RESERVED.equals(status)) {
             throw new IllegalStateException("Seules les commandes en attente peuvent être validées.");
         }
+
+        ProcessPaymentResponse paymentResponse;
+        try {
+            paymentResponse = resilientPaymentGateway.processPayment(
+                    String.valueOf(order.getId()),
+                    order.getCustomerId(),
+                    order.getTotalAmount().doubleValue(),
+                    DEFAULT_PAYMENT_METHOD
+            );
+        } catch (PaymentClientException ex) {
+            throw compensateAfterPaymentFailure(order, ex);
+        }
+
+        if (paymentResponse == null || STATUS_PENDING_PAYMENT_RETRY.equalsIgnoreCase(paymentResponse.getStatus())) {
+            throw new IllegalStateException(
+                    "Le service de paiement SOAP est encore indisponible. Redémarrez payment-service avant de valider cette commande.");
+        }
+        if (!"COMPLETED".equalsIgnoreCase(paymentResponse.getStatus())) {
+            throw new IllegalStateException(
+                    "Paiement non confirmé par payment-service (statut : " + paymentResponse.getStatus() + ").");
+        }
+
         order.setStatus(STATUS_PAID);
         Order paid = orderRepository.save(order);
         publishOrderPaidSafely(paid);

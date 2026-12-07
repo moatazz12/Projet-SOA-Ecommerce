@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -260,7 +261,7 @@ class OrderSagaServiceTest {
     }
 
     @Test
-    @DisplayName("Annulation & remboursement : restitue le stock gRPC et passe la commande en COMPENSATED")
+    @DisplayName("Annulation & remboursement : autorise CONFIRMED récente (< 15 min), restitue stock gRPC et passe COMPENSATED")
     void cancelAndRefundOrderReleasesStockAndMarksCompensated() {
         Order order = new Order();
         order.setId(601L);
@@ -269,6 +270,7 @@ class OrderSagaServiceTest {
         order.setQuantity(2);
         order.setTotalAmount(new BigDecimal("498.00"));
         order.setStatus(OrderSagaService.STATUS_CONFIRMED);
+        order.setCreatedAt(LocalDateTime.now().minusMinutes(3));
 
         when(productStockGrpcClient.releaseStock("7", 2)).thenReturn(
                 StockResponse.newBuilder().setSuccess(true).setRemainingStock(22).build());
@@ -279,6 +281,46 @@ class OrderSagaServiceTest {
         assertEquals(OrderSagaService.STATUS_COMPENSATED, refunded.getStatus());
         verify(productStockGrpcClient).releaseStock("7", 2);
         verify(orderRepository).save(order);
+    }
+
+    @Test
+    @DisplayName("Annulation sur commande CONFIRMED expirée (> 15 min) : rejette avec IllegalStateException sans libérer le stock")
+    void cancelAndRefundOrderRejectsExpiredConfirmedOrder() {
+        Order order = new Order();
+        order.setId(610L);
+        order.setCustomerId("client-1");
+        order.setProductId("7");
+        order.setQuantity(1);
+        order.setTotalAmount(new BigDecimal("249.00"));
+        order.setStatus(OrderSagaService.STATUS_CONFIRMED);
+        order.setCreatedAt(LocalDateTime.now().minusMinutes(20));
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> sagaService.cancelAndRefundOrder(order));
+
+        assertTrue(ex.getMessage().contains("15 minutes"));
+        verifyNoInteractions(productStockGrpcClient, orderRepository);
+    }
+
+    @Test
+    @DisplayName("Annulation sur commande PENDING_PAYMENT_RETRY ancienne (> 15 min) : autorisée avec libération du stock")
+    void cancelAndRefundOrderAllowsOldPendingOrder() {
+        Order order = new Order();
+        order.setId(611L);
+        order.setCustomerId("client-1");
+        order.setProductId("7");
+        order.setQuantity(1);
+        order.setTotalAmount(new BigDecimal("249.00"));
+        order.setStatus(OrderSagaService.STATUS_PENDING_PAYMENT_RETRY);
+        order.setCreatedAt(LocalDateTime.now().minusHours(2));
+
+        when(productStockGrpcClient.releaseStock("7", 1)).thenReturn(
+                StockResponse.newBuilder().setSuccess(true).setRemainingStock(15).build());
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Order cancelled = sagaService.cancelAndRefundOrder(order);
+
+        assertEquals(OrderSagaService.STATUS_COMPENSATED, cancelled.getStatus());
+        verify(productStockGrpcClient).releaseStock("7", 1);
     }
 
     @Test
@@ -293,7 +335,7 @@ class OrderSagaServiceTest {
     }
 
     @Test
-    @DisplayName("Validation vendeur d'une commande en attente : passe en CONFIRMED et publie OrderPaidEvent")
+    @DisplayName("Validation vendeur d'une commande en attente : appelle SOAP processPayment, passe en CONFIRMED et publie OrderPaidEvent")
     void approvePendingOrderConfirmsAndPublishesOrderPaidEvent() {
         Order pending = new Order();
         pending.setId(603L);
@@ -303,13 +345,42 @@ class OrderSagaServiceTest {
         pending.setTotalAmount(new BigDecimal("649.00"));
         pending.setStatus(OrderSagaService.STATUS_PENDING_PAYMENT_RETRY);
 
+        ProcessPaymentResponse paidResponse = new ProcessPaymentResponse();
+        paidResponse.setPaymentId("PAY-603");
+        paidResponse.setOrderId("603");
+        paidResponse.setStatus("COMPLETED");
+        when(resilientPaymentGateway.processPayment("603", "client-1", 649.0, "CARD"))
+                .thenReturn(paidResponse);
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
 
         Order confirmed = sagaService.approvePendingOrder(pending);
 
         assertEquals(OrderSagaService.STATUS_CONFIRMED, confirmed.getStatus());
+        verify(resilientPaymentGateway).processPayment("603", "client-1", 649.0, "CARD");
         verify(orderEventPublisher).publishOrderPaid(any(OrderPaidEvent.class));
         verify(orderRepository, times(2)).save(pending);
+    }
+
+    @Test
+    @DisplayName("Validation vendeur quand SOAP est encore indisponible (PENDING_PAYMENT_RETRY) : rejette et garde en attente")
+    void approvePendingOrderRejectsWhenSoapStillUnavailable() {
+        Order pending = new Order();
+        pending.setId(612L);
+        pending.setCustomerId("client-1");
+        pending.setProductId("4");
+        pending.setQuantity(1);
+        pending.setTotalAmount(new BigDecimal("649.00"));
+        pending.setStatus(OrderSagaService.STATUS_PENDING_PAYMENT_RETRY);
+
+        ProcessPaymentResponse fallbackResponse = new ProcessPaymentResponse();
+        fallbackResponse.setOrderId("612");
+        fallbackResponse.setStatus(OrderSagaService.STATUS_PENDING_PAYMENT_RETRY);
+        when(resilientPaymentGateway.processPayment("612", "client-1", 649.0, "CARD"))
+                .thenReturn(fallbackResponse);
+
+        assertThrows(IllegalStateException.class, () -> sagaService.approvePendingOrder(pending));
+        assertEquals(OrderSagaService.STATUS_PENDING_PAYMENT_RETRY, pending.getStatus());
+        verifyNoInteractions(orderRepository, orderEventPublisher);
     }
 
     @Test
@@ -320,6 +391,6 @@ class OrderSagaServiceTest {
         order.setStatus(OrderSagaService.STATUS_CONFIRMED);
 
         assertThrows(IllegalStateException.class, () -> sagaService.approvePendingOrder(order));
-        verifyNoInteractions(orderRepository, orderEventPublisher);
+        verifyNoInteractions(orderRepository, orderEventPublisher, resilientPaymentGateway);
     }
 }
