@@ -298,18 +298,18 @@ spec:
               cpu: "500m"
               memory: "512Mi"
           readinessProbe:
-            exec:
-              command: ["rabbitmq-diagnostics", "-q", "ping"]
-            initialDelaySeconds: 15
+            tcpSocket:
+              port: 5672
+            initialDelaySeconds: 10
             periodSeconds: 10
-            timeoutSeconds: 10
+            timeoutSeconds: 5
             failureThreshold: 6
           livenessProbe:
-            exec:
-              command: ["rabbitmq-diagnostics", "-q", "check_running"]
-            initialDelaySeconds: 30
+            tcpSocket:
+              port: 5672
+            initialDelaySeconds: 20
             periodSeconds: 15
-            timeoutSeconds: 10
+            timeoutSeconds: 5
             failureThreshold: 6
 ---
 apiVersion: v1
